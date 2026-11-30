@@ -1,5 +1,5 @@
 html,body{height:auto;overflow:auto;overflow-x:hidden;background:#000}
-.kopf{display:flex;justify-content:space-between;align-items:center;width:min(1100px,100%);margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 0}
+.kopf{display:flex;justify-content:space-between;align-items:center;width:min(920px,100%);margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 0}
 .kopf img{height:30px;width:auto;display:block}
 .kopf nav a{margin-left:20px;color:var(--muted);text-decoration:none;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
 .kopf nav a:hover{color:var(--fg)}
@@ -40,7 +40,7 @@ html,body{height:auto;overflow:auto;overflow-x:hidden;background:#000}
 .sprachwahl button:not(.an):hover{color:#fff}
 
 /* ===== Unterseiten: Mitwirkende, Kontakt, Impressum ===== */
-.kopf{display:flex;justify-content:space-between;align-items:center;width:min(1100px,100%);margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 0}
+.kopf{display:flex;justify-content:space-between;align-items:center;width:min(920px,100%);margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 0}
 .sk-held{position:relative;height:clamp(380px,62vh,600px);margin-top:-64px;overflow:hidden;isolation:isolate}
 .sk-szene{position:absolute;inset:0;perspective:900px;perspective-origin:50% 22%}
 .sk-boden{position:absolute;left:50%;top:58%;width:1800px;height:1800px;margin:-900px 0 0 -900px;transform-style:preserve-3d;transform:rotateX(68deg) rotateZ(var(--rz,-12deg));animation:skDreh 40s ease-in-out infinite alternate}

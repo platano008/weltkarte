@@ -19,14 +19,14 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202611271837">
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script src="karte.js?v=202611271837"></script>
-<script src="sicht.js?v=202611271837"></script>
-<script src="fz-bild.js?v=202611271837"></script>
-<script src="werkzeuge.js?v=202611271837"></script>
-<script src="beta.js?v=202611271837"></script>
+<link rel="stylesheet" href="style.css?v=202611301953">
+<script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
+<script defer src="karte.js?v=202611301953"></script>
+<script defer src="sicht.js?v=202611301953"></script>
+<script defer src="fz-bild.js?v=202611301953"></script>
+<script defer src="werkzeuge.js?v=202611301953"></script>
+<script defer src="beta.js?v=202611301953"></script>
 <style>
 .item.chg .ic{width:22px}
 .item .cq{display:block;width:14px;height:14px}
@@ -243,7 +243,7 @@ body.d-ebenen .ebenen{display:flex}
 .wz-lbl.ring b{font-size:11px}
 .wz-lbl.ring.fahr{border-style:dashed}
 </style>
-<script src="lang.js?v=202611271837" defer></script>
+<script src="lang.js?v=202611301953" defer></script>
 </head>
 <body>
 <div id="map"></div>
@@ -306,6 +306,9 @@ body.d-ebenen .ebenen{display:flex}
 <div class="toast" id="toast" style="position:fixed;left:50%;bottom:calc(30px + var(--panel-h,0px));transform:translateX(-50%);z-index:30;background:var(--fg);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;box-shadow:inset 3px 0 0 var(--volt)" hidden></div>
 
 <script>
+/* Die Bibliotheken im Kopf laden mit „defer“ parallel, ohne das erste Bild (Ladeanimation) aufzuhalten;
+   die Seite selbst startet, sobald alle geladen sind. */
+document.addEventListener("DOMContentLoaded", ()=>{
 const K = Karte, $ = id => document.getElementById(id), esc = K.esc;
 const GROUPS = {symbol:"Symbole", linie:"Linien & Pfeile", flaeche:"Flächen"};
 const groupOf = el => el.typ==="pfeil" ? "linie" : el.typ;
@@ -613,7 +616,8 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sel) select(nul
   map.on("click", ()=>auf(false));
   document.addEventListener("keydown", e=>{ if(e.key === "Escape") auf(false); });
 })();
+});
 </script>
-<script src="zaehler.js?v=202611271837" defer></script>
+<script src="zaehler.js?v=202611301953" defer></script>
 </body>
 </html>

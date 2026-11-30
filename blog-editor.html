@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Blog schreiben · Plyus</title>
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
-<link rel="stylesheet" href="style.css?v=202611271837">
-<link rel="stylesheet" href="verwaltung.css?v=202611271837">
+<link rel="stylesheet" href="style.css?v=202611301953">
+<link rel="stylesheet" href="verwaltung.css?v=202611301953">
 <style>
 .status{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--muted)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;font-weight:600;font-size:14px;border:1px solid var(--line-2)}
@@ -242,7 +242,7 @@ function werkzeug(b){
 $("titel").oninput = ()=>{ B.titel = $("titel").value; dirty = true; };
 document.querySelectorAll("[data-add]").forEach(k=>k.onclick = ()=>{ B.bloecke.push({t:k.dataset.add, x:""}); dirty = true; male(); const t = $("bloecke").lastChild.querySelector("textarea"); if(t) t.focus(); else $("bloecke").lastChild.scrollIntoView({block:"center"}); });
 function youtube(u){ const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/.exec(u || ""); return m ? m[1] : null; }
-function verkleinere(file){ return new Promise((ok, no)=>{ const im = new Image(), url = URL.createObjectURL(file); im.onload = ()=>{ const k = Math.min(1, 1800/Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.86)); }; im.onerror = no; im.src = url; }); }
+function verkleinere(file){ return new Promise((ok, no)=>{ const im = new Image(), url = URL.createObjectURL(file); im.onload = ()=>{ const k = Math.min(1, 1800/Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.8)); }; im.onerror = no; im.src = url; }); }
 function klartext(){ return [B.titel].concat(B.bloecke.filter(b=>b.t === "p" || b.t === "h").map(b=>(b.x || "").trim()).filter(Boolean)).join("\n\n"); }
 $("kopieren").onclick = async ()=>{ const t = klartext(); try{ await navigator.clipboard.writeText(t); toast("Text kopiert"); }catch(e){ const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try{ document.execCommand("copy"); toast("Text kopiert"); }catch(_){ toast("Kopieren nicht möglich"); } a.remove(); } };
 

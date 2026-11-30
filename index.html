@@ -17,8 +17,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|arsenal)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202611271837">
-<script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
+<link rel="stylesheet" href="style.css?v=202611301953">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -30,7 +29,7 @@ a{color:inherit}
 
 /* Kopfzeile */
 .top{position:absolute;z-index:3;inset:0 0 auto;padding-top:max(18px,env(safe-area-inset-top))}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;width:min(920px,100%)}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-size:22px;letter-spacing:.06em}
 .nav{display:flex;gap:6px}
 .nav a{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;padding:9px 12px;color:var(--muted)}
@@ -901,8 +900,8 @@ html.lite .tick div{animation-duration:70s}
 #chg .row.getroffen,#chg.xp-an .row.getroffen{animation:getroffen .7s cubic-bezier(.3,.7,.4,1)}
 @keyframes getroffen{0%{background:rgba(255,150,60,.35);transform:translateY(3px)}30%{transform:translateY(-2px)}100%{background:transparent;transform:none}}
 </style>
-<script src="lang.js?v=202611271837" defer></script>
-<script src="beta.js?v=202611271837"></script>
+<script src="lang.js?v=202611301953" defer></script>
+<script src="beta.js?v=202611301953"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1001,6 +1000,8 @@ html.lite .tick div{animation-duration:70s}
 </div></footer>
 
 <script>
+/* gemeinsam genutzte Daten nur einmal laden */
+const nachbarn = ()=>nachbarn.p || (nachbarn.p = fetch("daten/nachbarn.json").then(r=>r.json()));
 (function(){
 const $ = id=>document.getElementById(id);
 const fmtD = d=>new Date(d).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
@@ -1054,7 +1055,7 @@ function drawViz(imp, recent){
     nb.setAttribute("viewBox", `${(-W*0.6).toFixed(0)} ${(-H*0.6).toFixed(0)} ${(W*2.2).toFixed(0)} ${(H*2.2).toFixed(0)}`); nb.setAttribute("preserveAspectRatio", "xMidYMid meet");
     const alt = $("dreh").querySelector(".nb"); if(alt) alt.remove(); $("dreh").insertBefore(nb, $("viz"));
     const zug = l=>{ let dd = ""; for(let k=0;k<l.length;k+=2){ const q = P([l[k], l[k+1]]); dd += (k ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); } return dd; };
-    fetch("daten/nachbarn.json").then(r=>r.json()).then(j=>{
+    nachbarn().then(j=>{
       if(j.provinzen) el("path", {d:j.provinzen.map(zug).join(""), class:"nb-p"}, nb);
       el("path", {d:j.linien.map(zug).join(""), class:"nb-l"}, nb);
       j.namen.forEach(([n, lo, la, art])=>{ const q = P([lo, la]); el("text", {x:q[0].toFixed(1), y:q[1].toFixed(1), class:"nb-n" + (art === 1 ? " gross" : art === 2 ? " meer" : "")}, nb).textContent = n.toUpperCase(); });
@@ -1253,7 +1254,7 @@ function drawViz(imp, recent){
     fetch("daten/laender.json").then(r=>r.json()).then(j=>{
       el("path", {class:"gd-ua", d: pfad(j.ua)}, g); el("path", {class:"gd-ru", d: pfad(j.ru)}, g);
     }).catch(()=>{});
-    fetch("daten/nachbarn.json").then(r=>r.json()).then(j=>{                                   // Nachbarländer als feine Linien
+    nachbarn().then(j=>{                                   // Nachbarländer als feine Linien
       const d = j.linien.map(r=>{ let s = ""; for(let i=0;i<r.length;i+=2) s += (i?"L":"M") + X(r[i]).toFixed(0) + " " + Y(r[i+1]).toFixed(0); return s; }).join("");
       el("path", {class:"gd-nb", d}, g);
     }).catch(()=>{});
@@ -1672,7 +1673,7 @@ function flimmern(root){
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="fz-bild.js?v=202611271837"></script>
+<script src="fz-bild.js?v=202611301953"></script>
 <script>
 /* Arsenal: je sechs Beispiele für die Ukraine und Russland, umschaltbar. Erst die gezeichnete Ansicht, dann – wenn frei lizenziert vorhanden –
    das Titelbild des Wikipedia-Artikels (Fotograf und Lizenz im Steckbrief). */
@@ -1721,10 +1722,12 @@ function flimmern(root){
   }));
   const io = new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ box.classList.add("an"); io.disconnect(); } }, {threshold:0.15});
   io.observe(box);
-  fetch("daten/fahrzeuge.json?v=202611271837").then(r=>r.json()).then(d=>{ D = d; zeigen(); })
-    .catch(()=>{ sek.hidden = true; });
+  /* Fahrzeugliste (200 KB) erst laden, wenn der Abschnitt in die Nähe kommt */
+  const vorab = new IntersectionObserver(es=>{ if(!es.some(e=>e.isIntersecting)) return; vorab.disconnect();
+    fetch("daten/fahrzeuge.json?v=202611301953").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
+  vorab.observe(sek);
 })();
 </script>
-<script src="zaehler.js?v=202611271837" defer></script>
+<script src="zaehler.js?v=202611301953" defer></script>
 </body>
 </html>
