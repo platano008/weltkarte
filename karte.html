@@ -19,14 +19,14 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612011431">
+<link rel="stylesheet" href="style.css?v=202612011433">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612011431"></script>
-<script defer src="sicht.js?v=202612011431"></script>
-<script defer src="fz-bild.js?v=202612011431"></script>
-<script defer src="werkzeuge.js?v=202612011431"></script>
-<script defer src="beta.js?v=202612011431"></script>
+<script defer src="karte.js?v=202612011433"></script>
+<script defer src="sicht.js?v=202612011433"></script>
+<script defer src="fz-bild.js?v=202612011433"></script>
+<script defer src="werkzeuge.js?v=202612011433"></script>
+<script defer src="beta.js?v=202612011433"></script>
 <style>
 .item.chg .ic{width:22px}
 .item .fl{display:block;width:16px;height:16px;border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
@@ -197,9 +197,8 @@ body.d-ebenen .ebenen{display:flex}
 .ebenen .an-x{animation-delay:.16s}
 @media (max-width:520px){.eb-kacheln{gap:4px;padding:5px;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle}.eb-kacheln button{width:62px;font-size:8.5px;letter-spacing:.02em}.eb-bild{height:50px;border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle}}
 /* Maßstab als Lineal über die ganze Unterkante, in der Farbe des letzten Gewinns (--glow) */
-.lineal{position:fixed;z-index:7;left:0;right:0;bottom:0;height:var(--lineal);pointer-events:none;border-bottom:2px solid rgba(var(--glow),.9);background:linear-gradient(transparent,rgba(0,0,0,.35))}
-/* Handy: Lineal über dem Home-Balken lassen. Sitzt es direkt am Rand, färbt Safari den Bereich unter seiner Leiste schwarz ein und die Karte reicht nicht mehr bis unten */
-@media (hover:none) and (max-width:600px),(hover:none) and (max-height:500px){.lineal{bottom:env(safe-area-inset-bottom)}}
+.lineal{position:absolute;z-index:7;left:0;right:0;bottom:0;height:var(--lineal);pointer-events:none;border-bottom:2px solid rgba(var(--glow),.9);background:linear-gradient(transparent,rgba(0,0,0,.35))}
+/* absolute statt fixed: Safari färbt sonst den Bereich unter seiner Leiste nach einer festen Leiste am Rand ein (schwarz), dann reicht die Karte nicht mehr bis ganz unten */
 .lineal i{position:absolute;bottom:0;width:1.5px;height:7px;background:rgba(var(--glow),.9)}
 .lineal i.halb{height:4px;opacity:.7}
 .lineal b{position:absolute;bottom:9px;padding-left:4px;font:600 9.5px/1 var(--mono);letter-spacing:.04em;color:rgb(var(--glow));white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.9)}
@@ -258,7 +257,7 @@ body.d-ebenen .ebenen{display:flex}
 .wz-lbl.ring b{font-size:11px}
 .wz-lbl.ring.fahr{border-style:dashed}
 </style>
-<script src="lang.js?v=202612011431" defer></script>
+<script src="lang.js?v=202612011433" defer></script>
 </head>
 <body>
 <div id="map"></div>
@@ -657,6 +656,6 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sel) select(nul
 })();
 });
 </script>
-<script src="zaehler.js?v=202612011431" defer></script>
+<script src="zaehler.js?v=202612011433" defer></script>
 </body>
 </html>
