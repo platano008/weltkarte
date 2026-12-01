@@ -6,7 +6,7 @@
 .b-striche circle{fill:rgba(255,255,255,.4)}
 .b-knauf circle{fill:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
 .b-knauf path{fill:none;stroke:#111;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.b-buehne{position:relative;flex:1;width:100%;min-height:calc(var(--h) + 60px);perspective:1100px;perspective-origin:50% 40%;overflow:hidden;touch-action:pan-y;cursor:grab}
+.b-buehne{position:relative;flex:1;width:100%;min-height:220px;perspective:1100px;perspective-origin:50% 40%;overflow:hidden;touch-action:pan-y;cursor:grab}
 .b-buehne:active{cursor:grabbing}
 .b-ring{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
 .bogen.senk .b-ring{top:34%}
