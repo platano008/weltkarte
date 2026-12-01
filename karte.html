@@ -19,14 +19,14 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612011425">
+<link rel="stylesheet" href="style.css?v=202612011431">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612011425"></script>
-<script defer src="sicht.js?v=202612011425"></script>
-<script defer src="fz-bild.js?v=202612011425"></script>
-<script defer src="werkzeuge.js?v=202612011425"></script>
-<script defer src="beta.js?v=202612011425"></script>
+<script defer src="karte.js?v=202612011431"></script>
+<script defer src="sicht.js?v=202612011431"></script>
+<script defer src="fz-bild.js?v=202612011431"></script>
+<script defer src="werkzeuge.js?v=202612011431"></script>
+<script defer src="beta.js?v=202612011431"></script>
 <style>
 .item.chg .ic{width:22px}
 .item .fl{display:block;width:16px;height:16px;border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
@@ -38,9 +38,6 @@
 @media (hover:none),(pointer:coarse){.maplibregl-ctrl-top-right .maplibregl-ctrl-group{display:none}}
 #tl{display:none}
 body.d-tl #tl:not([hidden]){display:block}
-@media (max-width:720px){
-  .tl{right:12px!important}
-}
 body.wz-on .nato{pointer-events:none}
 .card{animation:cardIn .22s cubic-bezier(.2,.9,.25,1)}
 @keyframes cardIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
@@ -108,11 +105,10 @@ body.k-auf .panel > *{transition:opacity .25s .14s}
 .pille .szug-k{height:17px;width:auto;color:#fff}
 .pille .chev{width:13px;height:13px;opacity:.6;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .pille{transition:opacity .2s,transform .35s cubic-bezier(.2,.8,.2,1)}
-body.k-auf .pille,body.wz-on .pille{opacity:0;transform:translateX(-50%) scale(.92);pointer-events:none}
-.tl{bottom:calc(env(safe-area-inset-bottom) + var(--lineal) + 86px)!important}
-@media (max-width:720px){
-  .tl{left:12px!important;right:66px!important}
-}
+body.k-auf .pille,body.wz-on .pille,body.d-tl:has(#tl:not([hidden])) .pille{opacity:0;transform:translateX(-50%) scale(.92);pointer-events:none}
+.tl{bottom:calc(env(safe-area-inset-bottom) + var(--lineal) + 10px)!important;left:50%!important;right:auto!important;margin:0!important;transform:translateX(-50%);width:min(560px,calc(100vw - 24px))!important;max-width:none!important;transition:none!important}
+body.d-tl #tl:not([hidden]){animation:morphAuf .42s cubic-bezier(.2,.8,.2,1)}
+body.d-tl #tl:not([hidden]) > *{animation:inhaltAuf .25s .14s both}
 
 /* ===== Tools oben mittig: ein Knopf, der sich in die Werkzeug-Symbole auffächert ===== */
 .tools{position:fixed;z-index:9;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;justify-content:center}
@@ -247,7 +243,6 @@ body.d-ebenen .ebenen{display:flex}
 .wz-fzsym.ua b{color:#8cc6ff}.wz-fzsym.ru b{color:#ff8a99}.wz-fzsym.beide b{color:#d6b3ff}
 @media (max-width:720px){
   .wz-box{left:12px!important;right:12px!important;width:auto!important;transform:none;max-height:42vh!important}
-  body.d-wz .pille{opacity:0;pointer-events:none}
 }
 .wz-lab{align-self:center;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
 @media (max-width:520px){.wz-box .wz-ranges{flex-wrap:nowrap;gap:4px}.wz-box .wz-ranges button{padding:6px 6px!important;font-size:10.5px!important;letter-spacing:0!important}.wz-leg{gap:4px 10px!important;font-size:11px!important}}
@@ -263,7 +258,7 @@ body.d-ebenen .ebenen{display:flex}
 .wz-lbl.ring b{font-size:11px}
 .wz-lbl.ring.fahr{border-style:dashed}
 </style>
-<script src="lang.js?v=202612011425" defer></script>
+<script src="lang.js?v=202612011431" defer></script>
 </head>
 <body>
 <div id="map"></div>
@@ -662,6 +657,6 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sel) select(nul
 })();
 });
 </script>
-<script src="zaehler.js?v=202612011425" defer></script>
+<script src="zaehler.js?v=202612011431" defer></script>
 </body>
 </html>
