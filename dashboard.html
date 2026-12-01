@@ -7,12 +7,20 @@
 <title>Plyus · Dashboard</title>
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612011433">
-<link rel="stylesheet" href="verwaltung.css?v=202612011433">
+<link rel="stylesheet" href="style.css?v=202612011443">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
+<script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
+<script defer src="karte.js?v=202612011443"></script>
+<link rel="stylesheet" href="verwaltung.css?v=202612011443">
 <style>
-/* Dashboard: Glas-Kacheln (verwaltung.css) über einem unscharfen Satellitenbild */
+/* Dashboard: Glas-Kacheln (verwaltung.css) über der echten Karte, die nach unten in Schwarz ausläuft */
 html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
-.grund{position:fixed;inset:-40px;z-index:-1;background:#000 url(bild/ansicht/sat.jpg) center/cover;filter:blur(38px) saturate(1.2) brightness(.42);transform:scale(1.1)}
+.grund{position:fixed;inset:0;z-index:-1;background:#000;pointer-events:none}
+.grund #grundKarte{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}
+.grund.da #grundKarte{opacity:.9}
+.grund #grundKarte .maplibregl-ctrl-top-right,.grund #grundKarte .maplibregl-ctrl-bottom-left{display:none}
+.grund::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,.35) 22%,rgba(0,0,0,.78) 52%,#000 74%),radial-gradient(120% 70% at 70% 10%,transparent 40%,rgba(0,0,0,.5))}
 .knopf{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid var(--rand);border-radius:999px!important;background:var(--glas-2);color:#fff;font-size:13.5px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s}
 .knopf:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
 .knopf.hell{background:#fff;color:#000;border-color:#fff}
@@ -41,32 +49,50 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .tor-box ol{margin:10px 0 0;padding-left:18px;display:grid;gap:4px}
 .tor-box a{color:#fff}
 
-/* ----- Dashboard ----- */
-.kopf-d{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
-.kopf-d h1{flex:1;margin:0;font-family:var(--korn);font-size:clamp(22px,3.4vw,30px);line-height:1}
-.kopf-d h1 small{display:block;margin-top:4px;font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#9a9a9a}
-.plus{background:#fff;color:#000;border-color:#fff}
-.plus:hover{background:#dcdcdc}
-.plus svg{transition:transform .25s}
-.plus[aria-expanded=true] svg{transform:rotate(45deg)}
-.neu-menue{position:absolute;left:max(16px,env(safe-area-inset-left));top:calc(max(14px,env(safe-area-inset-top)) + 54px);width:min(340px,calc(100vw - 32px));padding:8px;display:grid;gap:4px;animation:rein .25s cubic-bezier(.2,.8,.2,1) both}
+/* ----- Dashboard: links die Veränderungen, unten Blog und Statistik, oben die Karte frei ----- */
+.dash{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(80px,1fr) minmax(0,min(54vh,520px));gap:14px;
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:1500px;margin:0 auto}
+.dash[hidden]{display:none}
+.kopf-d{grid-column:1/-1;position:relative;z-index:20;display:flex;align-items:center;gap:10px}
+.plus{width:min(340px,100%);min-width:300px;height:52px;justify-content:flex-start;gap:12px;padding:0 8px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.82);color:#fff;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 18px 40px -20px rgba(0,0,0,.9)}
+.plus:hover{background:#000;border-color:rgba(255,255,255,.3)}
+.plus i{width:36px;height:36px;display:grid;place-items:center;border-radius:999px!important;background:#fff;color:#000;flex:none}
+.plus i svg{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.plus[aria-expanded=true] i svg{transform:rotate(45deg)}
+.plus b{font-size:15px;white-space:nowrap}
+.kopf-d .luft{flex:1}
+.punktknopf{width:52px;height:52px;padding:0;flex:none;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.neu-menue{position:absolute;left:0;top:62px;width:min(360px,calc(100vw - 32px));padding:8px;display:grid;gap:4px;animation:rein .25s cubic-bezier(.2,.8,.2,1) both}
 .zeile{display:flex;align-items:center;gap:14px;padding:12px;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;color:#fff;text-decoration:none;transition:background .15s}
 .zeile:hover{background:rgba(255,255,255,.08)}
 .zeile i{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:calc(13px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(255,255,255,.08)}
 .zeile b{display:block;font-size:15px}
 .zeile small{display:block;color:#9a9a9a;font-size:12.5px}
-.inhalt{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;padding:0 max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:1280px;margin:0 auto}
+.k-chg{grid-column:1;grid-row:2/4;min-height:0}
+.k-blog{grid-column:2;grid-row:3;min-height:0}
+.k-stat{grid-column:3;grid-row:3;min-height:0}
+.k-chg .liste,.k-blog .liste{flex:1;max-height:none;min-height:0;align-content:start}
+.k-chg .kachel-k h2{font-size:20px}
+.k-chg .augen{white-space:nowrap}
+.k-stat{overflow-y:auto;overscroll-behavior:contain}
+/* Monate in der Liste der Veränderungen */
+.monat{position:sticky;top:0;z-index:1;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:8px 0 2px;padding:8px 4px 6px;background:linear-gradient(rgba(16,17,20,.96) 70%,rgba(16,17,20,0));font-family:var(--korn);font-size:15px}
+.monat:first-child{margin-top:0}
+.monat small{font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#9a9a9a}
+@media (max-width:1100px){.dash{grid-template-columns:minmax(280px,320px) minmax(0,1fr);grid-template-rows:auto minmax(60px,22vh) auto auto}
+  .k-chg{grid-row:2/5}.k-blog{grid-column:2;grid-row:3}.k-stat{grid-column:2;grid-row:4}.k-blog .liste{max-height:340px}}
+@media (max-width:760px){.dash{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 26vh auto auto auto}
+  .plus{min-width:0;flex:1}.kopf-d .luft{display:none}.k-chg{grid-column:1;grid-row:3}.k-chg .liste{max-height:60vh}.k-blog{grid-column:1;grid-row:4}.k-stat{grid-column:1;grid-row:5}}
 .kachel{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;animation:rein .5s cubic-bezier(.2,.8,.2,1) both}
 .kachel:nth-child(2){animation-delay:.05s}.kachel:nth-child(3){animation-delay:.1s}.kachel:nth-child(4){animation-delay:.15s}
 .kachel-k{display:flex;align-items:center;gap:10px}
 .kachel-k h2{flex:1;margin:0;font-family:var(--korn);font-size:22px;line-height:1}
-.k-stat{grid-column:1/-1}
 .st-kopf{flex-wrap:wrap}
-.st-zahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.st-zahlen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .st-zahlen div{padding:12px 14px;border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas-2)}
 .st-zahlen b{display:block;font-family:var(--korn);font-size:24px;line-height:1.1}
 .st-zahlen span{font-size:11.5px;color:#9a9a9a}
-.diagramm{width:100%;height:170px;display:block}
+.diagramm{width:100%;height:150px;display:block;flex:none}
 .diagramm text{fill:#8d8d8d;font:10px var(--mono)}
 .diagramm .a{fill:rgba(255,255,255,.16)}
 .diagramm .b{fill:#fff}
@@ -76,15 +102,6 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .eintragen label{display:grid;gap:4px;font-size:11.5px;color:#9a9a9a}
 .eintragen .f{min-height:40px;padding:0 12px;font-size:14px}
 .st-hinweis{margin:0;color:#9a9a9a;font-size:12.5px}
-@media (max-width:620px){.st-zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.k-karte{grid-column:span 5}.k-blog{grid-column:span 7}.k-chg{grid-column:span 6}.k-log{grid-column:span 6}
-.vorschau{position:relative;display:block;aspect-ratio:16/9;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;overflow:hidden;background:#111 url(bild/ansicht/sat.jpg) center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.vorschau span{position:absolute;left:12px;bottom:12px;padding:6px 11px;border-radius:999px!important;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#fff}
-.zahlen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.zahlen div{padding:10px 12px;border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas-2)}
-.zahlen b{display:block;font-family:var(--korn);font-size:20px;line-height:1.1}
-.zahlen span{font-size:11.5px;color:#9a9a9a}
-.reihe{display:flex;flex-wrap:wrap;gap:8px}
 .reiter{align-self:flex-start;display:inline-flex;padding:3px;border:1px solid var(--rand);border-radius:999px!important;background:rgba(0,0,0,.25)}
 .reiter button{padding:7px 13px;border-radius:999px!important;font-size:12.5px;font-weight:600;color:#a8a8a8}
 .reiter button.on{background:#fff;color:#000}
@@ -102,18 +119,15 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .fl.grau{background:#9a9a9a}
 .gew .km{font-family:var(--korn);font-size:17px;white-space:nowrap}
 .gew .km span{margin-left:3px;font:500 11px var(--mono);color:#9a9a9a}
-.log .txt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.log .punkt{width:8px;height:8px;flex:none;border-radius:50%!important;background:#fff;opacity:.6}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:50;transform:translate(-50%,20px);opacity:0;background:#fff;color:#000;font-weight:600;font-size:14px;transition:.25s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @keyframes rein{from{opacity:0;transform:translateY(14px)}}
-@media (max-width:900px){.k-karte,.k-blog,.k-chg,.k-log{grid-column:1/-1}}
-@media (max-width:520px){.kachel{padding:14px}.eintrag .acts .knopf span{display:none}.zahlen b{font-size:17px}}
+@media (max-width:520px){.kachel{padding:14px}.eintrag .acts .knopf span{display:none}.monat{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.tor-box,.kachel,.neu-menue{animation:none}}
 </style>
 </head>
 <body>
-<div class="grund" aria-hidden="true"></div>
+<div class="grund" id="grund" aria-hidden="true"><div id="grundKarte"></div></div>
 
 <main class="tor" id="tor" hidden>
   <div class="tor-box glas">
@@ -139,12 +153,12 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
   </div>
 </main>
 
-<div id="dash" hidden>
+<div class="dash" id="dash" hidden>
   <header class="kopf-d">
-    <button class="knopf rund plus" id="plus" aria-expanded="false" aria-controls="neuMenue" title="Neu" aria-label="Neu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-    <h1>Dashboard<small>Plyus · Bearbeiten</small></h1>
-    <a class="knopf rund glas" href="./" title="Zur Website" aria-label="Zur Website"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a>
-    <button class="knopf rund glas" id="abmelden" title="Schlüssel entfernen" aria-label="Schlüssel entfernen"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></button>
+    <button class="knopf plus" id="plus" aria-expanded="false" aria-controls="neuMenue" title="Neu erstellen"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><b>Neu erstellen</b></button>
+    <span class="luft"></span>
+    <button class="knopf rund punktknopf" id="abmelden" title="Schlüssel entfernen" aria-label="Schlüssel entfernen"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></button>
+    <a class="knopf rund punktknopf" href="./" title="Zur Website" aria-label="Zur Website"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a>
     <nav class="neu-menue glas" id="neuMenue" hidden>
       <a class="zeile" href="blog-editor.html#neu"><i><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8.5 12h7M8.5 16h5"/></svg></i><span><b>Neuer Blog-Eintrag</b><small>Leer anfangen</small></span></a>
       <a class="zeile" href="editor.html#visuals"><i><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg></i><span><b>Neue Visuals</b><small>Bild oder Wochenvideo der Karte</small></span></a>
@@ -152,44 +166,31 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
     </nav>
   </header>
 
-  <main class="inhalt">
-    <section class="kachel glas k-stat">
-      <div class="kachel-k st-kopf"><h2>Statistik</h2>
-        <div class="reiter" id="stReiter" role="tablist"><button data-s="web" class="on" role="tab" aria-selected="true">Website</button><button data-s="x" role="tab" aria-selected="false">X</button><button data-s="tg" role="tab" aria-selected="false">Telegram</button></div></div>
-      <div class="st-zahlen" id="stZahlen"></div>
-      <svg class="diagramm" id="stDia" role="img" aria-label="Verlauf der letzten 14 Tage"></svg>
-      <div class="legende" id="stLeg"></div>
-      <form class="eintragen" id="stForm" hidden></form>
-      <p class="st-hinweis" id="stHinweis"></p>
-    </section>
-    <section class="kachel glas k-karte">
-      <div class="kachel-k"><h2>Karte</h2><span class="augen" id="kStand"></span></div>
-      <a class="vorschau" href="karte.html" target="_blank" rel="noopener"><span>Karte öffnen ↗</span></a>
-      <div class="zahlen"><div><b id="kGew">–</b><span>Gewinne</span></div><div><b id="kSym">–</b><span>Symbole</span></div><div><b id="kEig">–</b><span>Eigene Elemente</span></div></div>
-      <div class="reihe"><a class="knopf hell" href="editor.html#front">Karte bearbeiten</a><a class="knopf" href="editor.html#visuals">Visuals</a><a class="knopf" href="gewinne.html" target="_blank" rel="noopener">Alle Gewinne</a></div>
-    </section>
+  <section class="kachel glas k-chg">
+    <div class="kachel-k"><h2>Veränderungen</h2><span class="augen" id="chgSumme"></span></div>
+    <div class="liste" id="chgListe"><div class="leer">Lädt …</div></div>
+  </section>
 
-    <section class="kachel glas k-blog">
-      <div class="kachel-k"><h2>Blog</h2><a class="knopf klein" href="blog-editor.html#neu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neu</a></div>
-      <div class="reiter" id="blogReiter" role="tablist"><button data-r="pub" class="on" role="tab" aria-selected="true">Veröffentlicht <span id="nPub"></span></button><button data-r="ent" role="tab" aria-selected="false">Entwürfe <span id="nEnt"></span></button></div>
-      <div class="liste" id="blogListe"><div class="leer">Lädt …</div></div>
-    </section>
+  <section class="kachel glas k-blog">
+    <div class="kachel-k"><h2>Blog</h2><a class="knopf klein" href="blog-editor.html#neu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neu</a></div>
+    <div class="reiter" id="blogReiter" role="tablist"><button data-r="pub" class="on" role="tab" aria-selected="true">Veröffentlicht <span id="nPub"></span></button><button data-r="ent" role="tab" aria-selected="false">Entwürfe <span id="nEnt"></span></button></div>
+    <div class="liste" id="blogListe"><div class="leer">Lädt …</div></div>
+  </section>
 
-    <section class="kachel glas k-chg">
-      <div class="kachel-k"><h2>Veränderungen</h2><span class="augen" id="chgSumme"></span></div>
-      <div class="liste" id="chgListe"><div class="leer">Lädt …</div></div>
-    </section>
-
-    <section class="kachel glas k-log">
-      <div class="kachel-k"><h2>Log</h2><a class="knopf klein" href="https://github.com/platano008/weltkarte/commits/main" target="_blank" rel="noopener">GitHub ↗</a></div>
-      <div class="liste log" id="logListe"><div class="leer">Lädt …</div></div>
-    </section>
-  </main>
+  <section class="kachel glas k-stat">
+    <div class="kachel-k st-kopf"><h2>Statistik</h2>
+      <div class="reiter" id="stReiter" role="tablist"><button data-s="web" class="on" role="tab" aria-selected="true">Website</button><button data-s="x" role="tab" aria-selected="false">X</button><button data-s="tg" role="tab" aria-selected="false">Telegram</button></div></div>
+    <div class="st-zahlen" id="stZahlen"></div>
+    <svg class="diagramm" id="stDia" role="img" aria-label="Verlauf der letzten 14 Tage"></svg>
+    <div class="legende" id="stLeg"></div>
+    <form class="eintragen" id="stForm" hidden></form>
+    <p class="st-hinweis" id="stHinweis"></p>
+  </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-/* Dashboard: erst der GitHub-Schlüssel, dann alles auf einen Blick – Karte, Blog, Veränderungen und Log.
+/* Dashboard: erst der GitHub-Schlüssel, dann alles auf einen Blick – Veränderungen nach Monaten, Blog und Statistik über der Karte.
    Über „+“ geht es zu einem neuen Blog-Eintrag, neuen Visuals oder in den Karten-Editor. */
 (function(){
   const $ = id=>document.getElementById(id);
@@ -284,6 +285,19 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
     catch(err){ if(err && err.status === 401){ zeige(false); $("torFehler").textContent = fehler(err); return; } $("blogListe").innerHTML = `<div class="leer">${fehler(err)}</div>`; }
   }
 
+  /* ---------- Karte im Hintergrund: still, ohne Bedienung, langsames Schweben über der Front ---------- */
+  let grundKarte = null;
+  function karteZeigen(){
+    if(grundKarte || !window.Karte || !window.maplibregl) return;
+    try{
+      grundKarte = Karte.createMap({container:"grundKarte", style:"sat", globe:false, massstab:false, doubleClickZoom:false});
+      ["scrollZoom","boxZoom","dragRotate","dragPan","keyboard","doubleClickZoom","touchZoomRotate"].forEach(k=>{ try{ grundKarte[k].disable(); }catch(e){} });
+      grundKarte.jumpTo({center:[36.2,48.4], zoom:innerWidth < 760 ? 5.6 : 6.4, pitch:0});
+      grundKarte.once("idle", ()=>{ $("grund").classList.add("da");
+        if(!matchMedia("(prefers-reduced-motion: reduce)").matches) grundKarte.easeTo({center:[37.2,48.1], zoom:grundKarte.getZoom() + .25, duration:90000, easing:t=>t}); });
+    }catch(e){}
+  }
+
   /* ---------- Karte und Veränderungen (Kennung und Fläche wie auf der Karte) ---------- */
   const SEITE = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grauzone"};
   function flaeche(ring){ if(ring.length < 3) return 0; const r = Math.PI/180, R = 6371; let s = 0;
@@ -299,23 +313,14 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
     const F = lage.features || [];
     const gew = F.filter(f=>f.properties && f.properties.art === "aenderung" && f.geometry && !f.properties.alt).map(f=>{ const p = f.properties, r = SEITE[p.richtung] ? p.richtung : "grau";
       return {cid:cid(f), r, d:p.datum || "", name:p.name || SEITE[r], km2:polys(f.geometry).reduce((t,q)=>t + flaeche(q[0]), 0)}; }).sort((a,b)=>b.d.localeCompare(a.d));
-    $("kGew").textContent = gew.length; $("kSym").textContent = F.filter(f=>f.properties && f.properties.art === "symbol").length;
-    $("kEig").textContent = (eigen.elemente || []).length;
     const stand = (lage.meta && lage.meta.bearbeitet) || eigen.aktualisiert || "";
-    $("kStand").textContent = stand ? "Stand " + datum(stand) : "";
-    $("chgSumme").textContent = gew.length ? `${gew.length} · ${nf.format(gew.reduce((t,x)=>t + x.km2, 0))} km²` : "";
-    $("chgListe").innerHTML = gew.length ? gew.map(x=>`<a class="eintrag gew" href="karte.html#chg=${encodeURIComponent(x.cid)}" target="_blank" rel="noopener"><i class="fl ${x.r}" aria-hidden="true"></i>
-      <span class="txt"><b>${esc(x.name)}</b><small>${datum(x.d)}</small></span><span class="km">${nf.format(x.km2)}<span>km²</span></span></a>`).join("") : '<div class="leer">Noch keine Veränderungen eingetragen.</div>';
-  }
-
-  /* ---------- Log: die letzten Änderungen an der Website ---------- */
-  function wann(iso){ const s = (Date.now() - new Date(iso))/1000;
-    return s < 60 ? "gerade eben" : s < 3600 ? `vor ${Math.round(s/60)} Min.` : s < 86400 ? `vor ${Math.round(s/3600)} Std.` : s < 7*86400 ? `vor ${Math.round(s/86400)} Tagen` : datum(iso); }
-  async function logLaden(){
-    const r = await fetch(`${API}/commits?sha=${GH.branch}&per_page=20`, {headers:hdr(), cache:"no-store"}); if(!r.ok) throw {status:r.status};
-    const L = await r.json();
-    $("logListe").innerHTML = L.length ? L.map(c=>`<a class="eintrag gew" href="${esc(c.html_url)}" target="_blank" rel="noopener"><i class="punkt" aria-hidden="true"></i>
-      <span class="txt"><b>${esc(c.commit.message.split("\n")[0])}</b><small>${esc(wann(c.commit.author.date))} · ${esc(c.author ? c.author.login : c.commit.author.name)}</small></span></a>`).join("") : '<div class="leer">Keine Einträge.</div>';
+    $("chgSumme").textContent = stand ? "Stand " + datum(stand) : "";
+    if(!gew.length){ $("chgListe").innerHTML = '<div class="leer">Noch keine Veränderungen eingetragen.</div>'; return; }
+    const MON = new Intl.DateTimeFormat("de-DE", {month:"long", year:"numeric"}), monate = new Map();
+    gew.forEach(x=>{ const m = (x.d || "").slice(0, 7) || "–"; if(!monate.has(m)) monate.set(m, []); monate.get(m).push(x); });
+    $("chgListe").innerHTML = [...monate].map(([m, L])=>`<div class="monat"><span>${/^\d{4}-\d{2}$/.test(m) ? MON.format(new Date(m + "-15")) : "Ohne Datum"}</span><small>${L.length} · ${nf.format(L.reduce((t,x)=>t + x.km2, 0))} km²</small></div>`
+      + L.map(x=>`<a class="eintrag gew" href="karte.html#chg=${encodeURIComponent(x.cid)}" target="_blank" rel="noopener"><i class="fl ${x.r}" aria-hidden="true"></i>
+      <span class="txt"><b>${esc(x.name)}</b><small>${datum(x.d)}</small></span><span class="km">${nf.format(x.km2)}<span>km²</span></span></a>`).join("")).join("");
   }
 
   /* ---------- Statistik: Website live aus dem Zähler, X und Telegram aus daten/statistik.json ---------- */
@@ -396,7 +401,7 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
     statLaden();
     blogLaden();
     karteLaden().catch(()=>{ $("chgListe").innerHTML = '<div class="leer">Lagedaten konnten nicht geladen werden.</div>'; });
-    logLaden().catch(err=>{ $("logListe").innerHTML = `<div class="leer">${fehler(err)}</div>`; });
+    if(document.readyState === "complete") karteZeigen(); else addEventListener("load", karteZeigen, {once:true});
   }
   zeige(!!token());
 })();
