@@ -7,12 +7,12 @@
 <title>Plyus · Dashboard</title>
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612011443">
+<link rel="stylesheet" href="style.css?v=202612011505">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612011443"></script>
-<link rel="stylesheet" href="verwaltung.css?v=202612011443">
+<script defer src="karte.js?v=202612011505"></script>
+<link rel="stylesheet" href="verwaltung.css?v=202612011505">
 <style>
 /* Dashboard: Glas-Kacheln (verwaltung.css) über der echten Karte, die nach unten in Schwarz ausläuft */
 html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
@@ -61,7 +61,8 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .plus[aria-expanded=true] i svg{transform:rotate(45deg)}
 .plus b{font-size:15px;white-space:nowrap}
 .kopf-d .luft{flex:1}
-.punktknopf{width:52px;height:52px;padding:0;flex:none;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.punktknopf{width:52px;height:52px;padding:0;flex:none;border-color:var(--rand);background:var(--glas);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);box-shadow:var(--glas-licht),var(--glas-schatten)}
+.punktknopf:hover{background:rgba(255,255,255,.2)}
 .neu-menue{position:absolute;left:0;top:62px;width:min(360px,calc(100vw - 32px));padding:8px;display:grid;gap:4px;animation:rein .25s cubic-bezier(.2,.8,.2,1) both}
 .zeile{display:flex;align-items:center;gap:14px;padding:12px;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;color:#fff;text-decoration:none;transition:background .15s}
 .zeile:hover{background:rgba(255,255,255,.08)}
@@ -71,17 +72,32 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .k-chg{grid-column:1;grid-row:2/4;min-height:0}
 .k-blog{grid-column:2;grid-row:3;min-height:0}
 .k-stat{grid-column:3;grid-row:3;min-height:0}
+/* Blog und Statistik: eingefahren schaut nur der Kopf unten heraus, ein Tipp fährt die Kachel hoch */
+.klapp{align-self:end;height:var(--zu-h,68px);overflow:hidden;transition:height .5s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.klapp.offen{height:100%}
+.klapp > .kachel-k{cursor:pointer;min-height:32px}
+.klapp > :not(.kachel-k){opacity:0;transition:opacity .2s}
+.klapp.offen > :not(.kachel-k){opacity:1;transition:opacity .3s .15s}
+.klapp-pfeil{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:999px!important;background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.klapp-pfeil svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.klapp.offen .klapp-pfeil svg{transform:rotate(180deg)}
+.klapp:not(.offen):hover{box-shadow:var(--glas-licht),0 0 0 1px rgba(255,255,255,.3),var(--glas-schatten)}
+/* Plyus mittig im sichtbaren Teil der Karte (rechts neben den Veränderungen) */
+.mitte{grid-column:2/4;grid-row:2/4;display:grid;place-items:center;padding-bottom:68px;pointer-events:none;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.mitte-szug{width:min(460px,70%);height:auto;color:#fff;filter:drop-shadow(0 10px 30px rgba(0,0,0,.55));animation:rein .8s .2s cubic-bezier(.2,.8,.2,1) both}
+.dash:has(.klapp.offen) .mitte{opacity:0;transform:translateY(-14px) scale(.97)}
 .k-chg .liste,.k-blog .liste{flex:1;max-height:none;min-height:0;align-content:start}
 .k-chg .kachel-k h2{font-size:20px}
 .k-chg .augen{white-space:nowrap}
-.k-stat{overflow-y:auto;overscroll-behavior:contain}
+.k-stat.offen{overflow-y:auto;overscroll-behavior:contain}
 /* Monate in der Liste der Veränderungen */
-.monat{position:sticky;top:0;z-index:1;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:8px 0 2px;padding:8px 4px 6px;background:linear-gradient(rgba(16,17,20,.96) 70%,rgba(16,17,20,0));font-family:var(--korn);font-size:15px}
+.monat{position:sticky;top:0;z-index:1;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:8px 0 2px;padding:9px 12px 8px;border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(30,32,36,.55);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);font-family:var(--korn);font-size:15px}
 .monat:first-child{margin-top:0}
 .monat small{font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#9a9a9a}
-@media (max-width:1100px){.dash{grid-template-columns:minmax(280px,320px) minmax(0,1fr);grid-template-rows:auto minmax(60px,22vh) auto auto}
-  .k-chg{grid-row:2/5}.k-blog{grid-column:2;grid-row:3}.k-stat{grid-column:2;grid-row:4}.k-blog .liste{max-height:340px}}
-@media (max-width:760px){.dash{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 26vh auto auto auto}
+@media (max-width:1100px){.dash{grid-template-columns:minmax(280px,320px) minmax(0,1fr);grid-template-rows:auto minmax(120px,1fr) auto auto}
+  .k-chg{grid-row:2/5}.k-blog{grid-column:2;grid-row:3}.k-stat{grid-column:2;grid-row:4}.mitte{grid-column:2;grid-row:2;padding:0}
+  .klapp.offen{height:min(62vh,560px)}}
+@media (max-width:760px){.dash{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 26vh auto auto auto}.mitte{grid-column:1;grid-row:2}.mitte-szug{width:min(300px,72%)}
   .plus{min-width:0;flex:1}.kopf-d .luft{display:none}.k-chg{grid-column:1;grid-row:3}.k-chg .liste{max-height:60vh}.k-blog{grid-column:1;grid-row:4}.k-stat{grid-column:1;grid-row:5}}
 .kachel{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;animation:rein .5s cubic-bezier(.2,.8,.2,1) both}
 .kachel:nth-child(2){animation-delay:.05s}.kachel:nth-child(3){animation-delay:.1s}.kachel:nth-child(4){animation-delay:.15s}
@@ -89,7 +105,7 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .kachel-k h2{flex:1;margin:0;font-family:var(--korn);font-size:22px;line-height:1}
 .st-kopf{flex-wrap:wrap}
 .st-zahlen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.st-zahlen div{padding:12px 14px;border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas-2)}
+.st-zahlen div{padding:12px 14px;border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06)}
 .st-zahlen b{display:block;font-family:var(--korn);font-size:24px;line-height:1.1}
 .st-zahlen span{font-size:11.5px;color:#9a9a9a}
 .diagramm{width:100%;height:150px;display:block;flex:none}
@@ -102,11 +118,12 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .eintragen label{display:grid;gap:4px;font-size:11.5px;color:#9a9a9a}
 .eintragen .f{min-height:40px;padding:0 12px;font-size:14px}
 .st-hinweis{margin:0;color:#9a9a9a;font-size:12.5px}
-.reiter{align-self:flex-start;display:inline-flex;padding:3px;border:1px solid var(--rand);border-radius:999px!important;background:rgba(0,0,0,.25)}
+.reiter{align-self:flex-start;display:inline-flex;padding:3px;border:1px solid var(--rand);border-radius:999px!important;background:rgba(0,0,0,.18);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
 .reiter button{padding:7px 13px;border-radius:999px!important;font-size:12.5px;font-weight:600;color:#a8a8a8}
 .reiter button.on{background:#fff;color:#000}
 .liste{display:grid;gap:6px;max-height:420px;overflow-y:auto;overscroll-behavior:contain;margin-right:-6px;padding-right:6px}
-.eintrag{display:flex;align-items:center;gap:12px;padding:10px;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas-2);min-width:0}
+.eintrag{display:flex;align-items:center;gap:12px;padding:10px;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06);min-width:0;transition:background .15s}
+a.eintrag:hover{background:rgba(255,255,255,.13)}
 .eintrag .bild{width:56px;height:42px;flex:none;border-radius:calc(10px * var(--ecke,1))!important;corner-shape:squircle;background:#222 center/cover}
 .eintrag .txt{flex:1;min-width:0}
 .eintrag .txt b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -171,15 +188,17 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
     <div class="liste" id="chgListe"><div class="leer">Lädt …</div></div>
   </section>
 
-  <section class="kachel glas k-blog">
-    <div class="kachel-k"><h2>Blog</h2><a class="knopf klein" href="blog-editor.html#neu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neu</a></div>
+  <div class="mitte" aria-hidden="true"><svg class="mitte-szug" viewBox="0 0 558.8 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L436.0 0.0Q438.0 0.0 438.0 2.0L438.0 26.7Q438.0 28.7 436.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L434.9 35.7Q438.0 35.7 438.0 38.7L438.0 96.1Q438.0 100.0 434.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L405.5 71.3Q406.0 71.3 406.0 70.8L406.0 64.8Q406.0 64.3 405.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z"/></g></svg></div>
+
+  <section class="kachel glas k-blog klapp">
+    <div class="kachel-k" data-klapp role="button" tabindex="0" aria-expanded="false"><h2>Blog</h2><a class="knopf klein" href="blog-editor.html#neu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neu</a><i class="klapp-pfeil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i></div>
     <div class="reiter" id="blogReiter" role="tablist"><button data-r="pub" class="on" role="tab" aria-selected="true">Veröffentlicht <span id="nPub"></span></button><button data-r="ent" role="tab" aria-selected="false">Entwürfe <span id="nEnt"></span></button></div>
     <div class="liste" id="blogListe"><div class="leer">Lädt …</div></div>
   </section>
 
-  <section class="kachel glas k-stat">
-    <div class="kachel-k st-kopf"><h2>Statistik</h2>
-      <div class="reiter" id="stReiter" role="tablist"><button data-s="web" class="on" role="tab" aria-selected="true">Website</button><button data-s="x" role="tab" aria-selected="false">X</button><button data-s="tg" role="tab" aria-selected="false">Telegram</button></div></div>
+  <section class="kachel glas k-stat klapp">
+    <div class="kachel-k st-kopf" data-klapp role="button" tabindex="0" aria-expanded="false"><h2>Statistik</h2>
+      <div class="reiter" id="stReiter" role="tablist"><button data-s="web" class="on" role="tab" aria-selected="true">Website</button><button data-s="x" role="tab" aria-selected="false">X</button><button data-s="tg" role="tab" aria-selected="false">Telegram</button></div><i class="klapp-pfeil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i></div>
     <div class="st-zahlen" id="stZahlen"></div>
     <svg class="diagramm" id="stDia" role="img" aria-label="Verlauf der letzten 14 Tage"></svg>
     <div class="legende" id="stLeg"></div>
@@ -251,6 +270,17 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
   plus.onclick = e=>{ e.stopPropagation(); menueAuf(menue.hidden); };
   document.addEventListener("click", e=>{ if(!menue.hidden && !menue.contains(e.target)) menueAuf(false); });
   document.addEventListener("keydown", e=>{ if(e.key === "Escape") menueAuf(false); });
+
+  /* ---------- Blog und Statistik ein- und ausfahren (Kopf antippen) ---------- */
+  document.querySelectorAll("[data-klapp]").forEach(k=>{
+    const sek = k.parentElement;
+    const klapp = e=>{ if(e.target.closest("a,.reiter")) return;            // Links und Reiter im Kopf behalten ihre eigene Aufgabe
+      const an = !sek.classList.contains("offen"); sek.classList.toggle("offen", an); k.setAttribute("aria-expanded", an);
+      if(an && sek.classList.contains("k-stat")) setTimeout(statZeigen, 60); };
+    k.addEventListener("click", klapp);
+    k.addEventListener("keydown", e=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); klapp(e); } });
+  });
+  $("stReiter").addEventListener("click", ()=>{ const s = $("stReiter").closest(".klapp"); if(!s.classList.contains("offen")){ s.classList.add("offen"); s.querySelector("[data-klapp]").setAttribute("aria-expanded", true); } });
 
   /* ---------- Blog ---------- */
   let blog = {pub:[], ent:[]}, reiter = "pub";

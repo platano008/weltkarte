@@ -12,12 +12,14 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612011443">
-<link rel="stylesheet" href="verwaltung.css?v=202612011443">
+<link rel="stylesheet" href="style.css?v=202612011505">
+<link rel="stylesheet" href="verwaltung.css?v=202612011505">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script src="karte.js?v=202612011443"></script>
+<script src="karte.js?v=202612011505"></script>
 <style>
+/* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
+:root{--glas:rgba(16,17,20,.62)}
 .panel{width:360px;overflow-y:auto;overscroll-behavior:contain}
 .panel>*{flex:none}
 .panel .list{overflow:visible;min-height:auto}
