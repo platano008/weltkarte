@@ -6,118 +6,223 @@
 <meta name="robots" content="noindex">
 <title>Blog schreiben · Plyus</title>
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612011520">
-<link rel="stylesheet" href="verwaltung.css?v=202612011520">
+<link rel="stylesheet" href="style.css?v=202612011649">
+<link rel="stylesheet" href="verwaltung.css?v=202612011649">
 <style>
-.status{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--muted)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;font-weight:600;font-size:14px;border:1px solid var(--line-2)}
-.btn:hover{border-color:var(--fg)}
-.btn.volt{background:var(--volt);color:var(--ink);border-color:var(--volt)}
-.btn.volt:hover{background:#d9dce1;border-color:#d9dce1}
-.btn:disabled{opacity:.35;cursor:not-allowed}
-.btn.sm{min-height:32px;font-size:13px;padding:0 10px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.f{width:100%;background:var(--bg);border:1px solid var(--line-2);padding:8px 10px;font-size:14px}
-.f:focus{border-color:var(--volt);outline:none}
-.hint{font-size:13px;color:var(--muted)}
-.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:50;background:var(--fg);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;transition:.2s;pointer-events:none;box-shadow:inset 3px 0 0 var(--volt);max-width:calc(100% - 32px)}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-html,body{height:auto;overflow:auto}
-body{min-height:100vh}
-.be{width:min(820px,100%);margin:0 auto;padding:22px 16px 140px}
-.be-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
-.be-top a{color:var(--muted);text-decoration:none;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
-.be h1{font-family:var(--korn);font-size:clamp(30px,6vw,46px);line-height:1;margin:0 0 6px}
-.be .sub{color:var(--muted);font-size:14px;margin:0 0 24px}
-.liste{display:grid;gap:10px;margin:0 0 30px}
-.liste button.eintrag{display:flex;justify-content:space-between;align-items:baseline;gap:14px;text-align:left;width:100%;padding:14px 16px;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);font-size:16px}
-.liste button.eintrag:hover{border-color:var(--fg)}
-.liste small{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
-.leer{color:var(--faint);font-size:14px;padding:6px 0}
-.eyebrow{display:block;margin:26px 0 10px}
-.titel{width:100%;font-family:var(--korn);font-size:clamp(26px,5vw,40px);line-height:1.1;padding:10px 0;border:0;border-bottom:1px solid var(--line-2);background:none;color:var(--fg);outline:none}
-.titel:focus{border-color:var(--fg)}
-.block{position:relative;margin-top:18px;padding:12px 12px 12px 14px;border-left:2px solid var(--line-2);background:var(--surface)}
-.block:focus-within{border-left-color:var(--fg)}
-.block .kopf{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.block .kopf span button{width:34px;height:30px;border:1px solid var(--line-2);color:var(--fg);margin-left:4px;font-size:14px}
-.block textarea,.block input[type=text],.block input[type=url]{width:100%;border:0;background:none;color:var(--fg);font:inherit;font-size:17px;line-height:1.6;outline:none;resize:none;padding:0}
-.block.h textarea{font-family:var(--korn);font-size:26px;line-height:1.2}
-.block .cap{margin-top:8px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
-.block img,.block video{display:block;max-width:100%;max-height:420px;margin:0 auto 4px;background:#111}
-.block .wahl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.dazu{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.leiste{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:rgba(0,0,0,.94);border-top:1px solid var(--line-2)}
-.leiste .status{flex-basis:100%;text-align:center;margin:0 0 2px}
-.btn.rot{border-color:#7a2530;color:#ff8f9a}
-.schluessel{border:1px solid var(--line-2);padding:14px;margin-bottom:24px;display:grid;gap:10px}
+/* Blog-Editor: oben drei Knöpfe (Überschrift, Titelbild, Vorschau), links EIN durchgehendes Schreibfeld,
+   rechts die Werkzeuge. Bilder und Videos sitzen als auf- und zuklappbare Karten mitten im Text. */
+html,body{height:auto;overflow:auto;background:#000}
+body{min-height:100vh;color:#fff}
+body::before{content:"";position:fixed;inset:-40px;z-index:-1;background:#000 url(bild/ansicht/sat.jpg) center/cover;filter:blur(40px) saturate(1.3) brightness(.45);transform:scale(1.1)}
 [hidden]{display:none!important}
-.cover{position:relative;display:grid;place-items:center;min-height:120px;margin:0 0 18px;border:1px dashed var(--line-2,#333);border-radius:calc(16px * var(--ecke,1));corner-shape:squircle;overflow:hidden;color:#8d8d8d;font-size:13px}
-.cover.hat{border-style:solid;min-height:0}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid var(--rand);border-radius:999px!important;background:var(--glas-2);color:#fff;font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s}
+.knopf:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+.knopf.klein{min-height:34px;padding:0 12px;font-size:12.5px}
+.knopf:disabled{opacity:.4;cursor:default}
+.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:80;background:#fff;color:#000;font-weight:600;font-size:14px;transition:.2s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){.toast{bottom:calc(96px + env(safe-area-inset-bottom))}}
+.knopf svg,.wz svg,.m-k svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.be{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);gap:14px;height:100vh;height:100dvh;
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:1500px;margin:0 auto}
+/* oben: drei Knöpfe – links, Mitte, rechts */
+.oben{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.oben .knopf{height:48px;padding:0 20px;font-size:14.5px}
+.oben > :first-child{justify-self:start}
+.oben .k-mitte{justify-self:center}
+.oben .k-rechts{justify-self:end}
+.pille{border-color:var(--rand);background:var(--glas);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);box-shadow:var(--glas-licht),var(--glas-schatten)}
+.pille:hover{background:rgba(255,255,255,.2)}
+.pille.hat{color:#c9c9c9}
+
+/* links: das eine Schreibfeld */
+.blatt{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:clamp(18px,3vw,40px) clamp(18px,4vw,56px) 80px;scroll-padding:24px}
+.blatt-innen{width:min(760px,100%);margin:0 auto}
+.cover{position:relative;margin:0 0 22px;border-radius:calc(18px * var(--ecke,1))!important;corner-shape:squircle;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .cover img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
-.cover-k{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}
-.cover:not(.hat) .cover-k{position:static;margin-top:10px}
-.cover:not(.hat){grid-template-rows:auto auto;align-content:center;padding:20px}
-.werkz{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 8px}
-.werkz button{display:grid;place-items:center;min-width:30px;height:30px;padding:0 9px;border:1px solid var(--line-2,#333);background:none;color:#ddd;border-radius:calc(8px * var(--ecke,1));corner-shape:squircle;font:inherit;font-size:12px;cursor:pointer}
-.werkz button:hover{border-color:#fff}
-.werkz button i{display:block;width:14px;height:14px;border-radius:50%}
-.werkz .hint{font-size:11px;color:#777;margin-left:4px}
-/* ===== Glas-Stil wie Dashboard und Karte ===== */
-body::before{content:"";position:fixed;inset:-40px;z-index:-1;background:#000 url(bild/ansicht/sat.jpg) center/cover;filter:blur(38px) saturate(1.2) brightness(.42);transform:scale(1.1)}
-html{background:#000}
-body{background:transparent!important}
-.liste button.eintrag,.block,.schluessel{border:1px solid var(--rand)!important;border-radius:calc(18px * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.liste button.eintrag:hover{border-color:rgba(255,255,255,.3)!important}
-.block{border-left:1px solid var(--rand)!important}
-.block:focus-within{border-color:rgba(255,255,255,.4)!important}
-.block .kopf span button,.werkz button{border-color:var(--rand)!important;border-radius:999px!important}
-.block img,.block video{border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle}
-.cover{border-color:var(--rand)!important;border-radius:calc(var(--rund) * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas)}
-.leiste{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));padding:12px;border:1px solid var(--rand)!important;border-radius:calc(var(--rund) * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.be-top a{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border:1px solid var(--rand);border-radius:999px!important;background:var(--glas);color:#fff}
-.btn.rot{border-color:rgba(255,107,107,.35)!important;color:#ff8b98}
+.cover .m-k{position:absolute;top:10px;right:10px}
+.titel{display:block;width:100%;margin:0 0 18px;padding:0;border:0;background:none;color:#fff;font-family:var(--korn);font-size:clamp(30px,4.6vw,52px);line-height:1.05;outline:none;resize:none;overflow:hidden}
+.titel::placeholder{color:rgba(255,255,255,.35)}
+.text{min-height:50vh;outline:none;font-size:clamp(17px,1.4vw,19px);line-height:1.7;color:#ececec;caret-color:#fff;overflow-wrap:anywhere}
+.text > *{margin:0 0 .9em}
+.text h2{font-family:var(--korn);font-weight:400;font-size:clamp(24px,2.6vw,32px);line-height:1.15;margin:1.4em 0 .45em;color:#fff}
+.text a{color:#fff;text-decoration:underline;text-decoration-color:#ff3b55;text-underline-offset:4px;text-decoration-thickness:2px}
+.text:empty::before,.text.leer > p:first-child::before{content:"Hier schreiben …";color:rgba(255,255,255,.35);pointer-events:none}
+/* Bild- und Video-Karten im Text */
+.medium{margin:1.2em 0;border-radius:calc(18px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.07);overflow:hidden;user-select:none;font-size:14px;line-height:1.4;color:#fff}
+.m-kopf{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;cursor:pointer}
+.m-kopf .m-mini{width:44px;height:30px;flex:none;border-radius:8px!important;background:rgba(255,255,255,.08) center/cover;display:grid;place-items:center}
+.m-kopf b{font-weight:600}
+.m-kopf .m-was{flex:1;min-width:0;color:#a9a9a9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-k{display:flex;gap:4px;flex:none}
+.m-k button,.m-k label{width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:999px!important;background:rgba(0,0,0,.35);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.m-k button:hover,.m-k label:hover{background:rgba(255,255,255,.22)}
+.m-k .klapp svg{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.medium.zu .m-k .klapp svg{transform:rotate(180deg)}
+.m-inhalt{display:grid;grid-template-rows:1fr;transition:grid-template-rows .4s cubic-bezier(.2,.8,.2,1)}
+.medium.zu .m-inhalt{grid-template-rows:0fr}
+.m-inhalt > div{min-height:0;overflow:hidden}
+.m-bild img,.m-bild video{display:block;width:100%;max-height:520px;object-fit:contain;background:rgba(0,0,0,.35)}
+.m-bild iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.m-unten{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px 12px}
+.m-unten input{flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--rand);border-radius:999px!important;background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:14px;outline:none}
+.m-unten input:focus{border-color:rgba(255,255,255,.5)}
+.m-leer{padding:26px 12px;text-align:center;color:#a9a9a9}
+
+/* rechts: Werkzeuge */
+.werkzeuge{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding:16px}
+.wz-gruppe{display:grid;gap:6px}
+.wz-gruppe > span{font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#a9a9a9;margin:0 4px 4px}
+.wz{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);color:#fff;font:inherit;font-size:14px;text-align:left;cursor:pointer;transition:background .15s,opacity .2s}
+.wz:hover{background:rgba(255,255,255,.15)}
+.wz.an{background:#fff;color:#000}
+.wz-reihe{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.wz-reihe .wz{justify-content:center;padding:0}
+.wz-reihe .wz b{font:700 16px/1 Georgia,serif}
+.farben{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.farbe{height:38px;border:0;border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);display:grid;place-items:center;cursor:pointer}
+.farbe i{width:16px;height:16px;border-radius:50%!important;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.farbe:hover{background:rgba(255,255,255,.15)}
+.format{transition:opacity .25s}
+.format.aus{opacity:.38}
+.format.aus .wz,.format.aus .farbe{pointer-events:none}
+.format-hinweis{font-size:12.5px;color:#a9a9a9;margin:0 4px}
+.aktionen{margin-top:auto;display:grid;gap:8px;padding-top:6px}
+.aktionen .knopf{width:100%;height:46px}
+.aktionen .zweier{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.knopf.weiss{background:#fff;color:#000;border-color:#fff}
+.knopf.weiss:hover{background:#e6e6e6}
+.knopf.rot{color:#ff8b98;border-color:rgba(255,107,107,.35)}
+.status{font:500 11px/1.4 var(--mono);letter-spacing:.04em;color:#a9a9a9;text-align:center;min-height:15px}
+.zurueck{display:inline-flex;align-items:center;gap:8px;color:#d0d0d0;text-decoration:none;font-size:13.5px;padding:2px 4px}
+.zurueck:hover{color:#fff}
+
+/* Übersicht (ohne geöffneten Beitrag) und Schlüssel */
+.uebersicht{grid-column:1/-1;width:min(720px,100%);margin:0 auto;overflow-y:auto;padding:22px}
+.uebersicht h1{font-family:var(--korn);font-size:clamp(30px,5vw,44px);margin:0 0 6px}
+.uebersicht .sub{color:#a9a9a9;margin:0 0 18px}
+.liste{display:grid;gap:8px;margin:8px 0 24px}
+.liste button{display:flex;justify-content:space-between;gap:14px;width:100%;padding:12px 14px;border:0;border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);color:#fff;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.liste button:hover{background:rgba(255,255,255,.14)}
+.liste small{font-family:var(--mono);font-size:11px;color:#a9a9a9;white-space:nowrap}
+.leer{color:#8d8d8d;font-size:14px}
+.eyebrow{display:block;margin:18px 0 6px}
+.schluessel{display:grid;gap:10px;margin-bottom:18px;padding:16px}
+.schluessel .row{display:flex;gap:8px}
+
+/* Vorschau: so sieht der Beitrag auf der (weißen) Blog-Seite aus */
+.vorschau{position:fixed;inset:0;z-index:70;overflow-y:auto;background:#fff;color:#0a0a0a;animation:rein .3s cubic-bezier(.2,.8,.2,1) both}
+.vorschau-zu{position:fixed;z-index:71;top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border:0;border-radius:999px!important;background:#0a0a0a;color:#fff;font:inherit;font-size:14px;cursor:pointer;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.vorschau-band{position:sticky;top:0;z-index:1;padding:10px 16px;text-align:center;font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#6b6b6b;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid #eee}
+.vorschau article{width:min(760px,100%);margin:0 auto;padding:clamp(40px,7vw,80px) 16px 120px}
+.vorschau .eyebrow{color:#6b6b6b;margin:0 0 12px}
+.vorschau h1{font-family:var(--korn);font-size:clamp(36px,7vw,84px);line-height:.96;margin:0 0 clamp(26px,5vw,50px)}
+.vorschau h2{font-family:var(--korn);font-weight:400;font-size:clamp(24px,3.6vw,38px);line-height:1.1;margin:1.7em 0 .5em}
+.vorschau p{font-size:clamp(17px,1.5vw,19px);line-height:1.7;color:#262626;margin:0 0 1.1em;overflow-wrap:anywhere}
+.vorschau figure{margin:2em calc(50% - min(50vw,470px))}
+.vorschau figure img,.vorschau figure video,.vorschau figure iframe{display:block;width:100%;height:auto;background:#eee;border:0}
+.vorschau figure iframe{aspect-ratio:16/9}
+.vorschau figcaption{margin:10px 16px 0;font-family:var(--mono);font-size:12px;color:#6b6b6b;text-align:center}
+.vorschau figure.cover{margin:0 calc(50% - min(50vw,470px)) clamp(26px,5vw,50px)}
+.vorschau figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corner-shape:squircle;aspect-ratio:16/9;object-fit:cover}
+.vorschau a{color:#0a0a0a;text-decoration:underline;text-decoration-color:#ff3b55;text-underline-offset:4px;text-decoration-thickness:2px}
+.f-rot{color:#e0213b}.f-blau{color:#1f6fd6}.f-grau{color:#7a7a7a}.f-gelb{color:#c99a00}
+
+/* Handy: Knöpfe oben, darunter das Schreibfeld, die Werkzeuge als Leiste unten */
+@media (max-width:860px){
+  .be{display:block;height:auto;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  .oben{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .oben .knopf{height:44px;padding:0 10px;font-size:13px;justify-self:stretch}
+  .oben .knopf .lang{display:none}
+  .blatt{overflow:visible;padding:18px 16px 40px}
+  .werkzeuge{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:30;flex-direction:row;align-items:flex-start;gap:10px;padding:10px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .werkzeuge::-webkit-scrollbar{display:none}
+  .wz-gruppe{flex:none;display:flex;gap:6px;align-items:center}
+  .wz-gruppe > span,.format-hinweis,.zurueck,.status{display:none}
+  .wz{width:auto;min-height:44px;padding:0 12px;white-space:nowrap}
+  .wz .lang{display:none}
+  .wz-reihe,.farben{display:flex;gap:6px}
+  .wz-reihe .wz,.farbe{width:44px;height:44px}
+  .aktionen{margin:0;display:flex;flex:none;padding:0}
+  .aktionen .knopf{width:auto;height:44px;white-space:nowrap}
+  .aktionen .zweier{display:flex}
+  .uebersicht{padding:6px 0}
+}
 </style>
 </head>
 <body>
-<div class="be">
-  <div class="be-top"><a href="dashboard.html" id="back">← Dashboard</a><a href="blog.html" target="_blank" rel="noopener">Blog ansehen</a></div>
-
-  <div class="schluessel" id="schl" hidden>
-    <b>GitHub-Schlüssel fehlt</b>
-    <span class="hint">Ohne Schlüssel kannst du nichts speichern. Er bleibt nur in diesem Browser. Es ist derselbe wie im Karten-Editor.</span>
-    <div class="row"><input class="f" id="tok" type="password" placeholder="github_pat_…" autocomplete="off" style="flex:1"><button class="btn volt" id="tokOk">Speichern</button></div>
+<div class="be" id="be">
+  <!-- oben: die drei Knöpfe -->
+  <div class="oben" id="oben" hidden>
+    <button class="knopf pille" id="kTitel"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14"/></svg><span id="kTitelTxt">Überschrift<span class="lang"> hinzufügen</span></span></button>
+    <label class="knopf pille k-mitte" id="kCover"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><span id="kCoverTxt">Titelbild<span class="lang"> hinzufügen</span></span><input type="file" accept="image/*" id="coverDatei" hidden></label>
+    <button class="knopf pille k-rechts" id="kVorschau"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Vorschau</span></button>
   </div>
 
-  <!-- Übersicht -->
-  <section id="vListe">
+  <!-- links: ein einziges Schreibfeld -->
+  <main class="blatt glas" id="blatt" hidden>
+    <div class="blatt-innen">
+      <div class="cover" id="cover" hidden></div>
+      <textarea class="titel" id="titel" rows="1" placeholder="Überschrift" maxlength="140" hidden></textarea>
+      <div class="text" id="text" contenteditable="true" spellcheck="true" aria-label="Text des Beitrags"></div>
+    </div>
+  </main>
+
+  <!-- rechts: Werkzeuge -->
+  <aside class="werkzeuge glas" id="werkzeuge" hidden>
+    <a class="zurueck" href="dashboard.html" id="back"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2"><path d="M15 6l-6 6 6 6"/></svg>Dashboard</a>
+    <div class="wz-gruppe">
+      <span>Einfügen</span>
+      <button class="wz" data-ein="h2"><svg viewBox="0 0 24 24"><path d="M5 5v14M14 5v14M5 12h9M18 10l2-1v10"/></svg><span>Zwischen<span class="lang">überschrift</span></span></button>
+      <button class="wz" data-ein="p"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span>Text<span class="lang">absatz</span></span></button>
+      <button class="wz" data-ein="img"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><span>Bild</span></button>
+      <button class="wz" data-ein="vid"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span>Video</span></button>
+    </div>
+    <div class="wz-gruppe format aus" id="format">
+      <span>Markierten Text</span>
+      <div class="wz-reihe">
+        <button class="wz" data-cmd="bold" title="Fett" aria-label="Fett"><b>B</b></button>
+        <button class="wz" data-cmd="italic" title="Kursiv" aria-label="Kursiv"><b style="font-style:italic">I</b></button>
+        <button class="wz" data-cmd="underline" title="Unterstrichen" aria-label="Unterstrichen"><b style="text-decoration:underline">U</b></button>
+      </div>
+      <div class="farben">
+        <button class="farbe" data-farbe="rot" title="Rot" aria-label="Rot"><i style="background:#ff3b55"></i></button>
+        <button class="farbe" data-farbe="blau" title="Blau" aria-label="Blau"><i style="background:#4aa3ff"></i></button>
+        <button class="farbe" data-farbe="gelb" title="Gelb" aria-label="Gelb"><i style="background:#ffd400"></i></button>
+        <button class="farbe" data-farbe="grau" title="Grau" aria-label="Grau"><i style="background:#9a9a9a"></i></button>
+        <button class="farbe" data-farbe="" title="Normale Farbe" aria-label="Normale Farbe"><i style="background:#fff"></i></button>
+      </div>
+      <button class="wz" data-cmd="link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg><span>Link</span></button>
+      <button class="wz" data-cmd="ohne"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Format <span class="lang">entfernen</span></span></button>
+      <p class="format-hinweis" id="formatHinweis">Text markieren, dann Farbe oder Stil wählen.</p>
+    </div>
+    <div class="aktionen">
+      <div class="status" id="status"></div>
+      <button class="knopf weiss" id="pub">Veröffentlichen</button>
+      <div class="zweier"><button class="knopf" id="entwurf">Entwurf</button><button class="knopf" id="kopieren">Kopieren</button></div>
+      <button class="knopf rot" id="loeschen">Löschen</button>
+    </div>
+  </aside>
+
+  <!-- ohne geöffneten Beitrag: Übersicht -->
+  <section class="uebersicht" id="vListe">
+    <div class="schluessel glas" id="schl" hidden>
+      <b>GitHub-Schlüssel fehlt</b>
+      <span class="leer">Ohne Schlüssel kannst du nichts speichern. Er bleibt nur in diesem Browser.</span>
+      <div class="row"><input class="f" id="tok" type="password" placeholder="github_pat_…" autocomplete="off" style="flex:1"><button class="knopf weiss" id="tokOk">Speichern</button></div>
+    </div>
+    <a class="zurueck" href="dashboard.html"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2"><path d="M15 6l-6 6 6 6"/></svg>Dashboard</a>
     <h1>Blog</h1>
     <p class="sub">Neuen Beitrag schreiben oder an einem Entwurf weiterarbeiten.</p>
-    <button class="btn volt" id="neu">Neuer Beitrag</button>
+    <button class="knopf weiss" id="neu">Neuer Beitrag</button>
     <span class="eyebrow">Entwürfe</span><div class="liste" id="lEntw"><div class="leer">Lädt …</div></div>
     <span class="eyebrow">Veröffentlicht</span><div class="liste" id="lPub"><div class="leer">Lädt …</div></div>
   </section>
-
-  <!-- Schreiben -->
-  <section id="vEdit" hidden>
-    <div class="cover" id="cover"></div>
-    <input class="titel" id="titel" placeholder="Titel des Beitrags" maxlength="140">
-    <div id="bloecke"></div>
-    <div class="dazu">
-      <button class="btn sm" data-add="p">+ Text</button><button class="btn sm" data-add="h">+ Überschrift</button><button class="btn sm" data-add="img">+ Bild</button><button class="btn sm" data-add="vid">+ Video</button>
-    </div>
-    <p class="hint" style="margin-top:18px">Bilder werden beim Speichern verkleinert und hochgeladen. Videos am besten als Link einfügen (YouTube oder direkter Link zu einer MP4-Datei). Eigene Videodateien gehen bis 25 MB.</p>
-  </section>
 </div>
-
-<div class="leiste" id="leiste" hidden>
-  <div class="status" id="status"></div>
-  <button class="btn" id="zurueck">Zum Dashboard</button>
-  <button class="btn" id="kopieren">Text kopieren</button>
-  <button class="btn" id="entwurf">Entwurf speichern</button>
-  <button class="btn volt" id="pub">Veröffentlichen</button>
-  <button class="btn rot" id="loeschen">Löschen</button>
-</div>
+<input type="file" id="bildDatei" accept="image/*" hidden>
+<input type="file" id="videoDatei" accept="video/mp4,video/webm,video/quicktime" hidden>
+<div class="vorschau" id="vorschau" hidden></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -128,6 +233,13 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c=>({"&":"&amp;"
 const token = ()=>{ try{ return localStorage.getItem(LS_TOKEN); }catch(e){ return null; } };
 let toastT; function toast(t){ const n = $("toast"); n.textContent = t; n.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(()=>n.classList.remove("on"), 2600); }
 function status(t){ $("status").textContent = t || ""; }
+const ICON = {
+  klapp:'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>', hoch:'<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  runter:'<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>', weg:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  tausch:'<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0114-5.3L20 9M20 4v5h-5M20 12a8 8 0 01-14 5.3L4 15M4 20v-5h5"/></svg>',
+  bild:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>',
+  video:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>'
+};
 
 /* ---------- GitHub ---------- */
 const apiOf = p => "https://api.github.com/repos/" + GH.owner + "/" + GH.repo + "/contents/" + p;
@@ -165,7 +277,7 @@ function fehler(e){ return e && e.status === 401 ? "Schlüssel ungültig oder ab
 async function ladeListe(){
   $("schl").hidden = !!token();
   const zeig = (ziel, arr, leer)=>{ const n = $(ziel); n.innerHTML = arr.length ? "" : '<div class="leer">' + leer + "</div>";
-    arr.forEach(b=>{ const k = document.createElement("button"); k.className = "eintrag"; k.innerHTML = "<span>" + esc(b.titel || "Ohne Titel") + "</span><small>" + esc((b.datum || "").slice(0,10).split("-").reverse().join(".")) + "</small>"; k.onclick = ()=>oeffnen(b.id); n.appendChild(k); }); };
+    arr.forEach(b=>{ const k = document.createElement("button"); k.innerHTML = "<span>" + esc(b.titel || "Ohne Titel") + "</span><small>" + esc((b.datum || "").slice(0,10).split("-").reverse().join(".")) + "</small>"; k.onclick = ()=>oeffnen(b.id); n.appendChild(k); }); };
   if(!token()){ zeig("lEntw", [], "Erst den Schlüssel eintragen."); zeig("lPub", [], "–"); return; }
   try{
     const [e, p] = await Promise.all([ghGet(ENT), ghGet(IDX)]);
@@ -175,84 +287,224 @@ async function ladeListe(){
 }
 $("tokOk").onclick = ()=>{ const v = $("tok").value.trim(); if(!v) return; try{ localStorage.setItem(LS_TOKEN, v); }catch(e){} $("tok").value = ""; ladeListe(); toast("Schlüssel gespeichert"); };
 
-/* ---------- Schreiben ---------- */
-let B = null, dirty = false;      // aktueller Beitrag
+/* ---------- Textformat ----------
+   Gespeichert wird wie bisher als Klartext mit Markierungen: {rot}…{/rot} (auch blau, gelb, grau),
+   neu {b}…{/b} fett, {i}…{/i} kursiv, {u}…{/u} unterstrichen, und [Linktext](https://…). */
+const FARBEN = {rot:"#ff3b55", blau:"#4aa3ff", gelb:"#ffd400", grau:"#9a9a9a"};
+const RAUS = /\{\/?(rot|blau|grau|gelb|b|i|u)\}/g;
+const ohneMarkup = t => String(t || "").replace(RAUS, "").replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1");
+function zuHtml(t){                                  // Markierungen → HTML im Schreibfeld
+  let h = esc(t), alt;
+  do{ alt = h; h = h.replace(/\{(rot|blau|grau|gelb)\}([\s\S]*?)\{\/\1\}/g, (m, f, x)=>'<font color="' + FARBEN[f] + '">' + x + "</font>").replace(/\{(b|i|u)\}([\s\S]*?)\{\/\1\}/g, "<$1>$2</$1>"); }while(h !== alt);
+  return h.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>').replace(/\n/g, "<br>");
+}
+function farbName(c){
+  if(!c) return "";
+  const t = document.createElement("i"); t.style.color = c; document.body.appendChild(t); const r = getComputedStyle(t).color; t.remove();
+  for(const [n, hex] of Object.entries(FARBEN)){ t.style.color = hex; document.body.appendChild(t); const v = getComputedStyle(t).color; t.remove(); if(v === r) return n; }
+  return "";
+}
+function zuMarkup(node){                             // HTML im Schreibfeld → Markierungen
+  let s = "";
+  for(const n of node.childNodes){
+    if(n.nodeType === 3){ s += n.nodeValue.replace(/ /g, " "); continue; }
+    if(n.nodeType !== 1) continue;
+    if(n.tagName === "BR"){ s += "\n"; continue; }
+    let x = zuMarkup(n); if(!x.trim()) { s += x; continue; }
+    const st = n.style || {}, tag = n.tagName;
+    if(tag === "A"){ const u = n.getAttribute("href") || ""; if(/^https?:\/\//i.test(u)) x = "[" + x.replace(/[\[\]]/g, "") + "](" + u.replace(/[\s)]/g, "") + ")"; }
+    if(tag === "B" || tag === "STRONG" || st.fontWeight === "bold" || +st.fontWeight >= 600) x = "{b}" + x + "{/b}";
+    if(tag === "I" || tag === "EM" || st.fontStyle === "italic") x = "{i}" + x + "{/i}";
+    if(tag === "U" || /underline/.test(st.textDecoration || "")) x = "{u}" + x + "{/u}";
+    const f = farbName(n.getAttribute("color") || st.color); if(f) x = "{" + f + "}" + x + "{/" + f + "}";
+    s += x;
+  }
+  return s;
+}
+
+/* ---------- Beitrag ---------- */
+let B = null, dirty = false;
+const MED = new WeakMap();                          // Bild-/Video-Karte → ihre Daten
 const neuId = ()=>{ const d = new Date(), p = n=>String(n).padStart(2,"0"); return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()); };
-function zeigeEdit(an){ $("vListe").hidden = an; $("vEdit").hidden = !an; $("leiste").hidden = !an; if(!an){ B = null; ladeListe(); } scrollTo(0,0); }
-function neu(){ B = {id:neuId(), titel:"", status:"neu", datum:"", bloecke:[{t:"p", x:""}]}; dirty = false; male(); zeigeEdit(true); status("Neuer Beitrag, noch nicht gespeichert"); }
+function zeigeEdit(an){ ["oben","blatt","werkzeuge"].forEach(k=>$(k).hidden = !an); $("vListe").hidden = an; if(!an){ B = null; ladeListe(); } scrollTo(0,0); }
+function neu(){ B = {id:neuId(), titel:"", status:"neu", datum:"", bloecke:[{t:"p", x:""}]}; dirty = false; male(); zeigeEdit(true); status("Neuer Beitrag, noch nicht gespeichert"); $("text").focus(); }
 async function oeffnen(id){
-  status("Lädt …"); zeigeEdit(true); $("bloecke").innerHTML = ""; $("titel").value = "";
+  zeigeEdit(true); status("Lädt …"); $("text").innerHTML = "";
   try{ const r = await ghGet("blog/b/" + id + ".json"); if(!r.text) throw {}; B = JSON.parse(r.text); B._sha = r.sha; dirty = false; male(); status(B.status === "veroeffentlicht" ? "Veröffentlicht" : "Entwurf"); }
   catch(e){ toast("Beitrag konnte nicht geladen werden"); zeigeEdit(false); }
 }
-function wachse(t){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; }
-function male(){
-  coverMalen();
-  $("titel").value = B.titel || ""; const box = $("bloecke"); box.innerHTML = "";
-  B.bloecke.forEach((b, i)=>{
-    const n = document.createElement("div"); n.className = "block " + b.t;
-    const name = {p:"Text", h:"Überschrift", img:"Bild", vid:"Video"}[b.t];
-    n.innerHTML = '<div class="kopf"><b>' + name + '</b><span><button data-a="hoch" aria-label="Nach oben">↑</button><button data-a="runter" aria-label="Nach unten">↓</button><button data-a="weg" aria-label="Entfernen">✕</button></span></div>';
-    if(b.t === "p" || b.t === "h"){ n.appendChild(werkzeug(b)); const t = document.createElement("textarea"); t.rows = 1; t.value = b.x || ""; t.placeholder = b.t === "h" ? "Überschrift" : "Text schreiben …"; t.oninput = ()=>{ b.x = t.value; dirty = true; wachse(t); }; n.appendChild(t); setTimeout(()=>wachse(t), 0); }
-    if(b.t === "img"){
-      if(b.src || b._data){ const im = document.createElement("img"); im.src = b._data || b.src; im.alt = ""; n.appendChild(im); }
-      const w = document.createElement("div"); w.className = "wahl"; w.innerHTML = '<label class="btn sm">' + (b.src || b._data ? "Anderes Bild" : "Bild auswählen") + '<input type="file" accept="image/*" hidden></label>'; n.appendChild(w);
-      w.querySelector("input").onchange = async e=>{ const f = e.target.files[0]; if(!f) return; try{ b._data = await verkleinere(f); b.src = ""; dirty = true; male(); }catch(_){ toast("Bild konnte nicht gelesen werden"); } };
-    }
-    if(b.t === "vid"){
-      if(b._url || b.src){ const y = youtube(b.src); if(y){ const d = document.createElement("div"); d.className = "hint"; d.textContent = "YouTube-Video: " + b.src; n.appendChild(d); } else { const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.src = b._url || b.src; n.appendChild(v); } }
-      const w = document.createElement("div"); w.className = "wahl"; w.innerHTML = '<input type="url" placeholder="Link einfügen (YouTube oder MP4)" style="flex:1;min-width:200px;border-bottom:1px solid var(--line-2);padding:6px 0"><label class="btn sm">Datei<input type="file" accept="video/mp4,video/webm,video/quicktime" hidden></label>'; n.appendChild(w);
-      const u = w.querySelector("input[type=url]"); u.value = b._file ? "" : (b.src || ""); u.onchange = ()=>{ b.src = u.value.trim(); b._file = null; b._url = null; dirty = true; male(); };
-      w.querySelector("input[type=file]").onchange = e=>{ const f = e.target.files[0]; if(!f) return; if(f.size > MAX_VID){ toast("Video ist größer als 25 MB. Bitte als Link einfügen."); return; } b._file = f; b._url = URL.createObjectURL(f); b.src = ""; dirty = true; male(); };
-    }
-    if(b.t === "img" || b.t === "vid"){ const c = document.createElement("input"); c.type = "text"; c.className = "cap"; c.placeholder = "Bildunterschrift (optional)"; c.value = b.cap || ""; c.oninput = ()=>{ b.cap = c.value; dirty = true; }; n.appendChild(c); }
-    n.querySelector(".kopf span").onclick = e=>{ const a = e.target.dataset.a; if(!a) return; const L = B.bloecke;
-      if(a === "weg") L.splice(i, 1); if(a === "hoch" && i > 0) [L[i-1], L[i]] = [L[i], L[i-1]]; if(a === "runter" && i < L.length-1) [L[i+1], L[i]] = [L[i], L[i+1]]; dirty = true; male(); };
-    box.appendChild(n);
-  });
-}
+const geaendert = ()=>{ dirty = true; };
+function wachse(t){ t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
 
-/* Coverbild über dem Titel */
+function male(){
+  titelZeigen(!!B.titel); $("titel").value = B.titel || ""; wachse($("titel"));
+  coverMalen();
+  const box = $("text"); box.innerHTML = "";
+  (B.bloecke || []).forEach(b=>{
+    if(b.t === "h"){ const h = document.createElement("h2"); h.innerHTML = zuHtml(b.x || ""); box.appendChild(h); }
+    else if(b.t === "p") String(b.x || "").split(/\n\s*\n/).forEach(a=>{ const p = document.createElement("p"); p.innerHTML = zuHtml(a.trim()) || "<br>"; box.appendChild(p); });
+    else if(b.t === "img" || b.t === "vid") box.appendChild(medium(Object.assign({}, b), true));
+  });
+  if(!box.lastElementChild || box.lastElementChild.tagName === "FIGURE") box.appendChild(Object.assign(document.createElement("p"), {innerHTML:"<br>"}));
+  leerPruefen();
+}
+function leerPruefen(){ const t = $("text"); t.classList.toggle("leer", t.children.length <= 1 && !t.textContent.trim() && !t.querySelector("figure")); }
+
+/* Überschrift (Titel) und Titelbild */
+function titelZeigen(an){ $("titel").hidden = !an; $("kTitel").classList.toggle("hat", an); $("kTitelTxt").innerHTML = an ? "Überschrift" : 'Überschrift<span class="lang"> hinzufügen</span>'; }
+$("kTitel").onclick = ()=>{ titelZeigen(true); $("titel").focus(); $("blatt").scrollTo({top:0, behavior:"smooth"}); };
+$("titel").oninput = ()=>{ B.titel = $("titel").value.replace(/\n/g, " "); geaendert(); wachse($("titel")); };
+$("titel").onkeydown = e=>{ if(e.key === "Enter"){ e.preventDefault(); $("text").focus(); } };
 function coverMalen(){
   const c = $("cover"), src = B._coverData || B.cover;
-  c.innerHTML = (src ? '<img src="' + esc(src) + '" alt="">' : '<span>Noch kein Coverbild</span>') +
-    '<div class="cover-k"><label class="btn sm">' + (src ? "Cover ändern" : "Coverbild hinzufügen") + '<input type="file" accept="image/*" hidden></label>' + (src ? '<button class="btn sm" data-weg>Entfernen</button>' : "") + '</div>';
-  c.classList.toggle("hat", !!src);
-  c.querySelector("input").onchange = async e=>{ const f = e.target.files[0]; if(!f) return; try{ B._coverData = await verkleinere(f); dirty = true; coverMalen(); }catch(_){ toast("Bild konnte nicht gelesen werden"); } };
-  const w = c.querySelector("[data-weg]"); if(w) w.onclick = ()=>{ delete B._coverData; B.cover = ""; dirty = true; coverMalen(); };
+  c.hidden = !src; $("kCover").classList.toggle("hat", !!src);
+  $("kCoverTxt").innerHTML = src ? 'Titelbild<span class="lang"> ändern</span>' : 'Titelbild<span class="lang"> hinzufügen</span>';
+  c.innerHTML = src ? '<img src="' + esc(src) + '" alt=""><div class="m-k"><button data-weg title="Titelbild entfernen" aria-label="Titelbild entfernen">' + ICON.weg + "</button></div>" : "";
+  const w = c.querySelector("[data-weg]"); if(w) w.onclick = ()=>{ delete B._coverData; B.cover = ""; geaendert(); coverMalen(); };
 }
-/* Textformat: markierten Text einfärben oder verlinken. Gespeichert als {rot}…{/rot} bzw. [Text](https://…) */
-function werkzeug(b){
-  const w = document.createElement("div"); w.className = "werkz";
-  w.innerHTML = '<button data-f="rot" title="Rot"><i style="background:#ff3b55"></i></button><button data-f="blau" title="Blau"><i style="background:#4aa3ff"></i></button><button data-f="gelb" title="Gelb"><i style="background:#ffd400"></i></button><button data-f="grau" title="Grau"><i style="background:#9a9a9a"></i></button><button data-f="link" title="Link">Link</button><button data-f="ohne" title="Format entfernen">Ohne</button><span class="hint">Text markieren, dann Farbe oder Link wählen</span>';
-  w.onmousedown = e=>e.preventDefault();       // Markierung im Textfeld behalten
-  w.onclick = e=>{
-    const k = e.target.closest("[data-f]"); if(!k) return; const t = w.nextElementSibling; if(!t || t.tagName !== "TEXTAREA") return;
-    const a = t.selectionStart, z = t.selectionEnd, sel = t.value.slice(a, z), f = k.dataset.f;
-    if(f !== "ohne" && a === z){ toast("Erst Text markieren"); t.focus(); return; }
-    let neu;
-    if(f === "link"){ let u = prompt("Link-Adresse (https://…)", "https://"); if(!u) return; u = u.trim(); if(!/^https?:\/\//i.test(u)) u = "https://" + u.replace(/^\/+/, ""); neu = "[" + sel.replace(/[\[\]]/g, "") + "](" + u.replace(/[\s)]/g, "") + ")"; }
-    else if(f === "ohne"){ const von = a === z ? 0 : a, bis = a === z ? t.value.length : z; const teil = t.value.slice(von, bis).replace(/\{\/?(rot|blau|grau|gelb)\}/g, "").replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1");
-      t.value = t.value.slice(0, von) + teil + t.value.slice(bis); b.x = t.value; dirty = true; wachse(t); t.focus(); return; }
-    else neu = "{" + f + "}" + sel + "{/" + f + "}";
-    t.value = t.value.slice(0, a) + neu + t.value.slice(z); b.x = t.value; dirty = true; wachse(t); t.focus(); t.setSelectionRange(a, a + neu.length);
+$("coverDatei").onchange = async e=>{ const f = e.target.files[0]; e.target.value = ""; if(!f) return; try{ B._coverData = await verkleinere(f); geaendert(); coverMalen(); $("blatt").scrollTo({top:0, behavior:"smooth"}); }catch(_){ toast("Bild konnte nicht gelesen werden"); } };
+
+/* Bild- und Video-Karten: sitzen im Text, lassen sich auf- und zuklappen, verschieben und entfernen */
+function medium(d, zu){
+  const fig = document.createElement("figure"); fig.className = "medium" + (zu ? " zu" : ""); fig.contentEditable = "false"; MED.set(fig, d);
+  const src = d._data || d._url || d.src, yt = d.t === "vid" ? youtube(d.src) : null;
+  const vorschau = d.t === "img" ? (src ? '<img src="' + esc(src) + '" alt="">' : "") : yt ? '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(yt) + '" allowfullscreen title="Video"></iframe>' : src ? '<video src="' + esc(src) + '" controls playsinline preload="metadata"></video>' : "";
+  const mini = d.t === "img" && src ? ' style="background-image:url(&quot;' + esc(src) + '&quot;)"' : "";
+  fig.innerHTML = '<div class="m-kopf"><span class="m-mini"' + mini + ">" + (mini ? "" : (d.t === "img" ? ICON.bild : ICON.video)) + "</span><b>" + (d.t === "img" ? "Bild" : "Video") + '</b><span class="m-was">' + esc(d.cap || (src ? "" : "noch leer")) + "</span>" +
+    '<span class="m-k"><button data-a="hoch" title="Nach oben" aria-label="Nach oben">' + ICON.hoch + '</button><button data-a="runter" title="Nach unten" aria-label="Nach unten">' + ICON.runter + '</button><button data-a="weg" title="Entfernen" aria-label="Entfernen">' + ICON.weg + '</button><button class="klapp" data-a="klapp" title="Auf- und zuklappen" aria-label="Auf- und zuklappen">' + ICON.klapp + "</button></span></div>" +
+    '<div class="m-inhalt"><div><div class="m-bild">' + (vorschau || '<div class="m-leer">' + (d.t === "img" ? "Noch kein Bild ausgewählt" : "Noch kein Video") + "</div>") + "</div>" +
+    '<div class="m-unten">' + (d.t === "vid" ? '<input class="m-link" type="url" placeholder="Link einfügen (YouTube oder MP4)" value="' + esc(d._file ? "" : d.src || "") + '">' : "") +
+    '<button class="knopf klein" data-a="datei">' + ICON.tausch + (src ? (d.t === "img" ? "Anderes Bild" : "Andere Datei") : (d.t === "img" ? "Bild auswählen" : "Datei wählen")) + "</button>" +
+    '<input class="m-cap" type="text" placeholder="Bildunterschrift (optional)" value="' + esc(d.cap || "") + '"></div></div></div>';
+  fig.querySelector(".m-kopf").onclick = e=>{
+    const a = (e.target.closest("[data-a]") || {}).dataset?.a || "klapp";
+    if(a === "klapp"){ fig.classList.toggle("zu"); return; }
+    if(a === "weg"){ const n = fig.nextElementSibling; fig.remove(); if(n && n.tagName === "P" && !n.textContent.trim() && n.previousElementSibling && n.previousElementSibling.tagName === "P" && !n.previousElementSibling.textContent.trim()) n.remove(); geaendert(); leerPruefen(); return; }
+    if(a === "hoch" && fig.previousElementSibling) fig.parentNode.insertBefore(fig, fig.previousElementSibling);
+    if(a === "runter" && fig.nextElementSibling) fig.parentNode.insertBefore(fig.nextElementSibling, fig);
+    geaendert(); fig.scrollIntoView({block:"nearest", behavior:"smooth"});
   };
-  return w;
+  fig.querySelector('[data-a="datei"]').onclick = ()=>{ dateiFuer = fig; $(d.t === "img" ? "bildDatei" : "videoDatei").click(); };
+  const cap = fig.querySelector(".m-cap"); cap.oninput = ()=>{ d.cap = cap.value; fig.querySelector(".m-was").textContent = cap.value; geaendert(); };
+  const li = fig.querySelector(".m-link"); if(li) li.onchange = ()=>{ d.src = li.value.trim(); d._file = null; d._url = null; geaendert(); ersetze(fig, d); };
+  fig.querySelectorAll("input").forEach(i=>i.addEventListener("keydown", e=>e.stopPropagation()));
+  return fig;
 }
-$("titel").oninput = ()=>{ B.titel = $("titel").value; dirty = true; };
-document.querySelectorAll("[data-add]").forEach(k=>k.onclick = ()=>{ B.bloecke.push({t:k.dataset.add, x:""}); dirty = true; male(); const t = $("bloecke").lastChild.querySelector("textarea"); if(t) t.focus(); else $("bloecke").lastChild.scrollIntoView({block:"center"}); });
+function ersetze(fig, d){ const n = medium(d, false); fig.replaceWith(n); return n; }
+let dateiFuer = null;
+$("bildDatei").onchange = async e=>{ const f = e.target.files[0]; e.target.value = ""; if(!f || !dateiFuer) return; const d = MED.get(dateiFuer);
+  try{ d._data = await verkleinere(f); d.src = ""; geaendert(); ersetze(dateiFuer, d); }catch(_){ toast("Bild konnte nicht gelesen werden"); } };
+$("videoDatei").onchange = e=>{ const f = e.target.files[0]; e.target.value = ""; if(!f || !dateiFuer) return; if(f.size > MAX_VID){ toast("Video ist größer als 25 MB. Bitte als Link einfügen."); return; }
+  const d = MED.get(dateiFuer); d._file = f; d._url = URL.createObjectURL(f); d.src = ""; geaendert(); ersetze(dateiFuer, d); };
+
+/* ---------- Schreibfeld ---------- */
+const text = $("text");
+try{ document.execCommand("defaultParagraphSeparator", false, "p"); document.execCommand("styleWithCSS", false, false); }catch(e){}
+let merk = null;                                  // letzte Cursorstelle im Text (Knöpfe nehmen den Fokus weg)
+function imText(r){ return r && text.contains(r.commonAncestorContainer); }
+document.addEventListener("selectionchange", ()=>{
+  const s = getSelection(); if(!s.rangeCount) return; const r = s.getRangeAt(0); if(!imText(r)) return;
+  merk = r.cloneRange();
+  const an = !r.collapsed && !!r.toString().trim(), war = !$("format").classList.contains("aus"); $("format").classList.toggle("aus", !an); $("formatHinweis").hidden = an;
+  if(an && !war && innerWidth <= 860) $("werkzeuge").scrollTo({left:$("format").offsetLeft - 10, behavior:"smooth"});     // Handy: Farben und Stile ins Bild holen
+  ["bold","italic","underline"].forEach(c=>{ const k = document.querySelector('[data-cmd="' + c + '"]'); try{ k.classList.toggle("an", an && document.queryCommandState(c)); }catch(e){} });
+});
+function zurueckZurMarkierung(){ if(!merk) return false; text.focus(); const s = getSelection(); s.removeAllRanges(); s.addRange(merk); return true; }
+text.addEventListener("input", ()=>{ geaendert(); leerPruefen();
+  [...text.childNodes].forEach(n=>{ if(n.nodeType === 3 && n.nodeValue.trim()){ const p = document.createElement("p"); text.insertBefore(p, n); p.appendChild(n); }
+    else if(n.nodeType === 1 && n.tagName === "DIV" && !n.classList.contains("medium")){ const p = document.createElement("p"); p.innerHTML = n.innerHTML; n.replaceWith(p); } });
+});
+text.addEventListener("paste", e=>{ e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData("text/plain"); document.execCommand("insertText", false, t); });
+text.addEventListener("drop", e=>{ if(e.dataTransfer && e.dataTransfer.files.length) e.preventDefault(); });
+/* Knöpfe dürfen die Markierung nicht wegnehmen */
+$("werkzeuge").addEventListener("mousedown", e=>{ if(e.target.closest(".wz,.farbe")) e.preventDefault(); });
+
+/* Formatieren */
+document.querySelectorAll("[data-cmd]").forEach(k=>k.onclick = ()=>{
+  if(!zurueckZurMarkierung()) return; const c = k.dataset.cmd;
+  if(c === "link"){ const sel = getSelection().toString(); if(!sel.trim()){ toast("Erst Text markieren"); return; }
+    let u = prompt("Link-Adresse (https://…)", "https://"); if(!u) return; u = u.trim(); if(!/^https?:\/\//i.test(u)) u = "https://" + u.replace(/^\/+/, "");
+    zurueckZurMarkierung(); document.execCommand("createLink", false, u); }
+  else if(c === "ohne"){ document.execCommand("removeFormat"); document.execCommand("unlink"); }
+  else document.execCommand(c);
+  geaendert();
+});
+document.querySelectorAll("[data-farbe]").forEach(k=>k.onclick = ()=>{
+  if(!zurueckZurMarkierung()) return; const f = k.dataset.farbe;
+  document.execCommand("foreColor", false, f ? FARBEN[f] : "#ececec");
+  if(!f) text.querySelectorAll("font[color]").forEach(n=>{ if(!farbName(n.getAttribute("color"))){ n.replaceWith(...n.childNodes); } });
+  geaendert();
+});
+
+/* Einfügen: Zwischenüberschrift / Textabsatz wandeln den aktuellen Absatz um, Bild und Video kommen als Karte hinter den Absatz */
+function aktuellerAbsatz(){
+  if(!merk) return null; let n = merk.startContainer; while(n && n.parentNode !== text) n = n.parentNode; return n && n.nodeType === 1 ? n : null;
+}
+document.querySelectorAll("[data-ein]").forEach(k=>k.onclick = ()=>{
+  const a = k.dataset.ein;
+  if(a === "h2" || a === "p"){
+    if(!zurueckZurMarkierung()){ text.focus(); const p = document.createElement(a === "h2" ? "h2" : "p"); p.innerHTML = "<br>"; text.appendChild(p); setzeCursor(p); }
+    else document.execCommand("formatBlock", false, a === "h2" ? "h2" : "p");
+    geaendert(); return;
+  }
+  const d = {t:a, src:"", cap:""}, fig = medium(d, false), ab = aktuellerAbsatz();
+  if(ab && ab.nextSibling) text.insertBefore(fig, ab.nextSibling); else if(ab) text.appendChild(fig); else text.appendChild(fig);
+  const danach = fig.nextElementSibling;
+  if(!danach || danach.tagName === "FIGURE"){ const p = document.createElement("p"); p.innerHTML = "<br>"; fig.after(p); }
+  if(ab && ab.tagName === "P" && !ab.textContent.trim() && ab !== text.firstElementChild) ab.remove();
+  geaendert(); leerPruefen(); fig.scrollIntoView({block:"center", behavior:"smooth"});
+  if(a === "img"){ dateiFuer = fig; $("bildDatei").click(); } else fig.querySelector(".m-link").focus();
+});
+function setzeCursor(el){ const r = document.createRange(); r.selectNodeContents(el); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+
+/* Schreibfeld → Bausteine zum Speichern (gleiches Format wie bisher, damit die Blog-Seite es lesen kann) */
+function bausteine(){
+  const L = [];
+  [...text.children].forEach(n=>{
+    if(n.tagName === "FIGURE"){ const d = MED.get(n); if(d) L.push(d); return; }
+    const x = zuMarkup(n).replace(/[ \t]+\n/g, "\n").trim(); if(!x) return;
+    if(/^H[1-6]$/.test(n.tagName)) L.push({t:"h", x});
+    else L.push({t:"p", x});
+  });
+  return L;
+}
+
+/* ---------- Vorschau: wie der Beitrag auf der weißen Blog-Seite aussieht ---------- */
+function fmt(t){
+  let h = esc(t), alt;
+  do{ alt = h; h = h.replace(/\{(rot|blau|grau|gelb)\}([\s\S]*?)\{\/\1\}/g, '<span class="f-$1">$2</span>').replace(/\{b\}([\s\S]*?)\{\/b\}/g, "<strong>$1</strong>").replace(/\{i\}([\s\S]*?)\{\/i\}/g, "<em>$1</em>").replace(/\{u\}([\s\S]*?)\{\/u\}/g, "<u>$1</u>"); }while(h !== alt);
+  return h.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+$("kVorschau").onclick = ()=>{
+  const L = bausteine(), cover = B._coverData || B.cover, d = new Date(B.datum || Date.now());
+  $("vorschau").innerHTML = '<div class="vorschau-band">Vorschau · so sieht es auf der Blog-Seite aus</div><article><span class="eyebrow">' + esc(d.toLocaleDateString("de-DE", {day:"2-digit", month:"long", year:"numeric"})) + "</span><h1>" + esc(B.titel || "Ohne Überschrift") + "</h1>" +
+    (cover ? '<figure class="cover"><img src="' + esc(cover) + '" alt=""></figure>' : "") +
+    L.map(x=>{
+      if(x.t === "h") return "<h2>" + fmt(x.x) + "</h2>";
+      if(x.t === "p") return String(x.x).split(/\n\s*\n/).map(a=>"<p>" + fmt(a.trim()).replace(/\n/g, "<br>") + "</p>").join("");
+      const src = x._data || x._url || x.src, cap = x.cap ? "<figcaption>" + esc(x.cap) + "</figcaption>" : ""; if(!src) return "";
+      if(x.t === "img") return '<figure><img src="' + esc(src) + '" alt="">' + cap + "</figure>";
+      const y = youtube(x.src); return "<figure>" + (y ? '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(y) + '" allowfullscreen title="Video"></iframe>' : '<video src="' + esc(src) + '" controls playsinline></video>') + cap + "</figure>";
+    }).join("") + '</article><button class="vorschau-zu" id="vorschauZu">' + ICON.weg.replace("<svg", '<svg style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2"') + "Zurück zum Schreiben</button>";
+  $("vorschau").hidden = false; $("vorschau").scrollTop = 0; document.documentElement.style.overflow = "hidden";
+  $("vorschauZu").onclick = ()=>{ $("vorschau").hidden = true; document.documentElement.style.overflow = ""; };
+};
+addEventListener("keydown", e=>{ if(e.key === "Escape" && !$("vorschau").hidden) $("vorschauZu").click(); });
+
+/* ---------- Speichern ---------- */
 function youtube(u){ const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/.exec(u || ""); return m ? m[1] : null; }
 function verkleinere(file){ return new Promise((ok, no)=>{ const im = new Image(), url = URL.createObjectURL(file); im.onload = ()=>{ const k = Math.min(1, 1800/Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.8)); }; im.onerror = no; im.src = url; }); }
-function klartext(){ return [B.titel].concat(B.bloecke.filter(b=>b.t === "p" || b.t === "h").map(b=>(b.x || "").trim()).filter(Boolean)).join("\n\n"); }
+function klartext(){ return [B.titel].concat(bausteine().filter(b=>b.t === "p" || b.t === "h").map(b=>ohneMarkup(b.x).trim()).filter(Boolean)).join("\n\n"); }
 $("kopieren").onclick = async ()=>{ const t = klartext(); try{ await navigator.clipboard.writeText(t); toast("Text kopiert"); }catch(e){ const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try{ document.execCommand("copy"); toast("Text kopiert"); }catch(_){ toast("Kopieren nicht möglich"); } a.remove(); } };
 
 async function speichern(ziel){
   if(!token()){ toast("Erst den GitHub-Schlüssel eintragen"); return; }
-  if(!(B.titel || "").trim()){ toast("Bitte einen Titel eingeben"); $("titel").focus(); return; }
-  const knoepfe = ["entwurf","pub","loeschen","zurueck"]; knoepfe.forEach(k=>$(k).disabled = true);
+  if(!(B.titel || "").trim()){ toast("Bitte eine Überschrift eingeben"); $("kTitel").click(); return; }
+  B.bloecke = bausteine();
+  const knoepfe = ["entwurf","pub","loeschen"]; knoepfe.forEach(k=>$(k).disabled = true);
   try{
     /* 1. Medien hochladen */
-    if(B._coverData){ status("Lädt Coverbild hoch …"); const pfad = "blog/medien/" + B.id + "-cover-" + Date.now().toString(36) + ".jpg"; await ghPut(pfad, B._coverData.split(",")[1], null, "Blog: Cover"); B.cover = pfad; delete B._coverData; }
+    if(B._coverData){ status("Lädt Titelbild hoch …"); const pfad = "blog/medien/" + B.id + "-cover-" + Date.now().toString(36) + ".jpg"; await ghPut(pfad, B._coverData.split(",")[1], null, "Blog: Cover"); B.cover = pfad; delete B._coverData; }
     let n = 0; const med = B.bloecke.filter(b=>b._data || b._file);
     for(const b of med){ n++; status("Lädt Medien hoch … " + n + " von " + med.length);
       if(b._data){ const pfad = "blog/medien/" + B.id + "-" + Date.now().toString(36) + n + ".jpg"; await ghPut(pfad, b._data.split(",")[1], null, "Blog: Bild"); b.src = pfad; delete b._data; }
@@ -262,12 +514,12 @@ async function speichern(ziel){
     status("Speichert …");
     const war = B.status; B.status = ziel; if(ziel === "veroeffentlicht" && (!B.datum || war !== "veroeffentlicht")) B.datum = new Date().toISOString(); if(!B.datum) B.datum = new Date().toISOString();
     const sauber = {id:B.id, titel:B.titel.trim(), status:B.status, datum:B.datum, cover:B.cover || "", bloecke:B.bloecke.filter(b=>b.t === "p" || b.t === "h" ? (b.x || "").trim() : b.src).map(b=>{ const o = {t:b.t}; if(b.x) o.x = b.x; if(b.src) o.src = b.src; if(b.cap) o.cap = b.cap; return o; })};
-    const pfad = "blog/b/" + B.id + ".json"; let sha = B._sha;
-    try{ B._sha = await ghPut(pfad, textToB64(JSON.stringify(sauber, null, 1) + "\n"), sha, "Blog: " + sauber.titel); }
+    const pfad = "blog/b/" + B.id + ".json";
+    try{ B._sha = await ghPut(pfad, textToB64(JSON.stringify(sauber, null, 1) + "\n"), B._sha, "Blog: " + sauber.titel); }
     catch(e){ if(e.status === 409 || e.status === 422){ const r = await ghGet(pfad); B._sha = await ghPut(pfad, textToB64(JSON.stringify(sauber, null, 1) + "\n"), r.sha, "Blog: " + sauber.titel); } else throw e; }
     /* 3. Listen nachführen */
     const erster = sauber.bloecke.find(b=>b.t === "p"), bild = sauber.bloecke.find(b=>b.t === "img");
-    const karte = {id:B.id, titel:sauber.titel, datum:B.datum, kurz: erster ? erster.x.replace(/\{\/?(rot|blau|grau|gelb)\}/g, "").replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1").trim().replace(/\s+/g," ").slice(0, 200) : "", bild: B.cover || (bild ? bild.src : ""), cover: B.cover || ""};
+    const karte = {id:B.id, titel:sauber.titel, datum:B.datum, kurz: erster ? ohneMarkup(erster.x).trim().replace(/\s+/g," ").slice(0, 200) : "", bild: B.cover || (bild ? bild.src : ""), cover: B.cover || ""};
     const rein = L=>[karte].concat(L.filter(x=>x.id !== B.id)).sort((a,b)=>(b.datum || "").localeCompare(a.datum || "")), raus = L=>L.filter(x=>x.id !== B.id);
     await listeAendern(ENT, ziel === "entwurf" ? rein : raus, "Blog: Entwürfe");
     if(ziel === "veroeffentlicht" || war === "veroeffentlicht") await listeAendern(IDX, ziel === "veroeffentlicht" ? rein : raus, "Blog: Übersicht");
@@ -280,17 +532,16 @@ async function speichern(ziel){
 $("entwurf").onclick = ()=>speichern("entwurf");
 $("pub").onclick = ()=>speichern("veroeffentlicht");
 $("neu").onclick = neu;
-$("zurueck").onclick = ()=>{ if(dirty && !confirm("Ungespeicherte Änderungen verwerfen?")) return; dirty = false; location.href = "dashboard.html"; };
 $("loeschen").onclick = async ()=>{
   if(!confirm("Diesen Beitrag wirklich löschen?")) return;
-  if(B.status === "neu"){ zeigeEdit(false); return; }
+  if(B.status === "neu"){ dirty = false; zeigeEdit(false); return; }
   try{ status("Löscht …"); const r = await ghGet("blog/b/" + B.id + ".json"); if(r.sha) await ghDel("blog/b/" + B.id + ".json", r.sha, "Blog: gelöscht");
-    const raus = L=>L.filter(x=>x.id !== B.id); await listeAendern(ENT, raus, "Blog: Entwürfe"); await listeAendern(IDX, raus, "Blog: Übersicht"); toast("Gelöscht"); zeigeEdit(false); }
+    const raus = L=>L.filter(x=>x.id !== B.id); await listeAendern(ENT, raus, "Blog: Entwürfe"); await listeAendern(IDX, raus, "Blog: Übersicht"); toast("Gelöscht"); dirty = false; zeigeEdit(false); }
   catch(e){ status(fehler(e)); }
 };
 addEventListener("beforeunload", e=>{ if(dirty){ e.preventDefault(); e.returnValue = ""; } });
-document.getElementById("back").onclick = e=>{ if(!document.getElementById("vEdit").hidden){ e.preventDefault(); document.getElementById("zurueck").click(); } };
-ladeListe();
+$("back").onclick = e=>{ if(dirty && !confirm("Ungespeicherte Änderungen verwerfen?")) e.preventDefault(); else dirty = false; };
+zeigeEdit(false);
 const bId = /^#b=([\w-]+)$/.exec(location.hash);      // vom Dashboard: #neu = neuer Beitrag, #b=<id> = Beitrag öffnen
 if(location.hash === "#neu") neu(); else if(bId) oeffnen(bId[1]);
 </script>

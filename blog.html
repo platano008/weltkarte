@@ -8,7 +8,7 @@
 <meta name="description" content="Berichte und Einordnungen zur Lage an der Front.">
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612011520">
+<link rel="stylesheet" href="style.css?v=202612011649">
 <style>
 /* Blog in Weiß wie die Berichte auf der Startseite: Farben umgedreht */
 :root{--fg:#0a0a0a;--muted:#6b6b6b;--faint:#9a9a9a;--line:#e6e6e6;--line-2:#d4d4d4;--volt:#0a0a0a;--ink:#fff;color-scheme:light}
@@ -93,7 +93,7 @@ article figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corn
 .post p.flimmer{overflow-wrap:normal}
 .flimmer .fz{display:inline-block;text-align:center;overflow:hidden;vertical-align:bottom;white-space:pre}
 </style>
-<script src="lang.js?v=202612011520" defer></script>
+<script src="lang.js?v=202612011649" defer></script>
 </head>
 <body>
 <script>(function(){ try{ const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; if(c <= 4 || m <= 4 || matchMedia("(hover:none),(pointer:coarse)").matches) document.documentElement.classList.add("lite"); }catch(e){} })();</script>
@@ -388,14 +388,13 @@ function asciiStart(){
 }
 
 
-/* Textformat aus dem Editor: {rot}…{/rot}, {blau}…{/blau}, {grau}…{/grau}, {gelb}…{/gelb} und [Linktext](https://…) */
+/* Textformat aus dem Editor: {rot}…{/rot}, {blau}…{/blau}, {grau}…{/grau}, {gelb}…{/gelb}, {b}…{/b} fett, {i}…{/i} kursiv, {u}…{/u} unterstrichen und [Linktext](https://…) */
 function fmt(t){
-  let h = esc(t);
-  h = h.replace(/\{(rot|blau|grau|gelb)\}([\s\S]*?)\{\/\1\}/g, '<span class="f-$1">$2</span>');
-  h = h.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, txt, url)=>'<a href="' + url + '" target="_blank" rel="noopener">' + txt + '</a>');
-  return h;
+  let h = esc(t), alt;
+  do{ alt = h; h = h.replace(/\{(rot|blau|grau|gelb)\}([\s\S]*?)\{\/\1\}/g, '<span class="f-$1">$2</span>').replace(/\{b\}([\s\S]*?)\{\/b\}/g, "<strong>$1</strong>").replace(/\{i\}([\s\S]*?)\{\/i\}/g, "<em>$1</em>").replace(/\{u\}([\s\S]*?)\{\/u\}/g, "<u>$1</u>"); }while(h !== alt);
+  return h.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, txt, url)=>'<a href="' + url + '" target="_blank" rel="noopener">' + txt + '</a>');
 }
-function ohneMarkup(t){ return String(t).replace(/\{\/?(rot|blau|grau|gelb)\}/g, "").replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1"); }
+function ohneMarkup(t){ return String(t).replace(/\{\/?(rot|blau|grau|gelb|b|i|u)\}/g, "").replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1"); }
 /* Vorschautext hört nicht hart auf: zum Ende hin flimmern die Buchstaben immer stärker, am Schluss nur noch Zeichensalat */
 let flimmerIv = 0;
 function flimmern(){
@@ -455,6 +454,6 @@ addEventListener("hashchange", route); route();
 })();
 
 </script>
-<script src="zaehler.js?v=202612011520" defer></script>
+<script src="zaehler.js?v=202612011649" defer></script>
 </body>
 </html>
