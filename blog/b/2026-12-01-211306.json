@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-01-211306",
+ "titel": "Test tesr",
+ "status": "veroeffentlicht",
+ "datum": "2026-12-01T20:15:03.362Z",
+ "cover": "blog/medien/2026-12-01-211306-cover-mx54yrxz.jpg",
+ "bloecke": [
+  {
+   "t": "p",
+   "x": "test {rot}{i}teeeeeesssssttttt{/i}{/rot}"
+  },
+  {
+   "t": "img",
+   "src": "blog/medien/2026-12-01-211306-mx54ytop1.jpg",
+   "cap": "uhpigogg"
+  }
+ ]
+}
