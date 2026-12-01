@@ -19,17 +19,20 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202611302105">
+<link rel="stylesheet" href="style.css?v=202612011221">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202611302105"></script>
-<script defer src="sicht.js?v=202611302105"></script>
-<script defer src="fz-bild.js?v=202611302105"></script>
-<script defer src="werkzeuge.js?v=202611302105"></script>
-<script defer src="beta.js?v=202611302105"></script>
+<script defer src="karte.js?v=202612011221"></script>
+<script defer src="sicht.js?v=202612011221"></script>
+<script defer src="fz-bild.js?v=202612011221"></script>
+<script defer src="werkzeuge.js?v=202612011221"></script>
+<script defer src="beta.js?v=202612011221"></script>
 <style>
 .item.chg .ic{width:22px}
-.item .cq{display:block;width:14px;height:14px}
+.item .fl{display:block;width:22px;height:15px;border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.fl.ru{background:linear-gradient(#fff 33.3%,#1c3fbf 33.3% 66.6%,#d52b1e 66.6%)}
+.fl.ua{background:linear-gradient(#1f63d6 50%,#ffd200 50%)}
+.fl.grau{background:#9a9a9a}
 @media (max-width:720px),(hover:none){.dock [data-aufnahme]{display:none}}
 /* Touch: Zoomen geht mit zwei Fingern – Zoom-Knöpfe weg, weniger auf dem Bildschirm */
 @media (hover:none),(pointer:coarse){.maplibregl-ctrl-top-right .maplibregl-ctrl-group{display:none}}
@@ -61,19 +64,18 @@ body.wz-on .nato{pointer-events:none}
 .card .med iframe{aspect-ratio:16/9}
 
 /* ===== Bedienung: ruhige dunkle Flächen, dünne Ränder, kein Leuchten ===== */
-:root{--glow:255,255,255;--flaeche:rgba(14,15,18,.58);--rand:rgba(255,255,255,.16);--rund:12px}
+:root{--lineal:24px;--glow:255,255,255;--flaeche:rgba(14,15,18,.58);--rand:rgba(255,255,255,.16);--rund:12px}
 /* Bedienung leicht durchsichtig: Glas mit Unschärfe; auf Touch-Geräten (ohne Unschärfe) etwas dichter */
 .tools-knopf,.dock button,.wz-gruppe,.wz-zu,.an-bilder,.an-rund,.pille,.panel,.card,.wz-box,.tl,.maplibregl-ctrl-group{-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
 @media (hover:none),(pointer:coarse){:root{--flaeche:rgba(14,15,18,.72)}}
 .maplibregl-map{font-family:var(--body)!important}
 /* Quellenangaben: klein unten links, aufklappbar über das „i“ */
-.maplibregl-ctrl-bottom-left{bottom:calc(var(--unter-leiste,0px) + env(safe-area-inset-bottom) + 4px)!important;left:max(6px,env(safe-area-inset-left))!important}
+.maplibregl-ctrl-bottom-left{bottom:calc(var(--unter-leiste,0px) + env(safe-area-inset-bottom) + var(--lineal) + 4px)!important;left:max(6px,env(safe-area-inset-left))!important}
 .maplibregl-ctrl-attrib{font-family:var(--mono)!important;font-size:9.5px!important;letter-spacing:.02em;background:var(--flaeche)!important;color:#8a8a8a!important;border-radius:var(--rund)!important;margin:0 0 4px!important}
 .maplibregl-ctrl-attrib a{color:#b5b5b5!important}
 .maplibregl-ctrl-attrib.maplibregl-compact{min-height:22px}
 .maplibregl-ctrl-attrib-button{filter:invert(1);opacity:.55}
-.maplibregl-ctrl-scale{font-family:var(--mono)!important;font-size:9.5px!important;background:var(--flaeche)!important;color:#9a9a9a!important;border-color:#666!important;border-width:0 1px 1px!important;margin:0 0 4px!important}
-.mt-logo{left:auto!important;right:max(8px,env(safe-area-inset-right))!important;bottom:calc(env(safe-area-inset-bottom) + 8px)!important;opacity:.7}
+.mt-logo{left:auto!important;right:max(8px,env(safe-area-inset-right))!important;bottom:calc(env(safe-area-inset-bottom) + var(--lineal) + 6px)!important;opacity:.7}
 .mt-logo img{width:62px!important}
 /* Knöpfe und Kästen */
 .maplibregl-ctrl-group,.wz-box,.tl{background:var(--flaeche)!important;border:1px solid var(--rand)!important;border-radius:var(--rund)!important;overflow:hidden;box-shadow:0 8px 24px -12px rgba(0,0,0,.8)!important}
@@ -81,7 +83,7 @@ body.wz-on .nato{pointer-events:none}
 .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)!important;opacity:.85}
 .maplibregl-ctrl-group button:hover{background:rgba(255,255,255,.07)!important}
 /* Liste der Veränderungen: Blatt über der Pille */
-body .panel{left:50%!important;right:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 76px)!important;width:min(430px,calc(100vw - 24px))!important;max-height:min(56vh,540px)!important;
+body .panel{left:50%!important;right:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + var(--lineal) + 70px)!important;width:min(430px,calc(100vw - 24px))!important;max-height:min(56vh,540px)!important;
   border:1px solid var(--rand)!important;border-radius:16px!important;overflow:hidden;padding:0!important;background:var(--flaeche)!important;box-shadow:0 20px 50px -20px rgba(0,0,0,.85)!important;
   opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translate(-50%,12px)!important;
   transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s!important}
@@ -92,12 +94,12 @@ body.k-auf .panel{opacity:1!important;visibility:visible!important;pointer-event
 .panel .item:hover{background:rgba(255,255,255,.05)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* die Pille unten in der Mitte; die dünne Linie oben zeigt, wer zuletzt vorgerückt ist */
-.pille{position:fixed;z-index:8;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:48px;padding:0 16px 0 15px;
+.pille{position:fixed;z-index:8;left:50%;bottom:calc(env(safe-area-inset-bottom) + var(--lineal) + 10px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:48px;padding:0 16px 0 15px;
   border:1px solid var(--rand);border-radius:999px!important;color:#fff;cursor:pointer;background:var(--flaeche);box-shadow:0 10px 30px -14px rgba(0,0,0,.9),inset 0 2px 0 -0.5px rgba(var(--glow),.85)}
 .pille .szug-k{height:17px;width:auto;color:#fff}
 .pille .chev{width:13px;height:13px;opacity:.6;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 body.k-auf .pille .chev{transform:rotate(180deg)}
-.tl{bottom:calc(env(safe-area-inset-bottom) + 92px)!important}
+.tl{bottom:calc(env(safe-area-inset-bottom) + var(--lineal) + 86px)!important}
 @media (max-width:720px){
   .tl{left:12px!important;right:66px!important}
 }
@@ -186,6 +188,11 @@ body.d-ebenen .ebenen{display:flex}
 .eb-kacheln button.on .eb-bild{opacity:1;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px #fff}
 .ebenen .an-x{animation-delay:.16s}
 @media (max-width:520px){.eb-kacheln{gap:4px;padding:5px;border-radius:16px!important}.eb-kacheln button{width:62px;font-size:8.5px;letter-spacing:.02em}.eb-bild{height:50px;border-radius:12px!important}}
+/* Maßstab als Lineal über die ganze Unterkante, in der Farbe des letzten Gewinns (--glow) */
+.lineal{position:fixed;z-index:7;left:0;right:0;bottom:env(safe-area-inset-bottom);height:var(--lineal);pointer-events:none;border-bottom:2px solid rgba(var(--glow),.9);background:linear-gradient(transparent,rgba(0,0,0,.35))}
+.lineal i{position:absolute;bottom:0;width:1.5px;height:7px;background:rgba(var(--glow),.9)}
+.lineal i.halb{height:4px;opacity:.7}
+.lineal b{position:absolute;bottom:9px;padding-left:4px;font:600 9.5px/1 var(--mono);letter-spacing:.04em;color:rgb(var(--glow));white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 /* Zurück zur Startseite: oben links */
 .heim{position:fixed;z-index:9;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--rand);border-radius:999px!important;background:var(--flaeche);color:#e2e2e2;box-shadow:0 10px 28px -14px rgba(0,0,0,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .heim:hover{border-color:rgba(255,255,255,.4)}
@@ -208,7 +215,7 @@ body.d-ebenen .ebenen{display:flex}
 @media (hover:none),(pointer:coarse){
   *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
-.item.alt .cq{opacity:.35}.item.alt b{color:#a9a9a9}
+.item.alt .fl{opacity:.35}.item.alt b{color:#a9a9a9}
 .fz-such{width:100%;margin:10px 0 8px;padding:10px 14px;border:1px solid var(--line-2);border-radius:999px!important;background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:14px;outline:none}
 .fz-wahl{max-height:min(240px,32vh);overflow:auto;display:flex;flex-direction:column;gap:2px;margin:0 -4px;padding:0 4px}
 .fz-w{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:1px solid transparent;background:none;color:#ddd;font:inherit;font-size:13.5px;text-align:left;cursor:pointer;border-radius:10px!important}
@@ -225,9 +232,9 @@ body.d-ebenen .ebenen{display:flex}
 .wz-fzsym b{padding:2px 8px;border-radius:999px!important;background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.25);font:600 11px/1.3 var(--mono,monospace);white-space:nowrap}
 .wz-fzsym.ua b{color:#8cc6ff}.wz-fzsym.ru b{color:#ff8a99}.wz-fzsym.beide b{color:#d6b3ff}
 @media (max-width:720px){
-  .wz-box{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 74px)!important;left:12px!important;right:12px!important;width:auto!important;max-height:42vh!important;overflow:auto}
+  .wz-box{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + var(--lineal) + 68px)!important;left:12px!important;right:12px!important;width:auto!important;max-height:42vh!important;overflow:auto}
   body.d-wz .pille,body.wz-on .pille{opacity:0;pointer-events:none}
-  body.wz-on .wz-box{bottom:calc(env(safe-area-inset-bottom) + 16px)!important}
+  body.wz-on .wz-box{bottom:calc(env(safe-area-inset-bottom) + var(--lineal) + 10px)!important}
 }
 .wz-lab{align-self:center;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
 @media (max-width:520px){.wz-box .wz-ranges{flex-wrap:nowrap;gap:4px}.wz-box .wz-ranges button{padding:6px 6px!important;font-size:10.5px!important;letter-spacing:0!important}.wz-leg{gap:4px 10px!important;font-size:11px!important}}
@@ -243,7 +250,7 @@ body.d-ebenen .ebenen{display:flex}
 .wz-lbl.ring b{font-size:11px}
 .wz-lbl.ring.fahr{border-style:dashed}
 </style>
-<script src="lang.js?v=202611302105" defer></script>
+<script src="lang.js?v=202612011221" defer></script>
 </head>
 <body>
 <div id="map"></div>
@@ -374,7 +381,7 @@ function renderImp(){
 const startGlobe = !window.matchMedia("(max-width:720px)").matches;
 globusZeigen(startGlobe);
 let introDone = false;
-const map = K.createMap({onImport: ()=>renderImp(), onNotice: t=>toast(t), globe:startGlobe, container:"map", style:"sat", onStyle: m=>{
+const map = K.createMap({massstab:false, onImport: ()=>renderImp(), onNotice: t=>toast(t), globe:startGlobe, container:"map", style:"sat", onStyle: m=>{
   K.addDataLayers(m, "lage", K.toFeatures(visible())); ebenenLage();
   m.on("click","lage-hit", onHit); m.on("click","lage-area-fill", onHit);
   ["lage-hit","lage-area-fill"].forEach(l=>{ m.on("mouseenter",l,()=>m.getCanvas().style.cursor="pointer"); m.on("mouseleave",l,()=>m.getCanvas().style.cursor=""); });
@@ -390,6 +397,27 @@ map.on("click", e=>{
   if(h.length && h[0].properties.cid){ chgSelect(h[0].properties.cid); const it = $("list").querySelector(`[data-cid="${h[0].properties.cid}"]`); if(it && !mq.matches) it.scrollIntoView({block:"nearest"}); }
 });
 window.plyusMap = map;
+/* Lineal: alle 100–200 px ein runder Abstand (10 m, 500 m, 20 km …), gemessen an der Unterkante des sichtbaren Bereichs */
+(function(){
+  const box = document.createElement("div"); box.className = "lineal"; box.setAttribute("aria-hidden", "true"); document.body.appendChild(box);
+  const vv = window.visualViewport, txt = m=>m >= 1000 ? (m/1000).toLocaleString("de-DE") + " km" : m + " m";
+  let warte = 0;
+  function zeichnen(){
+    warte = 0;
+    const W = innerWidth, y = Math.min(map.getContainer().clientHeight, (vv ? vv.height : innerHeight)) - 12;
+    let mpp = NaN; try{ mpp = map.unproject([W/2 - 50, y]).distanceTo(map.unproject([W/2 + 50, y]))/100; }catch(e){}
+    if(!isFinite(mpp) || mpp <= 0){ box.innerHTML = ""; return; }
+    const roh = mpp*130, p = Math.pow(10, Math.floor(Math.log10(roh))), step = [1, 2, 5, 10].find(k=>k*p >= roh)*p, px = step/mpp;
+    let h = "";
+    for(let i = 0, x = 0; x <= W; i++, x = i*px){
+      h += `<i style="left:${x.toFixed(1)}px"></i><i class="halb" style="left:${(x + px/2).toFixed(1)}px"></i>`;
+      if(x + 60 < W) h += `<b style="left:${x.toFixed(1)}px">${txt(Math.round(i*step))}</b>`;
+    }
+    box.innerHTML = h;
+  }
+  const bald = ()=>{ if(!warte) warte = requestAnimationFrame(zeichnen); };
+  map.on("move", bald); map.on("load", bald); addEventListener("resize", bald); bald();
+})();
 /* Die Karte reicht unter die Adressleiste: Maßstab und „i“ an den sichtbaren unteren Rand heben, damit sie antippbar bleiben */
 (function(){
   const vv = window.visualViewport;
@@ -455,7 +483,7 @@ function renderList(){
   const all = K.changes(d).filter(f=>!f.properties.alt).sort((a,b)=>(b.properties.datum||"").localeCompare(a.properties.datum||""));
   const html = all.slice(0, LISTE_MAX).map(f=>{ const p = f.properties;
     const sub = [p.direktion ? dirLabel(p.direktion) : "", fmtDate(p.datum)].filter(Boolean).join(" · ");
-    return `<button class="item chg${chgSel===p.cid?" sel":""}" data-cid="${esc(p.cid)}"><span class="ic"><i class="cq" style="background:${CCOL[p.richtung]||CCOL.grau}"></i></span><span><b>${esc(chgTitle(p))}</b><span class="c">${esc(sub)}</span></span><span class="km">${nfA.format(K.changeArea(f))} km²</span></button>`; }).join("");
+    return `<button class="item chg${chgSel===p.cid?" sel":""}" data-cid="${esc(p.cid)}"><span class="ic"><i class="fl ${CCOL[p.richtung] ? p.richtung : "grau"}" aria-hidden="true"></i></span><span><b>${esc(chgTitle(p))}</b><span class="c">${esc(sub)}</span></span><span class="km">${nfA.format(K.changeArea(f))} km²</span></button>`; }).join("");
   $("list").innerHTML = html ? html + '<a class="k-alle" href="gewinne.html">Alle Gewinne anzeigen</a>'
     : '<div class="empty">In diesem Stand gibt es noch keine eingetragenen Veränderungen.</div>';
   $("list").querySelectorAll(".item[data-cid]").forEach(b=>b.onclick=()=>chgSelect(b.dataset.cid, true, true));
@@ -618,6 +646,6 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sel) select(nul
 })();
 });
 </script>
-<script src="zaehler.js?v=202611302105" defer></script>
+<script src="zaehler.js?v=202612011221" defer></script>
 </body>
 </html>
