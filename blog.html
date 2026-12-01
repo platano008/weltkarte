@@ -8,7 +8,7 @@
 <meta name="description" content="Berichte und Einordnungen zur Lage an der Front.">
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612011649">
+<link rel="stylesheet" href="style.css?v=202612011717">
 <style>
 /* Blog in Weiß wie die Berichte auf der Startseite: Farben umgedreht */
 :root{--fg:#0a0a0a;--muted:#6b6b6b;--faint:#9a9a9a;--line:#e6e6e6;--line-2:#d4d4d4;--volt:#0a0a0a;--ink:#fff;color-scheme:light}
@@ -45,6 +45,7 @@ article figcaption{margin:10px 16px 0;font-family:var(--mono);font-size:12px;col
 @media (max-width:640px){.post{grid-template-columns:1fr}}
 .ascii{position:relative;margin:calc(-1*clamp(40px,8vw,90px) - 64px) calc(50% - 50vw) clamp(60px,8vw,110px);height:clamp(400px,72vh,720px)}
 .ascii .cv{position:absolute;inset:0;overflow:hidden}
+.blog-szug{display:block;height:.62em;width:auto;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 24px rgba(255,255,255,.9))}
 .ascii canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ascii .ttl{position:absolute;left:0;right:0;bottom:0;transform:translateY(16%);z-index:2;pointer-events:none;text-align:center}
 .ascii .ttl .eyebrow{margin-bottom:6px}
@@ -93,7 +94,7 @@ article figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corn
 .post p.flimmer{overflow-wrap:normal}
 .flimmer .fz{display:inline-block;text-align:center;overflow:hidden;vertical-align:bottom;white-space:pre}
 </style>
-<script src="lang.js?v=202612011649" defer></script>
+<script src="lang.js?v=202612011717" defer></script>
 </head>
 <body>
 <script>(function(){ try{ const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; if(c <= 4 || m <= 4 || matchMedia("(hover:none),(pointer:coarse)").matches) document.documentElement.classList.add("lite"); }catch(e){} })();</script>
@@ -114,6 +115,8 @@ article figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corn
 <main id="main"><p class="leer">Lädt …</p></main>
 <script>
 const main = document.getElementById("main");
+/* „BLOG“ als Schriftzug im Stil des Plyus-Logos (gleiche Schräge, Strichstärke und Schlitze) */
+const BLOG_SZUG = '<h1 class="gross" aria-label="Blog"><svg class="blog-szug" aria-hidden="true" viewBox="0 0 477.0 100" fill="currentColor" fill-rule="evenodd"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 0.0L85.8 0.0Q90.0 0.0 90.0 4.2L90.0 95.8Q90.0 100.0 85.8 100.0L0.0 100.0ZM28.0 29.1Q28.0 28.7 28.4 28.7L61.6 28.7Q62.0 28.7 62.0 29.1L62.0 35.2Q62.0 35.7 61.6 35.7L28.4 35.7Q28.0 35.7 28.0 35.2ZM28.0 64.8Q28.0 64.3 28.4 64.3L61.6 64.3Q62.0 64.3 62.0 64.8L62.0 70.9Q62.0 71.3 61.6 71.3L28.4 71.3Q28.0 71.3 28.0 70.9Z"/><path d="M97.0 0.0L125.0 0.0L125.0 70.9Q125.0 71.3 125.4 71.3L175.2 71.3Q177.0 71.3 177.0 73.2L177.0 100.0L101.2 100.0Q97.0 100.0 97.0 95.8Z"/><path d="M184.0 4.2Q184.0 0.0 188.2 0.0L273.4 0.0Q274.0 0.0 274.0 0.6L274.0 95.8Q274.0 100.0 269.8 100.0L184.6 100.0Q184.0 100.0 184.0 99.4ZM212.0 29.5Q212.0 28.7 212.8 28.7L245.2 28.7Q246.0 28.7 246.0 29.5L246.0 70.5Q246.0 71.3 245.2 71.3L212.8 71.3Q212.0 71.3 212.0 70.5Z"/><path d="M281.0 4.2Q281.0 0.0 285.2 0.0L370.4 0.0Q371.0 0.0 371.0 0.6L371.0 28.1Q371.0 28.7 370.4 28.7L309.4 28.7Q309.0 28.7 309.0 29.1L309.0 70.9Q309.0 71.3 309.4 71.3L342.6 71.3Q343.0 71.3 343.0 70.9L343.0 64.8Q343.0 64.3 342.6 64.3L316.4 64.3Q316.0 64.3 316.0 63.9L316.0 36.1Q316.0 35.7 316.4 35.7L370.4 35.7Q371.0 35.7 371.0 36.2L371.0 95.8Q371.0 100.0 366.8 100.0L281.6 100.0Q281.0 100.0 281.0 99.4Z"/></g></svg></h1>';
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const datum = d => { const t = new Date(d); return isNaN(t) ? "" : t.toLocaleDateString("de-DE", {day:"2-digit", month:"long", year:"numeric"}); };
 const sicher = u => /^(blog\/medien\/[\w.\-]+|https:\/\/[^\s"'<>]+)$/.test(u || "") ? u : "";
@@ -423,9 +426,9 @@ async function liste(){
   document.title = "Blog · Plyus";
   try{
     const d = await hole("blog/index.json"), L = d.beitraege || [];
-    main.innerHTML = '<div class="ascii" id="ascii"><div class="cv"><canvas></canvas></div><div class="ttl"><span class="eyebrow">Berichte</span><h1 class="gross">Blog</h1></div></div>' + (L.length ? '<div class="posts">' + L.map(b=>{ const bild = sicher(b.cover || b.bild);
+    main.innerHTML = '<div class="ascii" id="ascii"><div class="cv"><canvas></canvas></div><div class="ttl"><span class="eyebrow">Berichte</span>' + BLOG_SZUG + '</div></div>' + (L.length ? '<div class="posts">' + L.map(b=>{ const bild = sicher(b.cover || b.bild);
       return '<a class="post' + (bild ? "" : " ohne") + '" href="#' + encodeURIComponent(b.id) + '">' + (bild ? '<div class="b" style="background-image:url(&quot;' + esc(bild) + '&quot;)"></div>' : "") + '<div><span class="eyebrow">' + esc(datum(b.datum)) + '</span><h2>' + esc(b.titel) + '</h2><p class="flimmer" data-t="' + esc(ohneMarkup(b.kurz || "")) + '"></p></div></a>'; }).join("") + '</div>' : '<p class="leer">Noch keine Beiträge.</p>');
-  }catch(e){ main.innerHTML = '<div class="ascii" id="ascii"><div class="cv"><canvas></canvas></div><div class="ttl"><h1 class="gross">Blog</h1></div></div><p class="leer">Die Beiträge konnten nicht geladen werden.</p>'; }
+  }catch(e){ main.innerHTML = '<div class="ascii" id="ascii"><div class="cv"><canvas></canvas></div><div class="ttl">' + BLOG_SZUG + '</div></div><p class="leer">Die Beiträge konnten nicht geladen werden.</p>'; }
   asciiStart(); flimmern();
 }
 async function beitrag(id){
@@ -454,6 +457,6 @@ addEventListener("hashchange", route); route();
 })();
 
 </script>
-<script src="zaehler.js?v=202612011649" defer></script>
+<script src="zaehler.js?v=202612011717" defer></script>
 </body>
 </html>
