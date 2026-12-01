@@ -1,5 +1,5 @@
 /* Kartenbogen: die Gebietsgewinne als aufgefächerte Karten auf einem Bogen.
-   Bogen.laden()            holt die Gewinne aus import/lage.geojson (neueste zuerst).
+   Bogen.laden()            holt die Gewinne aus import/lage.geojson (neueste zuerst); daten enthält die ganze Datei.
    Bogen.bauen(box, L, opt) zeichnet den Bogen in box. Die Lage passt sich an: in breiten Flächen liegt der Bogen
                             waagerecht, in schmalen, hohen Spalten senkrecht.
    opt.ziel                 Link-Ziel der Karten (z. B. "_blank").
@@ -27,7 +27,7 @@
       const p = f.properties, r = SEITE[p.richtung] ? p.richtung : "grau";
       return {cid:cid(f), r, d:p.datum || "", name:p.name || SEITE[r], dir:p.direktion ? (/richtung/i.test(p.direktion) ? p.direktion : p.direktion + "-Richtung") : "",
         km2:polys(f.geometry).reduce((t,q)=>t + flaeche(q[0]), 0)}; }).sort((a,b)=>b.d.localeCompare(a.d));
-    return {meta:d.meta || {}, liste};
+    return {meta:d.meta || {}, liste, daten:d};
   }
 
   function bauen(huelle, L, opt){
