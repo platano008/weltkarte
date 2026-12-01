@@ -6,7 +6,7 @@
    opt.lage                 "x" oder "y" erzwingt waagerecht bzw. senkrecht (sonst automatisch).
    Bedienung: ziehen, Mausrad, Pfeiltasten oder auf eine Karte tippen; ein Tipp auf die vordere Karte öffnet sie auf der Karte. */
 (function(){
-  const SEITE = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grauzone"};
+  const SEITE = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grauzone"}, KURZ = {ru:"Russland", ua:"Ukraine", grau:"Grauzone"};
   const nf = new Intl.NumberFormat("de-DE", {maximumFractionDigits:1});
   const esc = s=>String(s == null ? "" : s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const datum = d=>{ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ""); return m ? `${m[3]}.${m[2]}.${m[1]}` : (d || "–"); };
@@ -39,7 +39,7 @@
     box.innerHTML = '<svg class="b-skala" viewBox="0 0 400 70" aria-hidden="true"><path class="b-bahn" d="M14 64Q200 -18 386 64"/><g class="b-striche"></g><g class="b-knauf"><circle r="11"/><path d="M-3.5-3l-3 3 3 3M3.5-3l3 3-3 3"/></g></svg>'
       + '<div class="b-buehne"><div class="b-ring">' + L.map((x, i)=>`<a class="bk ${x.r}" href="karte.html#chg=${encodeURIComponent(x.cid)}"${ziel} data-i="${i}" draggable="false">
         <span class="bk-kopf"><i class="fl ${x.r}" aria-hidden="true"></i><small>${datum(x.d)}</small></span>
-        <span class="bk-name">${esc(x.name)}</span>${x.dir ? `<span class="bk-dir">${esc(x.dir)}</span>` : ""}
+        <span class="bk-name">${esc(x.name)}</span><span class="bk-kurz">${KURZ[x.r]}</span>${x.dir ? `<span class="bk-dir">${esc(x.dir)}</span>` : ""}
         <span class="bk-km">${nf.format(x.km2)}<span>km²</span></span><span class="bk-los">Auf der Karte ansehen →</span></a>`).join("") + "</div></div>"
       + '<div class="b-nav"><button class="b-pfeil" data-r="-1" aria-label="Neuer">‹</button><span class="b-stand" aria-live="polite"></span><button class="b-pfeil" data-r="1" aria-label="Älter">›</button></div>';
     huelle.replaceChildren(box);
@@ -48,21 +48,29 @@
     const kurve = t=>({x:(1-t)*(1-t)*14 + 2*(1-t)*t*200 + t*t*386, y:(1-t)*(1-t)*64 + 2*(1-t)*t*(-18) + t*t*64});
     box.querySelector(".b-striche").innerHTML = L.map((_, i)=>{ const p = kurve(n > 1 ? i/(n-1) : .5); return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2"/>`; }).join("");
 
-    let pos = 0, soll = 0, lauf = 0, senkrecht = false, W = 180, H = 240, vorn = -1;
+    const ring = box.querySelector(".b-ring");
+    let pos = 0, soll = 0, lauf = 0, senkrecht = false, W = 180, H = 240, R = 0, A = 0, vorn = -1;
     function mass(){
       const b = buehne.getBoundingClientRect();
       senkrecht = opt.lage ? opt.lage === "y" : b.width < 440 && b.height > 360; box.classList.toggle("senk", senkrecht);
-      if(senkrecht){ W = b.width - 28; H = Math.min(96, Math.max(76, b.height * .2)); }
-      else { H = Math.min(b.height - 50, 330); W = Math.round(H * .74); }
+      if(senkrecht){   /* senkrecht: Karten sitzen auf einer Walze, die sich um die waagerechte Achse dreht */
+        W = b.width - 32; H = 62; R = Math.max(120, b.height * .47); A = 2 * Math.atan(H * .56 / R) * 180 / Math.PI;
+        ring.style.transform = `translateZ(${-R}px)`;
+      } else { H = Math.min(b.height - 50, 330); W = Math.round(H * .74); ring.style.transform = ""; }
       box.style.setProperty("--w", W + "px"); box.style.setProperty("--h", H + "px");
     }
     function setzen(){
       const s0 = Math.round(Math.min(Math.max(pos, 0), n - 1));
       karten.forEach((k, i)=>{
         const d = i - pos, a = Math.abs(d), s = Math.sign(d), nah = Math.min(a, 1), weit = Math.max(0, a - 1);
-        const schritt = senkrecht ? H : W, ab = s * (nah * schritt * .78 + weit * schritt * (senkrecht ? .3 : .24));
-        const dreh = s * (nah * 58 + weit * 2.6), tief = -(nah * schritt * .5 + weit * schritt * .1), bogen = Math.min(a * a * (senkrecht ? 4 : 5), senkrecht ? 34 : 70);
-        k.style.transform = senkrecht ? `translate3d(${bogen}px,${ab}px,${tief}px) rotateX(${-dreh}deg)` : `translate3d(${ab}px,${bogen}px,${tief}px) rotateY(${-dreh}deg)`;
+        if(senkrecht){
+          const w = d * A, weg = Math.abs(w) > 84;
+          k.style.transform = `rotateX(${-w}deg) translateZ(${R}px)`;
+          k.style.zIndex = 1000 - Math.round(a * 10); k.style.opacity = weg ? 0 : Math.cos(w * Math.PI / 180) ** .6; k.style.visibility = weg ? "hidden" : "";
+          k.tabIndex = i === s0 ? 0 : -1; return;
+        }
+        const ab = s * (nah * W * .78 + weit * W * .24), dreh = s * (nah * 58 + weit * 2.6), tief = -(nah * W * .5 + weit * W * .1), bogen = Math.min(a * a * 5, 70);
+        k.style.transform = `translate3d(${ab}px,${bogen}px,${tief}px) rotateY(${-dreh}deg)`;
         k.style.zIndex = 1000 - Math.round(a * 10);
         k.style.opacity = a > 9 ? 0 : Math.max(0, 1 - Math.max(0, a - 5) * .22);
         k.style.visibility = a > 10 ? "hidden" : "";
@@ -80,7 +88,7 @@
     buehne.addEventListener("pointermove", e=>{ if(!zug || e.pointerId !== zug.id) return;
       const dd = senkrecht ? e.clientY - zug.y : e.clientX - zug.x;
       if(!gezogen && Math.abs(dd) > 6){ gezogen = true; try{ buehne.setPointerCapture(e.pointerId); }catch(_){} }
-      if(gezogen){ soll = Math.min(Math.max(zug.s - dd / ((senkrecht ? H : W) * .45), -.4), n - .6); if(!lauf) lauf = requestAnimationFrame(schritt); } });
+      if(gezogen){ soll = Math.min(Math.max(zug.s - dd / (senkrecht ? H * 1.1 : W * .45), -.4), n - .6); if(!lauf) lauf = requestAnimationFrame(schritt); } });
     const los = ()=>{ if(!zug) return; zug = null; if(gezogen) zu(Math.round(soll)); };
     buehne.addEventListener("pointerup", los); buehne.addEventListener("pointercancel", los);
     /* Tippen: hintere Karte nach vorn holen, vordere öffnen */

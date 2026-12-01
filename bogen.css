@@ -9,7 +9,6 @@
 .b-buehne{position:relative;flex:1;width:100%;min-height:220px;perspective:1100px;perspective-origin:50% 40%;overflow:hidden;touch-action:pan-y;cursor:grab}
 .b-buehne:active{cursor:grabbing}
 .b-ring{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
-.bogen.senk .b-ring{top:34%}
 .bk{position:absolute;left:calc(var(--w) / -2);top:calc(var(--h) / -2);width:var(--w);height:var(--h);display:flex;flex-direction:column;gap:6px;padding:14px;color:#fff;text-decoration:none;
   border-radius:calc(18px * var(--ecke,1))!important;corner-shape:squircle;border:1px solid rgba(255,255,255,.38);
   background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.1) 60%,rgba(255,255,255,.18));
@@ -38,13 +37,16 @@
 .b-pfeil{width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%!important;background:rgba(255,255,255,.1);color:#fff;font-size:20px;line-height:1;cursor:pointer;transition:background .2s}
 .b-pfeil:hover{background:rgba(255,255,255,.25)}
 .b-leer{padding:30px 0;color:rgba(255,255,255,.6)}
-/* senkrecht (schmale Spalte): Karten liegen quer, ohne Skala */
+.bk-kurz{display:none}
+/* senkrecht (schmale Spalte): eine Walze aus flachen Karten, die vordere sitzt in der Mitte, oben und unten blenden sie aus */
 .bogen.senk .b-skala{display:none}
-.bogen.senk .b-buehne{touch-action:pan-x;perspective-origin:30% 50%}
-.bogen.senk .bk{flex-direction:row;flex-wrap:wrap;align-items:center;align-content:center;gap:4px 10px;padding:10px 14px}
-.bogen.senk .bk-kopf{order:1;flex-direction:row-reverse}
-.bogen.senk .bk-name{order:2;flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bogen.senk .bk-km{order:3;margin:0;font-size:24px}
-.bogen.senk .bk-dir,.bogen.senk .bk-los{display:none}
-.bogen.senk .bk::after{display:none}
+.bogen.senk .b-buehne{touch-action:pan-x;perspective:900px;perspective-origin:50% 50%;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.bogen.senk .bk{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;align-content:center;align-items:center;gap:2px 12px;padding:0 16px;border-radius:calc(16px * var(--ecke,1))!important}
+.bogen.senk .bk-kopf{display:contents}
+.bogen.senk .bk .fl{grid-row:1 / 3;width:22px;height:22px}
+.bogen.senk .bk-kurz{display:block;grid-column:2;grid-row:1;font-family:var(--korn);font-size:16px;line-height:1.1}
+.bogen.senk .bk-kopf small{grid-column:2;grid-row:2;font-size:10.5px}
+.bogen.senk .bk-km{grid-column:3;grid-row:1 / 3;margin:0;font-size:26px}
+.bogen.senk .bk-name,.bogen.senk .bk-dir,.bogen.senk .bk-los,.bogen.senk .bk::after{display:none}
+.bogen.senk .bk:not(.vorn){background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 @media (prefers-reduced-motion:reduce){.bk,.bk-los{transition:none}}
