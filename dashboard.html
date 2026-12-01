@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Plyus · Dashboard</title>
+<title>Plyus · Editor</title>
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612011717">
+<link rel="stylesheet" href="style.css?v=202612012111">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612011717"></script>
-<link rel="stylesheet" href="verwaltung.css?v=202612011717">
+<script defer src="karte.js?v=202612012111"></script>
+<link rel="stylesheet" href="verwaltung.css?v=202612012111">
 <style>
-/* Dashboard: Glas-Kacheln (verwaltung.css) über der echten Karte, die nach unten in Schwarz ausläuft */
+/* Editor (früher Dashboard): helle Glas-Kacheln über der echten Karte. Die Karte selbst ist anklickbar und führt in den Karten-Editor. */
 html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
-.grund{position:fixed;inset:0;z-index:-1;background:#000;pointer-events:none}
+.grund{position:fixed;inset:0;z-index:-1;background:#000;cursor:pointer}
 .grund #grundKarte{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}
-.grund.da #grundKarte{opacity:.9}
+.grund.da #grundKarte{opacity:1}
+.grund #grundKarte canvas{cursor:pointer!important}
 .grund #grundKarte .maplibregl-ctrl-top-right,.grund #grundKarte .maplibregl-ctrl-bottom-left{display:none}
-.grund::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,.35) 22%,rgba(0,0,0,.78) 52%,#000 74%),radial-gradient(120% 70% at 70% 10%,transparent 40%,rgba(0,0,0,.5))}
 .knopf{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid var(--rand);border-radius:999px!important;background:var(--glas-2);color:#fff;font-size:13.5px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s}
 .knopf:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
 .knopf.hell{background:#fff;color:#000;border-color:#fff}
@@ -50,20 +50,34 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .tor-box a{color:#fff}
 
 /* ----- Dashboard: links die Veränderungen, unten Blog und Statistik, oben die Karte frei ----- */
-.dash{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(80px,1fr) minmax(0,min(54vh,520px));gap:14px;
+.dash{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(80px,1fr) minmax(0,min(54vh,520px));gap:14px;
   padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:1500px;margin:0 auto}
 .dash[hidden]{display:none}
+/* leere Flächen des Rasters lassen Klicks zur Karte durch */
+.dash{pointer-events:none}.dash > *{pointer-events:auto}.dash > .mitte{pointer-events:none}
+.karte-tipp{position:fixed;left:0;top:0;z-index:30;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px!important;background:rgba(255,255,255,.82);color:#151515;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #fff,0 10px 30px -10px rgba(0,0,0,.6);opacity:0;transform:translate(var(--x,0),var(--y,0)) scale(.9);transition:opacity .18s,transform .08s linear}
+.karte-tipp.an{opacity:1;transform:translate(var(--x,0),var(--y,0)) scale(1)}
+.karte-tipp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .kopf-d{grid-column:1/-1;position:relative;z-index:20;display:flex;align-items:center;gap:10px}
 .plus{width:min(340px,100%);min-width:300px;height:52px;justify-content:flex-start;gap:12px;padding:0 8px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.82);color:#fff;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 18px 40px -20px rgba(0,0,0,.9)}
 .plus:hover{background:#000;border-color:rgba(255,255,255,.3)}
 .plus i{width:36px;height:36px;display:grid;place-items:center;border-radius:999px!important;background:#fff;color:#000;flex:none}
 .plus i svg{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .plus[aria-expanded=true] i svg{transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){.neu-menue,.neu-menue .zeile,.plus i{transition:none!important}}
 .plus b{font-size:15px;white-space:nowrap}
 .kopf-d .luft{flex:1}
 .punktknopf{width:52px;height:52px;padding:0;flex:none;border-color:var(--rand);background:var(--glas);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);box-shadow:var(--glas-licht),var(--glas-schatten)}
 .punktknopf:hover{background:rgba(255,255,255,.2)}
-.neu-menue{position:absolute;left:0;top:62px;width:min(360px,calc(100vw - 32px));padding:8px;display:grid;gap:4px;animation:rein .25s cubic-bezier(.2,.8,.2,1) both}
+.plus{position:relative;z-index:2}
+.neu-menue{position:absolute;left:0;top:0;z-index:1;width:min(360px,calc(100vw - 32px));padding:62px 8px 8px;display:grid;gap:4px;
+  clip-path:inset(0 calc(100% - var(--pw,340px)) calc(100% - 52px) 0 round 26px);opacity:0;visibility:hidden;
+  transition:clip-path .5s cubic-bezier(.65,0,.25,1),opacity .2s .3s,visibility 0s .5s}
+.neu-menue.auf{clip-path:inset(0 round calc(22px * var(--ecke,1)));opacity:1;visibility:visible;transition:clip-path .55s cubic-bezier(.2,.9,.2,1),opacity .1s,visibility 0s}
+.neu-menue .zeile{opacity:0;transform:translateY(-10px) scale(.97);filter:blur(6px);transition:opacity .2s,transform .2s,filter .2s}
+.neu-menue.auf .zeile{opacity:1;transform:none;filter:none;transition:opacity .35s calc(.14s + var(--i) * .07s),transform .5s calc(.14s + var(--i) * .07s) cubic-bezier(.2,.9,.2,1),filter .35s calc(.14s + var(--i) * .07s)}
+.plus i{transition:transform .5s cubic-bezier(.2,.9,.2,1)}
+.plus[aria-expanded=true] i{transform:rotate(180deg) scale(1.05)}
 .zeile{display:flex;align-items:center;gap:14px;padding:12px;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;color:#fff;text-decoration:none;transition:background .15s}
 .zeile:hover{background:rgba(255,255,255,.08)}
 .zeile i{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:calc(13px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(255,255,255,.08)}
@@ -73,9 +87,9 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .k-blog{grid-column:2;grid-row:3;min-height:0}
 .k-stat{grid-column:3;grid-row:3;min-height:0}
 /* Blog und Statistik: eingefahren schaut nur der Kopf unten heraus, ein Tipp fährt die Kachel hoch */
-.klapp{align-self:end;height:var(--zu-h,68px);overflow:hidden;transition:height .5s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.klapp{align-self:end;height:var(--zu-h,76px);overflow:hidden;transition:height .5s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
 .klapp.offen{height:100%}
-.klapp > .kachel-k{cursor:pointer;min-height:32px}
+.klapp > .kachel-k{cursor:pointer;min-height:40px}
 .klapp > :not(.kachel-k){opacity:0;transition:opacity .2s}
 .klapp.offen > :not(.kachel-k){opacity:1;transition:opacity .3s .15s}
 .klapp-pfeil{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:999px!important;background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
@@ -86,10 +100,8 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .mitte{grid-column:2/4;grid-row:2/4;display:grid;place-items:center;padding-bottom:68px;pointer-events:none;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
 .mitte-logo{width:min(460px,70%);display:flex;flex-direction:column;align-items:stretch;gap:clamp(10px,1.4vw,16px)}
 .mitte-szug{width:100%;height:auto;color:#fff;filter:drop-shadow(0 10px 30px rgba(0,0,0,.55));animation:rein .8s .2s cubic-bezier(.2,.8,.2,1) both}
-/* „War Room“ unter dem Schriftzug: gleiche Schräge wie das Logo, gesperrt über die volle Breite, mit feinen Linien links und rechts */
-.mitte-sub{display:flex;align-items:center;gap:14px;transform:skewX(-13.7deg);font:700 clamp(13px,1.5vw,19px)/1 var(--korn);letter-spacing:.62em;text-transform:uppercase;color:rgba(255,255,255,.88);text-shadow:0 4px 18px rgba(0,0,0,.6);animation:rein .8s .45s cubic-bezier(.2,.8,.2,1) both}
-.mitte-sub::before,.mitte-sub::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75))}
-.mitte-sub::after{background:linear-gradient(90deg,rgba(255,255,255,.75),transparent)}
+/* „Editor“ unter dem Schriftzug: gleiche Schräge wie das Logo, weit gesperrt und mittig */
+.mitte-sub{display:flex;align-items:center;justify-content:center;transform:skewX(-13.7deg);font:700 clamp(13px,1.5vw,19px)/1 var(--korn);letter-spacing:.62em;text-transform:uppercase;color:rgba(255,255,255,.88);text-shadow:0 4px 18px rgba(0,0,0,.6);animation:rein .8s .45s cubic-bezier(.2,.8,.2,1) both}
 .mitte-sub span{margin-right:-.62em}
 .dash:has(.klapp.offen) .mitte{opacity:0;transform:translateY(-14px) scale(.97)}
 .k-chg .liste,.k-blog .liste{flex:1;max-height:none;min-height:0;align-content:start}
@@ -103,8 +115,8 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 @media (max-width:1100px){.dash{grid-template-columns:minmax(280px,320px) minmax(0,1fr);grid-template-rows:auto minmax(120px,1fr) auto auto}
   .k-chg{grid-row:2/5}.k-blog{grid-column:2;grid-row:3}.k-stat{grid-column:2;grid-row:4}.mitte{grid-column:2;grid-row:2;padding:0}
   .klapp.offen{height:min(62vh,560px)}}
-@media (max-width:760px){.dash{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 26vh auto auto auto}.mitte{grid-column:1;grid-row:2}.mitte-logo{width:min(300px,72%)}
-  .plus{min-width:0;flex:1}.kopf-d .luft{display:none}.k-chg{grid-column:1;grid-row:3}.k-chg .liste{max-height:60vh}.k-blog{grid-column:1;grid-row:4}.k-stat{grid-column:1;grid-row:5}}
+@media (max-width:760px){.dash{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 16vh auto auto auto}.mitte{grid-column:1;grid-row:2}.mitte-logo{width:min(300px,72%)}
+  .plus{min-width:0;flex:1}.kopf-d .luft{display:none}.k-chg{grid-column:1;grid-row:3}.k-chg .liste{max-height:30vh}.k-blog{grid-column:1;grid-row:4}.k-stat{grid-column:1;grid-row:5}}
 .kachel{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;animation:rein .5s cubic-bezier(.2,.8,.2,1) both}
 .kachel:nth-child(2){animation-delay:.05s}.kachel:nth-child(3){animation-delay:.1s}.kachel:nth-child(4){animation-delay:.15s}
 .kachel-k{display:flex;align-items:center;gap:10px}
@@ -145,12 +157,52 @@ a.eintrag:hover{background:rgba(255,255,255,.13)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:50;transform:translate(-50%,20px);opacity:0;background:#fff;color:#000;font-weight:600;font-size:14px;transition:.25s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @keyframes rein{from{opacity:0;transform:translateY(14px)}}
+/* ---------- Hauptfarbe Weiß: helles Milchglas mit dunkler Schrift ---------- */
+:root{--tx:#151515;--tx2:#555;--tx3:#868686;
+  --glas:linear-gradient(160deg,rgba(255,255,255,.8),rgba(255,255,255,.62) 55%,rgba(255,255,255,.72));--rand:rgba(255,255,255,.8);
+  --glas-licht:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.7),inset 0 -20px 30px -24px #fff;
+  --glas-schatten:0 30px 60px -30px rgba(0,0,0,.6),0 3px 10px -4px rgba(0,0,0,.25)}
+.glas{color:var(--tx)}
+.kachel-k h2,.monat,.st-zahlen b,.gew,.zeile,.tor-box a,.tor-box summary{color:var(--tx)}
+.augen,.monat small,.eintrag .txt small,.gew .km span,.st-zahlen span,.legende,.eintragen label,.st-hinweis,.leer,.zeile small,.tor-box p,.tor-box details{color:var(--tx3)}
+.eintrag,.st-zahlen div{background:rgba(255,255,255,.6);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(0,0,0,.07)}
+a.eintrag:hover{background:rgba(255,255,255,.95)}
+.eintrag .bild{background-color:#e4e4e4}
+.gew .fl{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.monat{background:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 4px 12px -6px rgba(0,0,0,.25)}
+.knopf{color:var(--tx);background:rgba(255,255,255,.6);border-color:rgba(255,255,255,.85)}
+.knopf:hover{background:#fff;border-color:#fff}
+.knopf.hell{background:#151515;color:#fff;border-color:#151515}
+.knopf.hell:hover{background:#333}
+.knopf.rot{color:#c4142c;border-color:rgba(196,20,44,.3)}
+.punktknopf{color:var(--tx)}
+.punktknopf:hover{background:#fff}
+.plus{background:#fff;color:#151515;border-color:#fff;box-shadow:inset 0 -2px 6px rgba(0,0,0,.06),0 18px 40px -20px rgba(0,0,0,.7)}
+.plus:hover{background:#f4f4f4;border-color:#fff}
+.plus i{background:#151515;color:#fff}
+.zeile:hover{background:rgba(255,255,255,.85)}
+.neu-menue{background:rgba(255,255,255,.9)}
+.zeile i{background:rgba(0,0,0,.06)}
+.reiter{background:rgba(0,0,0,.06);border-color:rgba(255,255,255,.85);box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.reiter button{color:var(--tx2)}
+.reiter button.on{background:#fff;color:#151515;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.klapp-pfeil{background:rgba(0,0,0,.06);box-shadow:inset 0 1px 0 #fff}
+.klapp-pfeil svg{stroke:var(--tx)}
+.klapp:not(.offen):hover{box-shadow:var(--glas-licht),0 0 0 2px rgba(255,255,255,.9),var(--glas-schatten)}
+.diagramm text{fill:var(--tx3)}
+.diagramm .a{fill:rgba(0,0,0,.12)}
+.diagramm .b{fill:#151515}
+.f{background:rgba(255,255,255,.75);color:var(--tx);border-color:rgba(0,0,0,.1)}
+.f:focus{border-color:#151515}
+.fehler{color:#c4142c}
+.toast{background:#151515;color:#fff}
 @media (max-width:520px){.kachel{padding:14px}.eintrag .acts .knopf span{display:none}.monat{font-size:14px}}
-@media (prefers-reduced-motion:reduce){.tor-box,.kachel,.neu-menue{animation:none}}
+@media (prefers-reduced-motion:reduce){.tor-box,.kachel{animation:none}}
 </style>
 </head>
 <body>
-<div class="grund" id="grund" aria-hidden="true"><div id="grundKarte"></div></div>
+<div class="grund" id="grund" title="Karte bearbeiten"><div id="grundKarte"></div></div>
+<div class="karte-tipp" id="karteTipp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Karte bearbeiten</div>
 
 <main class="tor" id="tor" hidden>
   <div class="tor-box glas">
@@ -182,10 +234,10 @@ a.eintrag:hover{background:rgba(255,255,255,.13)}
     <span class="luft"></span>
     <button class="knopf rund punktknopf" id="abmelden" title="Schlüssel entfernen" aria-label="Schlüssel entfernen"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></button>
     <a class="knopf rund punktknopf" href="./" title="Zur Website" aria-label="Zur Website"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a>
-    <nav class="neu-menue glas" id="neuMenue" hidden>
-      <a class="zeile" href="blog-editor.html#neu"><i><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8.5 12h7M8.5 16h5"/></svg></i><span><b>Neuer Blog-Eintrag</b><small>Leer anfangen</small></span></a>
-      <a class="zeile" href="editor.html#visuals"><i><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg></i><span><b>Neue Visuals</b><small>Bild oder Wochenvideo der Karte</small></span></a>
-      <a class="zeile" href="editor.html#front"><i><svg viewBox="0 0 24 24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></i><span><b>Karte ändern</b><small>Front, Symbole, Pfeile, Veränderungen</small></span></a>
+    <nav class="neu-menue glas" id="neuMenue" aria-hidden="true">
+      <a class="zeile" style="--i:0" tabindex="-1" href="blog-editor.html#neu"><i><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8.5 12h7M8.5 16h5"/></svg></i><span><b>Neuer Blog-Eintrag</b><small>Leer anfangen</small></span></a>
+      <a class="zeile" style="--i:1" tabindex="-1" href="editor.html#visuals"><i><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg></i><span><b>Neue Visuals</b><small>Bild oder Wochenvideo der Karte</small></span></a>
+      <a class="zeile" style="--i:2" tabindex="-1" href="editor.html#front"><i><svg viewBox="0 0 24 24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></i><span><b>Karte ändern</b><small>Front, Symbole, Pfeile, Veränderungen</small></span></a>
     </nav>
   </header>
 
@@ -194,7 +246,7 @@ a.eintrag:hover{background:rgba(255,255,255,.13)}
     <div class="liste" id="chgListe"><div class="leer">Lädt …</div></div>
   </section>
 
-  <div class="mitte" aria-hidden="true"><div class="mitte-logo"><svg class="mitte-szug" viewBox="0 0 558.8 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L436.0 0.0Q438.0 0.0 438.0 2.0L438.0 26.7Q438.0 28.7 436.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L434.9 35.7Q438.0 35.7 438.0 38.7L438.0 96.1Q438.0 100.0 434.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L405.5 71.3Q406.0 71.3 406.0 70.8L406.0 64.8Q406.0 64.3 405.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z"/></g></svg><div class="mitte-sub"><span>War Room</span></div></div></div>
+  <div class="mitte" aria-hidden="true"><div class="mitte-logo"><svg class="mitte-szug" viewBox="0 0 558.8 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L436.0 0.0Q438.0 0.0 438.0 2.0L438.0 26.7Q438.0 28.7 436.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L434.9 35.7Q438.0 35.7 438.0 38.7L438.0 96.1Q438.0 100.0 434.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L405.5 71.3Q406.0 71.3 406.0 70.8L406.0 64.8Q406.0 64.3 405.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z"/></g></svg><div class="mitte-sub"><span>Editor</span></div></div></div>
 
   <section class="kachel glas k-blog klapp">
     <div class="kachel-k" data-klapp role="button" tabindex="0" aria-expanded="false"><h2>Blog</h2><a class="knopf klein" href="blog-editor.html#neu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neu</a><i class="klapp-pfeil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i></div>
@@ -272,9 +324,11 @@ a.eintrag:hover{background:rgba(255,255,255,.13)}
 
   /* ---------- „+“-Menü ---------- */
   const plus = $("plus"), menue = $("neuMenue");
-  const menueAuf = an=>{ menue.hidden = !an; plus.setAttribute("aria-expanded", an); };
-  plus.onclick = e=>{ e.stopPropagation(); menueAuf(menue.hidden); };
-  document.addEventListener("click", e=>{ if(!menue.hidden && !menue.contains(e.target)) menueAuf(false); });
+  const istAuf = ()=>menue.classList.contains("auf");
+  const menueAuf = an=>{ menue.style.setProperty("--pw", plus.offsetWidth + "px"); menue.classList.toggle("auf", an); menue.setAttribute("aria-hidden", !an);
+    plus.setAttribute("aria-expanded", an); menue.querySelectorAll("a").forEach(a=>a.tabIndex = an ? 0 : -1); };
+  plus.onclick = e=>{ e.stopPropagation(); menueAuf(!istAuf()); };
+  document.addEventListener("click", e=>{ if(istAuf() && !menue.contains(e.target)) menueAuf(false); });
   document.addEventListener("keydown", e=>{ if(e.key === "Escape") menueAuf(false); });
 
   /* ---------- Blog und Statistik ein- und ausfahren (Kopf antippen) ---------- */
@@ -320,6 +374,12 @@ a.eintrag:hover{background:rgba(255,255,255,.13)}
       blog = {pub: p.text ? JSON.parse(p.text).beitraege || [] : [], ent: e.text ? JSON.parse(e.text).beitraege || [] : []}; blogZeichnen(); }
     catch(err){ if(err && err.status === 401){ zeige(false); $("torFehler").textContent = fehler(err); return; } $("blogListe").innerHTML = `<div class="leer">${fehler(err)}</div>`; }
   }
+
+  /* ---------- Karte im Hintergrund: ein Klick öffnet den Karten-Editor, beim Darüberfahren folgt ein Hinweis der Maus ---------- */
+  const grund = $("grund"), tipp = $("karteTipp");
+  grund.addEventListener("click", ()=>{ location.href = "editor.html#front"; });
+  grund.addEventListener("pointermove", e=>{ if(e.pointerType !== "mouse") return; tipp.style.setProperty("--x", e.clientX + 16 + "px"); tipp.style.setProperty("--y", e.clientY + 18 + "px"); tipp.classList.add("an"); });
+  grund.addEventListener("pointerleave", ()=>tipp.classList.remove("an"));
 
   /* ---------- Karte im Hintergrund: still, ohne Bedienung, langsames Schweben über der Front ---------- */
   let grundKarte = null;
@@ -377,7 +437,7 @@ a.eintrag:hover{background:rgba(255,255,255,.13)}
     if(!L.some(x=>(x[a] || 0) + (x[b] || 0) > 0)) svg.innerHTML += `<text x="${W/2}" y="${H/2}" text-anchor="middle">Noch keine Zahlen</text>`;
   }
   const kachelZahlen = Z=>{ $("stZahlen").innerHTML = Z.map(([w, t])=>`<div><b>${w == null ? "–" : typeof w === "number" ? nf.format(w) : esc(w)}</b><span>${esc(t)}</span></div>`).join(""); };
-  const legende = (a, b)=>{ $("stLeg").innerHTML = (a ? `<span><i style="background:rgba(255,255,255,.16)"></i>${a}</span>` : "") + `<span><i style="background:#fff"></i>${b}</span>`; };
+  const legende = (a, b)=>{ $("stLeg").innerHTML = (a ? `<span><i style="background:rgba(0,0,0,.12)"></i>${a}</span>` : "") + `<span><i style="background:#151515"></i>${b}</span>`; };
   /* Formular zum Eintragen (X immer, Telegram wenn kein Kanal automatisch gelesen wird) */
   function formular(k, felder){
     const f = $("stForm"); f.hidden = false;
@@ -409,7 +469,7 @@ a.eintrag:hover{background:rgba(255,255,255,.13)}
       kachelZahlen([[z.follower, "Follower"], [z.impressionen, "Impressionen"], [z.likes, "Likes"], [letzte ? datum(letzte) : null, "Letzter Eintrag"]]);
       diagramm(L, "impressionen", "likes"); legende("Impressionen", "Likes");
       formular("x", [["follower","Follower"], ["impressionen","Impressionen"], ["likes","Likes"], ["beitraege","Beiträge"]]);
-      $("stHinweis").innerHTML = `X gibt diese Zahlen nur über die kostenpflichtige Schnittstelle heraus. Trag sie aus <a href="https://analytics.x.com" target="_blank" rel="noopener" style="color:#fff">X Analytics</a> (@${esc(kanaele.x || "plyusmap")}) hier ein, dann entsteht der Verlauf.`;
+      $("stHinweis").innerHTML = `X gibt diese Zahlen nur über die kostenpflichtige Schnittstelle heraus. Trag sie aus <a href="https://analytics.x.com" target="_blank" rel="noopener" style="color:inherit">X Analytics</a> (@${esc(kanaele.x || "plyusmap")}) hier ein, dann entsteht der Verlauf.`;
     } else {
       kachelZahlen([[z.abonnenten, "Abonnenten"], [z.aufrufe, "Aufrufe (letzte Beiträge)"], [z.schnitt, "Aufrufe je Beitrag"], [letzte ? datum(letzte) : null, "Letzter Stand"]]);
       diagramm(L, "aufrufe", "abonnenten"); legende("Aufrufe", "Abonnenten");

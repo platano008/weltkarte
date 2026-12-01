@@ -8,7 +8,7 @@
 <meta name="description" content="Berichte und Einordnungen zur Lage an der Front.">
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612011717">
+<link rel="stylesheet" href="style.css?v=202612012111">
 <style>
 /* Blog in Weiß wie die Berichte auf der Startseite: Farben umgedreht */
 :root{--fg:#0a0a0a;--muted:#6b6b6b;--faint:#9a9a9a;--line:#e6e6e6;--line-2:#d4d4d4;--volt:#0a0a0a;--ink:#fff;color-scheme:light}
@@ -40,6 +40,28 @@ article figure{margin:2em calc(50% - min(50vw,470px));}
 article figure img,article figure video,article figure iframe{display:block;width:100%;height:auto;background:#eee;border:0}
 article figure iframe{aspect-ratio:16/9}
 article figcaption{margin:10px 16px 0;font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center}
+/* ---------- Einzelner Beitrag: Titelbild füllt oben die ganze Breite, weißer Rahmen darüber,
+   weißer Textblock schiebt sich darüber, links und rechts daneben ein Farbverlauf aus dem Titelbild ---------- */
+body.artikel .kopf{display:none}
+body.artikel main{width:100%;max-width:none;padding:0;margin:0}
+.b-seite{--c1:#2a2a2a;--c2:#3a3a3a;--c3:#555;--rand-b:clamp(12px,2vw,26px);position:relative;min-height:100vh;background:linear-gradient(90deg,var(--c1),var(--c3) 50%,var(--c2));transition:background .6s}
+.b-held{position:relative;height:clamp(360px,78vh,860px);overflow:hidden;background:#111}
+.b-held img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:bAuf 1.2s cubic-bezier(.2,.8,.2,1) both}
+.b-held::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4),transparent 26%)}
+.b-held.ohne{background:radial-gradient(120% 90% at 30% 20%,#3a3a3a,#0a0a0a)}
+@keyframes bAuf{from{transform:scale(1.06);opacity:0}}
+.b-rahmen{position:absolute;z-index:2;top:var(--rand-b);left:var(--rand-b);right:var(--rand-b);bottom:0;border:2px solid rgba(255,255,255,.92);border-bottom:0;border-radius:calc(40px * var(--ecke,1)) calc(40px * var(--ecke,1)) 0 0!important;corner-shape:squircle;pointer-events:none}
+.b-oben{position:absolute;z-index:3;top:calc(var(--rand-b) + clamp(14px,2vw,26px));left:calc(var(--rand-b) + clamp(16px,2.4vw,32px));right:calc(var(--rand-b) + clamp(16px,2.4vw,32px));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.b-logo{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
+.b-logo img{height:30px;width:auto;display:block}
+.b-logo svg{height:20px;width:auto;display:block}
+.b-zurueck{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px!important;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);transition:background .2s}
+.b-zurueck:hover{background:rgba(255,255,255,.38)}
+article.b-blatt{position:relative;z-index:1;width:auto;margin:calc(-1 * clamp(120px,24vh,280px)) calc(var(--rand-b) + 2px) 0;padding:clamp(30px,5vw,72px) clamp(18px,4vw,60px) 120px;background:#fff;border-radius:calc(38px * var(--ecke,1)) calc(38px * var(--ecke,1)) 0 0!important;corner-shape:squircle;min-height:60vh;box-shadow:0 -24px 60px -30px rgba(0,0,0,.45)}
+.b-text{width:min(760px,100%);margin:0 auto}
+.b-text figure{margin:2em 0}
+@media (min-width:1000px){.b-text figure{margin:2.2em -90px}}
+@media (max-width:600px){.b-logo svg{display:none}.b-zurueck{height:38px;padding:0 12px}.b-held{height:62vh}article.b-blatt{margin-top:-90px}}
 .zur{display:inline-block;margin-bottom:34px;color:var(--muted);text-decoration:none;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
 .zur:hover{color:var(--fg)}
 @media (max-width:640px){.post{grid-template-columns:1fr}}
@@ -94,7 +116,7 @@ article figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corn
 .post p.flimmer{overflow-wrap:normal}
 .flimmer .fz{display:inline-block;text-align:center;overflow:hidden;vertical-align:bottom;white-space:pre}
 </style>
-<script src="lang.js?v=202612011717" defer></script>
+<script src="lang.js?v=202612012111" defer></script>
 </head>
 <body>
 <script>(function(){ try{ const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; if(c <= 4 || m <= 4 || matchMedia("(hover:none),(pointer:coarse)").matches) document.documentElement.classList.add("lite"); }catch(e){} })();</script>
@@ -436,17 +458,32 @@ async function beitrag(id){
   try{
     const b = await hole("blog/b/" + id + ".json"); if(b.status !== "veroeffentlicht") throw 0;
     document.title = b.titel + " · Plyus";
-    main.innerHTML = '<article><a class="zur" href="blog.html">← Alle Beiträge</a><span class="eyebrow">' + esc(datum(b.datum)) + '</span><h1>' + esc(b.titel) + '</h1>' + (sicher(b.cover) ? '<figure class="cover"><img src="' + esc(sicher(b.cover)) + '" alt=""></figure>' : '') + (b.bloecke || []).map(x=>{
+    const erstesBild = (b.bloecke || []).find(x=>x.t === "img" && sicher(x.src)), cover = sicher(b.cover) || (erstesBild ? sicher(erstesBild.src) : ""), logo = document.querySelector(".kopf .logo").innerHTML;
+    document.body.classList.add("artikel");
+    main.innerHTML = '<div class="b-seite" id="bSeite"><div class="b-held' + (cover ? '' : ' ohne') + '">' + (cover ? '<img id="bCover" src="' + esc(cover) + '" alt="">' : '') + '</div><div class="b-rahmen" aria-hidden="true"></div>'
+      + '<div class="b-oben"><a class="b-logo" href="./" aria-label="Plyus">' + logo + '</a><a class="b-zurueck" href="blog.html">← Alle Beiträge</a></div>'
+      + '<article class="b-blatt"><div class="b-text"><span class="eyebrow">' + esc(datum(b.datum)) + '</span><h1>' + esc(b.titel) + '</h1>' + (b.bloecke || []).map(x=>{
       if(x.t === "h") return "<h2>" + fmt(x.x) + "</h2>";
       if(x.t === "p") return String(x.x || "").split(/\n\s*\n/).map(a=>"<p>" + fmt(a.trim()).replace(/\n/g, "<br>") + "</p>").join("");
       const src = sicher(x.src), cap = x.cap ? "<figcaption>" + esc(x.cap) + "</figcaption>" : ""; if(!src) return "";
       if(x.t === "img") return '<figure><img src="' + esc(src) + '" alt="' + esc(x.cap || "") + '" loading="lazy">' + cap + "</figure>";
       if(x.t === "vid"){ const y = youtube(src); return "<figure>" + (y ? '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(y) + '" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="Video"></iframe>' : '<video src="' + esc(src) + '" controls playsinline preload="metadata"></video>') + cap + "</figure>"; }
-      return ""; }).join("") + "</article>";
+      return ""; }).join("") + "</div></article></div>";
     scrollTo(0, 0);
+    const im = document.getElementById("bCover"); if(im){ if(im.complete) farbenAusBild(im); else im.onload = ()=>farbenAusBild(im); }
   }catch(e){ main.innerHTML = '<article><a class="zur" href="blog.html">← Alle Beiträge</a><p class="leer">Diesen Beitrag gibt es nicht (mehr).</p></article>'; }
 }
-function route(){ clearInterval(flimmerIv); if(asciiStop){ asciiStop(); asciiStop = null; } const id = decodeURIComponent(location.hash.slice(1)); id ? beitrag(id) : liste(); }
+/* Farben für die Ränder neben dem Textblock: Mittelwerte aus dem Titelbild (links unten, Mitte, rechts unten) */
+function farbenAusBild(im){
+  try{
+    const c = document.createElement("canvas"), w = c.width = 24, h = c.height = 16, g = c.getContext("2d", {willReadFrequently:true});
+    g.drawImage(im, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data;
+    const mittel = (x0, x1, y0, y1)=>{ let r = 0, gr = 0, bl = 0, n = 0; for(let y = y0; y < y1; y++) for(let x = x0; x < x1; x++){ const i = (y*w + x)*4; r += d[i]; gr += d[i+1]; bl += d[i+2]; n++; } return "rgb(" + [r, gr, bl].map(v=>Math.round(v/n)).join(",") + ")"; };
+    const s = document.getElementById("bSeite"); if(!s) return;
+    s.style.setProperty("--c1", mittel(0, 8, 6, 16)); s.style.setProperty("--c3", mittel(8, 16, 4, 16)); s.style.setProperty("--c2", mittel(16, 24, 6, 16));
+  }catch(e){}
+}
+function route(){ document.body.classList.remove("artikel"); clearInterval(flimmerIv); if(asciiStop){ asciiStop(); asciiStop = null; } const id = decodeURIComponent(location.hash.slice(1)); id ? beitrag(id) : liste(); }
 addEventListener("hashchange", route); route();
 /* Menü */
 (function(){ const m = document.getElementById("menu"), bt = document.getElementById("burger");
@@ -457,6 +494,6 @@ addEventListener("hashchange", route); route();
 })();
 
 </script>
-<script src="zaehler.js?v=202612011717" defer></script>
+<script src="zaehler.js?v=202612012111" defer></script>
 </body>
 </html>
