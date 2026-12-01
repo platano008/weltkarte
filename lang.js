@@ -34,7 +34,7 @@
     "Symbole":"Symbols", "Linien":"Lines", "Linien & Pfeile":"Lines & arrows", "Flächen":"Areas", "Ukrainisches Gebiet":"Ukrainian territory", "Grauzone":"Grey zone",
     "Basen":"Bases", "Russisch kontrolliert":"Russian-controlled", "Großverbände":"Formations", "Verbände":"Units",
     "Freund":"Friendly", "Feind":"Hostile", "Unbekannt":"Unknown", "- - - vermutet":"- - - assumed",
-    "Russischer Gewinn":"Russian gain", "Ukrainischer Gewinn":"Ukrainian gain", "Gewinn Russland":"Russian gain", "Gewinn":"Gain",
+    "Russischer Gewinn":"Russian gain", "Ukrainischer Gewinn":"Ukrainian gain", "Auf der Karte ansehen →":"View on the map →", "Gewinne – mit Pfeiltasten blättern":"Gains – browse with the arrow keys", "Neuer":"Newer", "Älter":"Older", "Gewinn Russland":"Russian gain", "Gewinn":"Gain",
     "Koordinaten: Maus über die Karte":"Coordinates: hover over the map", "Plyus – neueste Veränderungen":"Plyus – latest changes",
     "Aktueller Stand":"Current state", "Aktuell":"Current", "Älterer Stand":"Older state", "Kartenmenüs":"Map menus",
     "Ansicht: Satellit, Karte, Gelände":"View: satellite, map, terrain", "Ansicht":"View",
@@ -309,6 +309,7 @@
     [/^([^()]+) \((\d+|finanziert)\)$/, (m, a, b)=>(W[a] || a) + " (" + (b === "finanziert" ? "funded" : b) + ")"],
     [/^(Wikipedia – .+) \(Beispielfoto\)$/, "$1 (example photo)"],
     [/^(\d+) Einträge · (.+) km²$/, "$1 entries · $2 km²"],
+    [/^(.+) · (\d+) von (\d+)$/, "$1 · $2 of $3"],
     [/^Foto: (.+)$/, "Photo: $1"],
     [/^(.+ km) zeigen$/, "show $1"], [/^Modelle \((\d+)\)$/, "Models ($1)"],
     [/^vor (\d+) Tagen$/, "$1 days ago"], [/^vor (\d+) Stunden$/, "$1 hours ago"], [/^gestern$/, "yesterday"], [/^heute$/, "today"]

@@ -7,12 +7,13 @@
 <title>Plyus · Editor</title>
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612012111">
+<link rel="stylesheet" href="style.css?v=202612012135">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612012111"></script>
-<link rel="stylesheet" href="verwaltung.css?v=202612012111">
+<script defer src="karte.js?v=202612012135"></script>
+<link rel="stylesheet" href="verwaltung.css?v=202612012135">
+<link rel="stylesheet" href="bogen.css?v=202612012135">
 <style>
 /* Editor (früher Dashboard): helle Glas-Kacheln über der echten Karte. Die Karte selbst ist anklickbar und führt in den Karten-Editor. */
 html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
@@ -104,19 +105,17 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .mitte-sub{display:flex;align-items:center;justify-content:center;transform:skewX(-13.7deg);font:700 clamp(13px,1.5vw,19px)/1 var(--korn);letter-spacing:.62em;text-transform:uppercase;color:rgba(255,255,255,.88);text-shadow:0 4px 18px rgba(0,0,0,.6);animation:rein .8s .45s cubic-bezier(.2,.8,.2,1) both}
 .mitte-sub span{margin-right:-.62em}
 .dash:has(.klapp.offen) .mitte{opacity:0;transform:translateY(-14px) scale(.97)}
-.k-chg .liste,.k-blog .liste{flex:1;max-height:none;min-height:0;align-content:start}
+.k-blog .liste{flex:1;max-height:none;min-height:0;align-content:start}
+.chg-bogen{flex:1;min-height:0;margin:0 -10px;display:flex;flex-direction:column}
 .k-chg .kachel-k h2{font-size:20px}
 .k-chg .augen{white-space:nowrap}
 .k-stat.offen{overflow-y:auto;overscroll-behavior:contain}
 /* Monate in der Liste der Veränderungen */
-.monat{position:sticky;top:0;z-index:1;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:8px 0 2px;padding:9px 12px 8px;border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(30,32,36,.55);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);font-family:var(--korn);font-size:15px}
-.monat:first-child{margin-top:0}
-.monat small{font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#9a9a9a}
 @media (max-width:1100px){.dash{grid-template-columns:minmax(280px,320px) minmax(0,1fr);grid-template-rows:auto minmax(120px,1fr) auto auto}
   .k-chg{grid-row:2/5}.k-blog{grid-column:2;grid-row:3}.k-stat{grid-column:2;grid-row:4}.mitte{grid-column:2;grid-row:2;padding:0}
   .klapp.offen{height:min(62vh,560px)}}
 @media (max-width:760px){.dash{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 16vh auto auto auto}.mitte{grid-column:1;grid-row:2}.mitte-logo{width:min(300px,72%)}
-  .plus{min-width:0;flex:1}.kopf-d .luft{display:none}.k-chg{grid-column:1;grid-row:3}.k-chg .liste{max-height:30vh}.k-blog{grid-column:1;grid-row:4}.k-stat{grid-column:1;grid-row:5}}
+  .plus{min-width:0;flex:1}.kopf-d .luft{display:none}.k-chg{grid-column:1;grid-row:3}.chg-bogen{flex:none;height:400px}.k-blog{grid-column:1;grid-row:4}.k-stat{grid-column:1;grid-row:5}}
 .kachel{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;animation:rein .5s cubic-bezier(.2,.8,.2,1) both}
 .kachel:nth-child(2){animation-delay:.05s}.kachel:nth-child(3){animation-delay:.1s}.kachel:nth-child(4){animation-delay:.15s}
 .kachel-k{display:flex;align-items:center;gap:10px}
@@ -147,56 +146,16 @@ a.eintrag:hover{background:rgba(255,255,255,.13)}
 .eintrag .txt b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eintrag .txt small{display:block;font-size:12px;color:#9a9a9a}
 .eintrag .acts{display:flex;gap:6px;flex:none}
-.gew{text-decoration:none;color:#fff}
-.gew .fl{width:16px;height:16px;flex:none;border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-.fl.ru{background:linear-gradient(#fff 33.3%,#1c3fbf 33.3% 66.6%,#d52b1e 66.6%)}
-.fl.ua{background:linear-gradient(#1f63d6 50%,#ffd200 50%)}
-.fl.grau{background:#9a9a9a}
-.gew .km{font-family:var(--korn);font-size:17px;white-space:nowrap}
-.gew .km span{margin-left:3px;font:500 11px var(--mono);color:#9a9a9a}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:50;transform:translate(-50%,20px);opacity:0;background:#fff;color:#000;font-weight:600;font-size:14px;transition:.25s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @keyframes rein{from{opacity:0;transform:translateY(14px)}}
-/* ---------- Hauptfarbe Weiß: helles Milchglas mit dunkler Schrift ---------- */
-:root{--tx:#151515;--tx2:#555;--tx3:#868686;
-  --glas:linear-gradient(160deg,rgba(255,255,255,.8),rgba(255,255,255,.62) 55%,rgba(255,255,255,.72));--rand:rgba(255,255,255,.8);
-  --glas-licht:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.7),inset 0 -20px 30px -24px #fff;
-  --glas-schatten:0 30px 60px -30px rgba(0,0,0,.6),0 3px 10px -4px rgba(0,0,0,.25)}
-.glas{color:var(--tx)}
-.kachel-k h2,.monat,.st-zahlen b,.gew,.zeile,.tor-box a,.tor-box summary{color:var(--tx)}
-.augen,.monat small,.eintrag .txt small,.gew .km span,.st-zahlen span,.legende,.eintragen label,.st-hinweis,.leer,.zeile small,.tor-box p,.tor-box details{color:var(--tx3)}
-.eintrag,.st-zahlen div{background:rgba(255,255,255,.6);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(0,0,0,.07)}
-a.eintrag:hover{background:rgba(255,255,255,.95)}
-.eintrag .bild{background-color:#e4e4e4}
-.gew .fl{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
-.monat{background:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 4px 12px -6px rgba(0,0,0,.25)}
-.knopf{color:var(--tx);background:rgba(255,255,255,.6);border-color:rgba(255,255,255,.85)}
-.knopf:hover{background:#fff;border-color:#fff}
-.knopf.hell{background:#151515;color:#fff;border-color:#151515}
-.knopf.hell:hover{background:#333}
-.knopf.rot{color:#c4142c;border-color:rgba(196,20,44,.3)}
-.punktknopf{color:var(--tx)}
-.punktknopf:hover{background:#fff}
-.plus{background:#fff;color:#151515;border-color:#fff;box-shadow:inset 0 -2px 6px rgba(0,0,0,.06),0 18px 40px -20px rgba(0,0,0,.7)}
-.plus:hover{background:#f4f4f4;border-color:#fff}
-.plus i{background:#151515;color:#fff}
-.zeile:hover{background:rgba(255,255,255,.85)}
-.neu-menue{background:rgba(255,255,255,.9)}
-.zeile i{background:rgba(0,0,0,.06)}
-.reiter{background:rgba(0,0,0,.06);border-color:rgba(255,255,255,.85);box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
-.reiter button{color:var(--tx2)}
-.reiter button.on{background:#fff;color:#151515;box-shadow:0 1px 4px rgba(0,0,0,.15)}
-.klapp-pfeil{background:rgba(0,0,0,.06);box-shadow:inset 0 1px 0 #fff}
-.klapp-pfeil svg{stroke:var(--tx)}
-.klapp:not(.offen):hover{box-shadow:var(--glas-licht),0 0 0 2px rgba(255,255,255,.9),var(--glas-schatten)}
-.diagramm text{fill:var(--tx3)}
-.diagramm .a{fill:rgba(0,0,0,.12)}
-.diagramm .b{fill:#151515}
-.f{background:rgba(255,255,255,.75);color:var(--tx);border-color:rgba(0,0,0,.1)}
-.f:focus{border-color:#151515}
-.fehler{color:#c4142c}
-.toast{background:#151515;color:#fff}
-@media (max-width:520px){.kachel{padding:14px}.eintrag .acts .knopf span{display:none}.monat{font-size:14px}}
+/* ---------- Milchglas: kaum eigene Farbe, stark weichgezeichnet – die Farben der Karte darunter scheinen durch ---------- */
+:root{--glas:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07) 55%,rgba(255,255,255,.13));--rand:rgba(255,255,255,.3)}
+.glas{-webkit-backdrop-filter:blur(38px) saturate(1.9) brightness(.92);backdrop-filter:blur(38px) saturate(1.9) brightness(.92);text-shadow:0 1px 10px rgba(0,0,0,.25)}
+.eintrag,.st-zahlen div{background:rgba(255,255,255,.09)}
+a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
+.plus{background:rgba(10,10,12,.7);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}
+@media (max-width:520px){.kachel{padding:14px}.eintrag .acts .knopf span{display:none}}
 @media (prefers-reduced-motion:reduce){.tor-box,.kachel{animation:none}}
 </style>
 </head>
@@ -243,7 +202,7 @@ a.eintrag:hover{background:rgba(255,255,255,.95)}
 
   <section class="kachel glas k-chg">
     <div class="kachel-k"><h2>Veränderungen</h2><span class="augen" id="chgSumme"></span></div>
-    <div class="liste" id="chgListe"><div class="leer">Lädt …</div></div>
+    <div class="chg-bogen" id="chgListe"><div class="leer">Lädt …</div></div>
   </section>
 
   <div class="mitte" aria-hidden="true"><div class="mitte-logo"><svg class="mitte-szug" viewBox="0 0 558.8 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L436.0 0.0Q438.0 0.0 438.0 2.0L438.0 26.7Q438.0 28.7 436.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L434.9 35.7Q438.0 35.7 438.0 38.7L438.0 96.1Q438.0 100.0 434.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L405.5 71.3Q406.0 71.3 406.0 70.8L406.0 64.8Q406.0 64.3 405.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z"/></g></svg><div class="mitte-sub"><span>Editor</span></div></div></div>
@@ -266,6 +225,7 @@ a.eintrag:hover{background:rgba(255,255,255,.95)}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="bogen.js?v=202612012135"></script>
 <script>
 /* Dashboard: erst der GitHub-Schlüssel, dann alles auf einen Blick – Veränderungen nach Monaten, Blog und Statistik über der Karte.
    Über „+“ geht es zu einem neuen Blog-Eintrag, neuen Visuals oder in den Karten-Editor. */
@@ -394,29 +354,13 @@ a.eintrag:hover{background:rgba(255,255,255,.95)}
     }catch(e){}
   }
 
-  /* ---------- Karte und Veränderungen (Kennung und Fläche wie auf der Karte) ---------- */
-  const SEITE = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grauzone"};
-  function flaeche(ring){ if(ring.length < 3) return 0; const r = Math.PI/180, R = 6371; let s = 0;
-    for(let i = 0; i < ring.length; i++){ const [x1,y1] = ring[i], [x2,y2] = ring[(i+1) % ring.length]; s += (x2-x1)*r*(2 + Math.sin(y1*r) + Math.sin(y2*r)); }
-    return Math.abs(s*R*R/2); }
-  const polys = g=>g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
-  function cid(f){ if(f.properties.cid) return f.properties.cid;
-    const r = f.geometry.type === "Polygon" ? f.geometry.coordinates[0] : f.geometry.coordinates[0][0];
-    let h = 0; const s = (f.properties.datum || "") + JSON.stringify(r[0]) + r.length; for(let i = 0; i < s.length; i++) h = (h*31 + s.charCodeAt(i)) >>> 0;
-    return "c" + h.toString(36); }
+  /* ---------- Veränderungen: die Gewinne als Kartenbogen (bogen.js) ---------- */
   async function karteLaden(){
-    const [lage, eigen] = await Promise.all([fetch("import/lage.geojson", {cache:"no-cache"}).then(r=>r.json()), fetch("karte.json", {cache:"no-cache"}).then(r=>r.json()).catch(()=>({elemente:[]}))]);
-    const F = lage.features || [];
-    const gew = F.filter(f=>f.properties && f.properties.art === "aenderung" && f.geometry && !f.properties.alt).map(f=>{ const p = f.properties, r = SEITE[p.richtung] ? p.richtung : "grau";
-      return {cid:cid(f), r, d:p.datum || "", name:p.name || SEITE[r], km2:polys(f.geometry).reduce((t,q)=>t + flaeche(q[0]), 0)}; }).sort((a,b)=>b.d.localeCompare(a.d));
-    const stand = (lage.meta && lage.meta.bearbeitet) || eigen.aktualisiert || "";
+    const [lage, eigen] = await Promise.all([Bogen.laden(), fetch("karte.json", {cache:"no-cache"}).then(r=>r.json()).catch(()=>({}))]);
+    const stand = lage.meta.bearbeitet || eigen.aktualisiert || "";
     $("chgSumme").textContent = stand ? "Stand " + datum(stand) : "";
-    if(!gew.length){ $("chgListe").innerHTML = '<div class="leer">Noch keine Veränderungen eingetragen.</div>'; return; }
-    const MON = new Intl.DateTimeFormat("de-DE", {month:"long", year:"numeric"}), monate = new Map();
-    gew.forEach(x=>{ const m = (x.d || "").slice(0, 7) || "–"; if(!monate.has(m)) monate.set(m, []); monate.get(m).push(x); });
-    $("chgListe").innerHTML = [...monate].map(([m, L])=>`<div class="monat"><span>${/^\d{4}-\d{2}$/.test(m) ? MON.format(new Date(m + "-15")) : "Ohne Datum"}</span><small>${L.length} · ${nf.format(L.reduce((t,x)=>t + x.km2, 0))} km²</small></div>`
-      + L.map(x=>`<a class="eintrag gew" href="karte.html#chg=${encodeURIComponent(x.cid)}" target="_blank" rel="noopener"><i class="fl ${x.r}" aria-hidden="true"></i>
-      <span class="txt"><b>${esc(x.name)}</b><small>${datum(x.d)}</small></span><span class="km">${nf.format(x.km2)}<span>km²</span></span></a>`).join("")).join("");
+    if(!lage.liste.length){ $("chgListe").innerHTML = '<div class="leer">Noch keine Veränderungen eingetragen.</div>'; return; }
+    Bogen.bauen($("chgListe"), lage.liste, {ziel:"_blank"});
   }
 
   /* ---------- Statistik: Website live aus dem Zähler, X und Telegram aus daten/statistik.json ---------- */
@@ -437,7 +381,7 @@ a.eintrag:hover{background:rgba(255,255,255,.95)}
     if(!L.some(x=>(x[a] || 0) + (x[b] || 0) > 0)) svg.innerHTML += `<text x="${W/2}" y="${H/2}" text-anchor="middle">Noch keine Zahlen</text>`;
   }
   const kachelZahlen = Z=>{ $("stZahlen").innerHTML = Z.map(([w, t])=>`<div><b>${w == null ? "–" : typeof w === "number" ? nf.format(w) : esc(w)}</b><span>${esc(t)}</span></div>`).join(""); };
-  const legende = (a, b)=>{ $("stLeg").innerHTML = (a ? `<span><i style="background:rgba(0,0,0,.12)"></i>${a}</span>` : "") + `<span><i style="background:#151515"></i>${b}</span>`; };
+  const legende = (a, b)=>{ $("stLeg").innerHTML = (a ? `<span><i style="background:rgba(255,255,255,.16)"></i>${a}</span>` : "") + `<span><i style="background:#fff"></i>${b}</span>`; };
   /* Formular zum Eintragen (X immer, Telegram wenn kein Kanal automatisch gelesen wird) */
   function formular(k, felder){
     const f = $("stForm"); f.hidden = false;

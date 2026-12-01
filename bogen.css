@@ -1,0 +1,50 @@
+/* Kartenbogen (bogen.js): durchscheinende Karten im Bogen, die vordere Karte leuchtet in der Farbe der Seite.
+   style.css macht alles eckig, deshalb tragen die Rundungen hier !important. */
+.bogen{--w:180px;--h:240px;position:relative;flex:1;display:flex;flex-direction:column;align-items:center;min-height:0;outline:none;user-select:none;-webkit-user-select:none}
+.b-skala{display:block;width:min(400px,86%);height:auto;margin:0 auto -10px;overflow:visible;flex:none}
+.b-bahn{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1.2}
+.b-striche circle{fill:rgba(255,255,255,.4)}
+.b-knauf circle{fill:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.b-knauf path{fill:none;stroke:#111;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.b-buehne{position:relative;flex:1;width:100%;min-height:calc(var(--h) + 60px);perspective:1100px;perspective-origin:50% 40%;overflow:hidden;touch-action:pan-y;cursor:grab}
+.b-buehne:active{cursor:grabbing}
+.b-ring{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.bogen.senk .b-ring{top:34%}
+.bk{position:absolute;left:calc(var(--w) / -2);top:calc(var(--h) / -2);width:var(--w);height:var(--h);display:flex;flex-direction:column;gap:6px;padding:14px;color:#fff;text-decoration:none;
+  border-radius:calc(18px * var(--ecke,1))!important;corner-shape:squircle;border:1px solid rgba(255,255,255,.38);
+  background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.1) 60%,rgba(255,255,255,.18));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 24px 40px -24px rgba(0,0,0,.7);
+  backface-visibility:hidden;transform-origin:50% 50%;will-change:transform;transition:background .4s,border-color .4s,box-shadow .4s;-webkit-user-drag:none}
+.bk::after{content:"";position:absolute;inset:0;border-radius:inherit!important;background:repeating-linear-gradient(180deg,transparent 0 22px,rgba(255,255,255,.07) 22px 23px);pointer-events:none}
+.bk-kopf{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bk-kopf small{font:500 11px/1 var(--mono);letter-spacing:.06em;opacity:.85}
+.bk .fl{width:18px;height:18px;flex:none;border-radius:4px!important;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+.bk-name{font-family:var(--korn);font-size:17px;line-height:1.1}
+.bk-dir{font-size:12px;opacity:.75}
+.bk-km{margin-top:auto;font-family:var(--korn);font-size:34px;line-height:1}
+.bk-km span{margin-left:4px;font:500 11px var(--mono);opacity:.75}
+.bk-los{font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
+.bk.vorn{border-color:rgba(255,255,255,.7)}
+.bk.vorn .bk-los{opacity:.9;transform:none}
+.bk.vorn.ru{background:linear-gradient(160deg,rgba(255,92,102,.95),rgba(196,24,48,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 60px -10px rgba(255,59,85,.75),0 24px 40px -20px rgba(0,0,0,.7)}
+.bk.vorn.ua{background:linear-gradient(160deg,rgba(74,163,255,.95),rgba(24,82,180,.85));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 60px -10px rgba(74,163,255,.75),0 24px 40px -20px rgba(0,0,0,.7)}
+.bk.vorn.grau{background:linear-gradient(160deg,rgba(200,200,200,.9),rgba(120,120,120,.85));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 50px -12px rgba(255,255,255,.55),0 24px 40px -20px rgba(0,0,0,.7)}
+.bk:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.fl.ru{background:linear-gradient(#fff 33.3%,#1c3fbf 33.3% 66.6%,#d52b1e 66.6%)}
+.fl.ua{background:linear-gradient(#1f63d6 50%,#ffd200 50%)}
+.fl.grau{background:#9a9a9a}
+.b-nav{display:flex;align-items:center;justify-content:center;gap:14px;padding-top:6px;flex:none}
+.b-stand{min-width:12em;text-align:center;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.b-pfeil{width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%!important;background:rgba(255,255,255,.1);color:#fff;font-size:20px;line-height:1;cursor:pointer;transition:background .2s}
+.b-pfeil:hover{background:rgba(255,255,255,.25)}
+.b-leer{padding:30px 0;color:rgba(255,255,255,.6)}
+/* senkrecht (schmale Spalte): Karten liegen quer, ohne Skala */
+.bogen.senk .b-skala{display:none}
+.bogen.senk .b-buehne{touch-action:pan-x;perspective-origin:30% 50%}
+.bogen.senk .bk{flex-direction:row;flex-wrap:wrap;align-items:center;align-content:center;gap:4px 10px;padding:10px 14px}
+.bogen.senk .bk-kopf{order:1;flex-direction:row-reverse}
+.bogen.senk .bk-name{order:2;flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bogen.senk .bk-km{order:3;margin:0;font-size:24px}
+.bogen.senk .bk-dir,.bogen.senk .bk-los{display:none}
+.bogen.senk .bk::after{display:none}
+@media (prefers-reduced-motion:reduce){.bk,.bk-los{transition:none}}

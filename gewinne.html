@@ -8,29 +8,20 @@
 <meta name="description" content="Alle eingetragenen Gebietsgewinne im Russland-Ukraine-Krieg: Datum, Seite, Fläche und Lage auf der Karte.">
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612012111">
-<link rel="stylesheet" href="seiten.css?v=202612012111">
-<script src="lang.js?v=202612012111" defer></script>
+<link rel="stylesheet" href="style.css?v=202612012135">
+<link rel="stylesheet" href="seiten.css?v=202612012135">
+<link rel="stylesheet" href="bogen.css?v=202612012135">
+<script src="lang.js?v=202612012135" defer></script>
 <style>
 .gw-leiste{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0 16px;margin-bottom:10px;background:linear-gradient(#000 80%,rgba(0,0,0,0))}
 .gw-leiste button{padding:8px 14px;border:1px solid rgba(255,255,255,.18);border-radius:999px!important;background:none;color:#cfcfcf;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .gw-leiste button:hover{border-color:rgba(255,255,255,.55)}
 .gw-leiste button.on{background:#fff;color:#000;border-color:#fff}
 .gw-summe{margin-left:auto;font-family:var(--mono);font-size:12px;color:#9a9a9a}
-.gw-monat{margin:26px 0 10px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a8a8a}
-.gw-liste{display:grid;gap:10px}
-.gw-z{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px 20px;border:1px solid rgba(255,255,255,.7);border-radius:calc(22px * var(--ecke,1))!important;corner-shape:squircle;color:#fff;text-decoration:none;transition:background .2s}
-.gw-z:hover{background:rgba(255,255,255,.06)}
-.gw-z b{display:block;font-family:var(--display);font-size:17px;line-height:1.2}
-.gw-z small{display:block;margin-top:4px;font-family:var(--mono);font-size:11.5px;color:#8f8f8f}
-.gw-z .km{font-family:var(--display);font-weight:700;font-size:24px;white-space:nowrap}
-.gw-z .km span{margin-left:4px;font-family:var(--mono);font-size:11px;font-weight:400;color:#9a9a9a}
-.fl{display:block;width:20px;height:20px;border-radius:4px!important;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
-.fl.ru{background:linear-gradient(#fff 0 33.4%,#0039a6 0 66.7%,#d52b1e 0)}
-.fl.ua{background:linear-gradient(#0057b7 0 50%,#ffd700 0)}
-.fl.grau{background:#c9c9c9}
 .gw-leer{padding:40px 0;color:#8a8a8a}
-@media (max-width:600px){.gw-z{padding:14px 16px;gap:12px}.gw-z .km{font-size:20px}.gw-summe{width:100%;margin-left:0}}
+.gw-leiste .fl{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border-radius:3px!important}
+.gw-bogen{height:clamp(460px,64vh,620px);margin:10px 0 40px;display:flex;flex-direction:column}
+@media (max-width:600px){.gw-summe{width:100%;margin-left:0}.gw-bogen{height:480px}}
 </style>
 </head>
 <body>
@@ -60,54 +51,31 @@
     <button data-s="" class="on">Alle</button><button data-s="ru"><i class="fl ru" aria-hidden="true"></i>Russland</button><button data-s="ua"><i class="fl ua" aria-hidden="true"></i>Ukraine</button>
     <span class="gw-summe" id="gwSumme"></span>
   </div>
-  <div id="gwListe"><div class="gw-leer">Lädt …</div></div>
+  <div class="gw-bogen" id="gwListe"><div class="gw-leer">Lädt …</div></div>
 </main>
 <footer class="sk-fuss"><a href="mitwirkende.html">Mitwirkende</a><a href="kontakt.html">Kontakt</a><a href="impressum.html">Impressum</a><a href="https://x.com/plyusmap" target="_blank" rel="noopener">X / Twitter</a><span class="r">© <span id="jahr">2026</span> Plyus</span></footer>
 
+<script src="bogen.js?v=202612012135"></script>
 <script>
-/* Alle Gewinne aus den Lagedaten: neueste zuerst, nach Monat gruppiert, filterbar nach Seite.
-   Kennung (cid) und Fläche werden genauso berechnet wie auf der Karte, damit der Link genau diese Stelle öffnet. */
+/* Alle Gewinne als Kartenbogen (bogen.js), neueste vorn, filterbar nach Seite */
 (function(){
-  const nf = new Intl.NumberFormat("de-DE", {maximumFractionDigits:1});
-  const SEITE = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grauzone"};
-  const esc = s=>String(s == null ? "" : s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const datum = d=>{ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? `${m[3]}.${m[2]}.${m[1]}` : (d || "–"); };
-  function flaeche(ring){ if(ring.length < 3) return 0; const r = Math.PI/180, R = 6371; let s = 0;
-    for(let i = 0; i < ring.length; i++){ const [x1,y1] = ring[i], [x2,y2] = ring[(i+1) % ring.length]; s += (x2-x1)*r*(2 + Math.sin(y1*r) + Math.sin(y2*r)); }
-    return Math.abs(s*R*R/2); }
-  const polys = g=>g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
-  function cid(f){ if(f.properties.cid) return f.properties.cid;
-    const r = f.geometry.type === "Polygon" ? f.geometry.coordinates[0] : f.geometry.coordinates[0][0];
-    let h = 0; const s = (f.properties.datum || "") + JSON.stringify(r[0]) + r.length; for(let i = 0; i < s.length; i++) h = (h*31 + s.charCodeAt(i)) >>> 0;
-    return "c" + h.toString(36); }
-  let alle = [], seite = "";
+  const box = document.getElementById("gwListe"); let alle = [], seite = "";
   function zeichnen(){
-    const L = alle.filter(x=>!seite || x.r === seite), box = document.getElementById("gwListe");
-    document.getElementById("gwSumme").textContent = L.length ? `${L.length} Einträge · ${nf.format(L.reduce((t,x)=>t + x.km2, 0))} km²` : "";
-    if(!L.length){ box.innerHTML = '<div class="gw-leer">Keine Gewinne eingetragen.</div>'; return; }
-    let monat = "", h = "";
-    L.forEach(x=>{ const m = x.d.slice(0, 7);
-      if(m !== monat){ if(monat) h += "</div>"; monat = m; const dt = new Date(m + "-01T12:00:00");
-        h += `<h2 class="gw-monat">${isNaN(dt) ? "Ohne Datum" : dt.toLocaleDateString(document.documentElement.lang === "en" ? "en-GB" : "de-DE", {month:"long", year:"numeric"})}</h2><div class="gw-liste">`; }
-      h += `<a class="gw-z" href="karte.html#chg=${encodeURIComponent(x.cid)}"><i class="fl ${x.r}" aria-hidden="true"></i>
-        <span><b>${esc(x.name)}</b><small>${esc([x.dir, datum(x.d)].filter(Boolean).join(" · "))}</small></span>
-        <span class="km">${nf.format(x.km2)}<span>km²</span></span></a>`; });
-    box.innerHTML = h + "</div>";
+    const L = alle.filter(x=>!seite || x.r === seite);
+    document.getElementById("gwSumme").textContent = L.length ? `${L.length} Einträge · ${Bogen.nf.format(L.reduce((t,x)=>t + x.km2, 0))} km²` : "";
+    Bogen.bauen(box, L, {lage:"x"});
   }
   document.getElementById("gwSeite").addEventListener("click", e=>{ const b = e.target.closest("button[data-s]"); if(!b) return;
     seite = b.dataset.s; document.querySelectorAll("#gwSeite button").forEach(x=>x.classList.toggle("on", x === b)); zeichnen(); });
-  fetch("import/lage.geojson", {cache:"no-cache"}).then(r=>r.json()).then(d=>{
-    alle = (d.features || []).filter(f=>f.properties && f.properties.art === "aenderung" && f.geometry && !f.properties.alt).map(f=>{ const p = f.properties, r = SEITE[p.richtung] ? p.richtung : "grau";
-      return {cid: cid(f), r, d: p.datum || "", name: p.name || SEITE[r], dir: p.direktion ? (/richtung/i.test(p.direktion) ? p.direktion : p.direktion + "-Richtung") : "",
-        km2: polys(f.geometry).reduce((t,q)=>t + flaeche(q[0]), 0)}; })
-      .sort((a,b)=>b.d.localeCompare(a.d));
+  Bogen.laden().then(d=>{
+    alle = d.liste;
     document.getElementById("gwAnzahl").textContent = alle.length;
-    document.getElementById("gwFlaeche").textContent = nf.format(alle.reduce((t,x)=>t + x.km2, 0)) + " km²";
+    document.getElementById("gwFlaeche").textContent = Bogen.nf.format(alle.reduce((t,x)=>t + x.km2, 0)) + " km²";
     zeichnen();
-  }).catch(()=>{ document.getElementById("gwListe").innerHTML = '<div class="gw-leer">Liste konnte nicht geladen werden.</div>'; });
+  }).catch(()=>{ box.innerHTML = '<div class="gw-leer">Liste konnte nicht geladen werden.</div>'; });
 })();
 </script>
-<script src="seiten.js?v=202612012111"></script>
-<script src="zaehler.js?v=202612012111" defer></script>
+<script src="seiten.js?v=202612012135"></script>
+<script src="zaehler.js?v=202612012135" defer></script>
 </body>
 </html>
