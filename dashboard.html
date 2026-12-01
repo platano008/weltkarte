@@ -7,12 +7,12 @@
 <title>Plyus · Dashboard</title>
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612011505">
+<link rel="stylesheet" href="style.css?v=202612011520">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612011505"></script>
-<link rel="stylesheet" href="verwaltung.css?v=202612011505">
+<script defer src="karte.js?v=202612011520"></script>
+<link rel="stylesheet" href="verwaltung.css?v=202612011520">
 <style>
 /* Dashboard: Glas-Kacheln (verwaltung.css) über der echten Karte, die nach unten in Schwarz ausläuft */
 html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
@@ -84,7 +84,13 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .klapp:not(.offen):hover{box-shadow:var(--glas-licht),0 0 0 1px rgba(255,255,255,.3),var(--glas-schatten)}
 /* Plyus mittig im sichtbaren Teil der Karte (rechts neben den Veränderungen) */
 .mitte{grid-column:2/4;grid-row:2/4;display:grid;place-items:center;padding-bottom:68px;pointer-events:none;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
-.mitte-szug{width:min(460px,70%);height:auto;color:#fff;filter:drop-shadow(0 10px 30px rgba(0,0,0,.55));animation:rein .8s .2s cubic-bezier(.2,.8,.2,1) both}
+.mitte-logo{width:min(460px,70%);display:flex;flex-direction:column;align-items:stretch;gap:clamp(10px,1.4vw,16px)}
+.mitte-szug{width:100%;height:auto;color:#fff;filter:drop-shadow(0 10px 30px rgba(0,0,0,.55));animation:rein .8s .2s cubic-bezier(.2,.8,.2,1) both}
+/* „War Room“ unter dem Schriftzug: gleiche Schräge wie das Logo, gesperrt über die volle Breite, mit feinen Linien links und rechts */
+.mitte-sub{display:flex;align-items:center;gap:14px;transform:skewX(-13.7deg);font:700 clamp(13px,1.5vw,19px)/1 var(--korn);letter-spacing:.62em;text-transform:uppercase;color:rgba(255,255,255,.88);text-shadow:0 4px 18px rgba(0,0,0,.6);animation:rein .8s .45s cubic-bezier(.2,.8,.2,1) both}
+.mitte-sub::before,.mitte-sub::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75))}
+.mitte-sub::after{background:linear-gradient(90deg,rgba(255,255,255,.75),transparent)}
+.mitte-sub span{margin-right:-.62em}
 .dash:has(.klapp.offen) .mitte{opacity:0;transform:translateY(-14px) scale(.97)}
 .k-chg .liste,.k-blog .liste{flex:1;max-height:none;min-height:0;align-content:start}
 .k-chg .kachel-k h2{font-size:20px}
@@ -97,7 +103,7 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 @media (max-width:1100px){.dash{grid-template-columns:minmax(280px,320px) minmax(0,1fr);grid-template-rows:auto minmax(120px,1fr) auto auto}
   .k-chg{grid-row:2/5}.k-blog{grid-column:2;grid-row:3}.k-stat{grid-column:2;grid-row:4}.mitte{grid-column:2;grid-row:2;padding:0}
   .klapp.offen{height:min(62vh,560px)}}
-@media (max-width:760px){.dash{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 26vh auto auto auto}.mitte{grid-column:1;grid-row:2}.mitte-szug{width:min(300px,72%)}
+@media (max-width:760px){.dash{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 26vh auto auto auto}.mitte{grid-column:1;grid-row:2}.mitte-logo{width:min(300px,72%)}
   .plus{min-width:0;flex:1}.kopf-d .luft{display:none}.k-chg{grid-column:1;grid-row:3}.k-chg .liste{max-height:60vh}.k-blog{grid-column:1;grid-row:4}.k-stat{grid-column:1;grid-row:5}}
 .kachel{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;animation:rein .5s cubic-bezier(.2,.8,.2,1) both}
 .kachel:nth-child(2){animation-delay:.05s}.kachel:nth-child(3){animation-delay:.1s}.kachel:nth-child(4){animation-delay:.15s}
@@ -188,7 +194,7 @@ a.eintrag:hover{background:rgba(255,255,255,.13)}
     <div class="liste" id="chgListe"><div class="leer">Lädt …</div></div>
   </section>
 
-  <div class="mitte" aria-hidden="true"><svg class="mitte-szug" viewBox="0 0 558.8 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L436.0 0.0Q438.0 0.0 438.0 2.0L438.0 26.7Q438.0 28.7 436.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L434.9 35.7Q438.0 35.7 438.0 38.7L438.0 96.1Q438.0 100.0 434.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L405.5 71.3Q406.0 71.3 406.0 70.8L406.0 64.8Q406.0 64.3 405.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z"/></g></svg></div>
+  <div class="mitte" aria-hidden="true"><div class="mitte-logo"><svg class="mitte-szug" viewBox="0 0 558.8 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L436.0 0.0Q438.0 0.0 438.0 2.0L438.0 26.7Q438.0 28.7 436.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L434.9 35.7Q438.0 35.7 438.0 38.7L438.0 96.1Q438.0 100.0 434.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L405.5 71.3Q406.0 71.3 406.0 70.8L406.0 64.8Q406.0 64.3 405.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z"/></g></svg><div class="mitte-sub"><span>War Room</span></div></div></div>
 
   <section class="kachel glas k-blog klapp">
     <div class="kachel-k" data-klapp role="button" tabindex="0" aria-expanded="false"><h2>Blog</h2><a class="knopf klein" href="blog-editor.html#neu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neu</a><i class="klapp-pfeil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i></div>
