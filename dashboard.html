@@ -7,8 +7,8 @@
 <title>Plyus · Dashboard</title>
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612011302">
-<link rel="stylesheet" href="verwaltung.css?v=202612011302">
+<link rel="stylesheet" href="style.css?v=202612011407">
+<link rel="stylesheet" href="verwaltung.css?v=202612011407">
 <style>
 /* Dashboard: Glas-Kacheln (verwaltung.css) über einem unscharfen Satellitenbild */
 html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
@@ -24,7 +24,7 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .knopf svg,.zeile svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .klein svg{width:16px;height:16px}
 .augen{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#9a9a9a}
-.f{width:100%;min-height:46px;padding:0 16px;border:1px solid var(--rand);border-radius:14px!important;background:rgba(0,0,0,.35);color:#fff;font-size:15px}
+.f{width:100%;min-height:46px;padding:0 16px;border:1px solid var(--rand);border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(0,0,0,.35);color:#fff;font-size:15px}
 .f:focus{outline:none;border-color:#fff}
 .leer{padding:18px 4px;color:#8d8d8d;font-size:13.5px}
 .fehler{color:#ff8b98;font-size:13.5px;min-height:1.3em;margin:0}
@@ -50,9 +50,9 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .plus svg{transition:transform .25s}
 .plus[aria-expanded=true] svg{transform:rotate(45deg)}
 .neu-menue{position:absolute;left:max(16px,env(safe-area-inset-left));top:calc(max(14px,env(safe-area-inset-top)) + 54px);width:min(340px,calc(100vw - 32px));padding:8px;display:grid;gap:4px;animation:rein .25s cubic-bezier(.2,.8,.2,1) both}
-.zeile{display:flex;align-items:center;gap:14px;padding:12px;border-radius:16px!important;color:#fff;text-decoration:none;transition:background .15s}
+.zeile{display:flex;align-items:center;gap:14px;padding:12px;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;color:#fff;text-decoration:none;transition:background .15s}
 .zeile:hover{background:rgba(255,255,255,.08)}
-.zeile i{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:13px!important;background:rgba(255,255,255,.08)}
+.zeile i{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:calc(13px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(255,255,255,.08)}
 .zeile b{display:block;font-size:15px}
 .zeile small{display:block;color:#9a9a9a;font-size:12.5px}
 .inhalt{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;padding:0 max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:1280px;margin:0 auto}
@@ -63,7 +63,7 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .k-stat{grid-column:1/-1}
 .st-kopf{flex-wrap:wrap}
 .st-zahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.st-zahlen div{padding:12px 14px;border-radius:14px!important;background:var(--glas-2)}
+.st-zahlen div{padding:12px 14px;border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas-2)}
 .st-zahlen b{display:block;font-family:var(--korn);font-size:24px;line-height:1.1}
 .st-zahlen span{font-size:11.5px;color:#9a9a9a}
 .diagramm{width:100%;height:170px;display:block}
@@ -78,10 +78,10 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .st-hinweis{margin:0;color:#9a9a9a;font-size:12.5px}
 @media (max-width:620px){.st-zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .k-karte{grid-column:span 5}.k-blog{grid-column:span 7}.k-chg{grid-column:span 6}.k-log{grid-column:span 6}
-.vorschau{position:relative;display:block;aspect-ratio:16/9;border-radius:16px!important;overflow:hidden;background:#111 url(bild/ansicht/sat.jpg) center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.vorschau{position:relative;display:block;aspect-ratio:16/9;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;overflow:hidden;background:#111 url(bild/ansicht/sat.jpg) center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .vorschau span{position:absolute;left:12px;bottom:12px;padding:6px 11px;border-radius:999px!important;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#fff}
 .zahlen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.zahlen div{padding:10px 12px;border-radius:14px!important;background:var(--glas-2)}
+.zahlen div{padding:10px 12px;border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas-2)}
 .zahlen b{display:block;font-family:var(--korn);font-size:20px;line-height:1.1}
 .zahlen span{font-size:11.5px;color:#9a9a9a}
 .reihe{display:flex;flex-wrap:wrap;gap:8px}
@@ -89,8 +89,8 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .reiter button{padding:7px 13px;border-radius:999px!important;font-size:12.5px;font-weight:600;color:#a8a8a8}
 .reiter button.on{background:#fff;color:#000}
 .liste{display:grid;gap:6px;max-height:420px;overflow-y:auto;overscroll-behavior:contain;margin-right:-6px;padding-right:6px}
-.eintrag{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px!important;background:var(--glas-2);min-width:0}
-.eintrag .bild{width:56px;height:42px;flex:none;border-radius:10px!important;background:#222 center/cover}
+.eintrag{display:flex;align-items:center;gap:12px;padding:10px;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas-2);min-width:0}
+.eintrag .bild{width:56px;height:42px;flex:none;border-radius:calc(10px * var(--ecke,1))!important;corner-shape:squircle;background:#222 center/cover}
 .eintrag .txt{flex:1;min-width:0}
 .eintrag .txt b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eintrag .txt small{display:block;font-size:12px;color:#9a9a9a}

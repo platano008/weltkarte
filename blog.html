@@ -8,7 +8,7 @@
 <meta name="description" content="Berichte und Einordnungen zur Lage an der Front.">
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612011302">
+<link rel="stylesheet" href="style.css?v=202612011407">
 <style>
 html,body{height:auto;overflow:auto;overflow-x:hidden;background:#000}
 .kopf{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0;padding:max(18px,env(safe-area-inset-top)) max(clamp(16px,3vw,40px),env(safe-area-inset-right)) 0 max(clamp(16px,3vw,40px),env(safe-area-inset-left))}
@@ -19,9 +19,9 @@ main{width:min(1100px,100%);margin:0 auto;padding:clamp(40px,8vw,90px) 16px 120p
 .gross{font-family:var(--korn);font-size:clamp(54px,12vw,150px);line-height:.9;margin:0 0 clamp(30px,6vw,70px)}
 .eyebrow{display:block;margin-bottom:12px}
 .posts{display:grid;gap:clamp(34px,6vw,70px)}
-.post{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(16px,3vw,40px);align-items:center;color:inherit;text-decoration:none;padding:clamp(16px,2.4vw,28px);border:1px solid rgba(255,255,255,.16);border-radius:22px!important;background:linear-gradient(180deg,#0b0b0b,#050505);transition:border-color .35s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.post{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(16px,3vw,40px);align-items:center;color:inherit;text-decoration:none;padding:clamp(16px,2.4vw,28px);border:1px solid rgba(255,255,255,.16);border-radius:calc(22px * var(--ecke,1))!important;corner-shape:squircle;background:linear-gradient(180deg,#0b0b0b,#050505);transition:border-color .35s,transform .35s cubic-bezier(.2,.7,.2,1)}
 .post:hover{border-color:rgba(255,255,255,.5);transform:translateY(-3px)}
-.post .b{border-radius:14px!important}
+.post .b{border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle}
 .posts{gap:clamp(16px,2.4vw,26px)!important}
 .post.ohne{grid-template-columns:1fr}
 .post .b{aspect-ratio:16/10;background:#101010 center/cover no-repeat}
@@ -69,7 +69,7 @@ article figcaption{margin:10px 16px 0;font-family:var(--mono);font-size:12px;col
 .menu-logo{padding:clamp(22px,4.5vh,56px) 16px calc(30px + env(safe-area-inset-bottom))!important}
 /* Menü als Boxen nebeneinander, jede mit Symbol */
 .menu nav{width:min(1200px,100%);margin:0 auto;padding:max(86px,12vh) max(16px,env(safe-area-inset-left)) 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.menu nav > *{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-height:clamp(118px,15vh,150px);padding:18px 20px;border:1px solid rgba(255,255,255,.28);border-radius:22px!important;color:var(--fg);text-decoration:none;transition:border-color .25s,background .25s,transform .25s;animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.menu nav > *{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-height:clamp(118px,15vh,150px);padding:18px 20px;border:1px solid rgba(255,255,255,.28);border-radius:calc(22px * var(--ecke,1))!important;corner-shape:squircle;color:var(--fg);text-decoration:none;transition:border-color .25s,background .25s,transform .25s;animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
 .menu nav > *:nth-child(2){animation-delay:.03s}.menu nav > *:nth-child(3){animation-delay:.06s}.menu nav > *:nth-child(4){animation-delay:.09s}.menu nav > *:nth-child(5){animation-delay:.12s}.menu nav > *:nth-child(6){animation-delay:.15s}.menu nav > *:nth-child(7){animation-delay:.18s}.menu nav > *:nth-child(8){animation-delay:.21s}.menu nav > *:nth-child(9){animation-delay:.24s}
 .menu nav a:hover{border-color:#fff;background:rgba(255,255,255,.06);transform:translateY(-2px)}
 .menu nav svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -86,11 +86,11 @@ article figcaption{margin:10px 16px 0;font-family:var(--mono);font-size:12px;col
 article p a,article h2 a{color:#fff;text-decoration:underline;text-decoration-color:#ff3b55;text-underline-offset:4px;text-decoration-thickness:2px}
 article p a:hover{color:#ff3b55}
 article figure.cover{margin:0 calc(50% - min(50vw,470px)) clamp(26px,5vw,50px)}
-article figure.cover img{border-radius:18px!important;aspect-ratio:16/9;object-fit:cover}
+article figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corner-shape:squircle;aspect-ratio:16/9;object-fit:cover}
 .post p.flimmer{overflow-wrap:normal}
 .flimmer .fz{display:inline-block;text-align:center;overflow:hidden;vertical-align:bottom;white-space:pre}
 </style>
-<script src="lang.js?v=202612011302" defer></script>
+<script src="lang.js?v=202612011407" defer></script>
 </head>
 <body>
 <script>(function(){ try{ const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; if(c <= 4 || m <= 4 || matchMedia("(hover:none),(pointer:coarse)").matches) document.documentElement.classList.add("lite"); }catch(e){} })();</script>
@@ -452,6 +452,6 @@ addEventListener("hashchange", route); route();
 })();
 
 </script>
-<script src="zaehler.js?v=202612011302" defer></script>
+<script src="zaehler.js?v=202612011407" defer></script>
 </body>
 </html>

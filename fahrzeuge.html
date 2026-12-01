@@ -8,9 +8,9 @@
 <meta name="description" content="Alle Bodenfahrzeuge im Russland-Ukraine-Krieg: Kategorien, Reichweite, Herkunft, Varianten und Geberländer der Ukraine.">
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612011302">
-<link rel="stylesheet" href="seiten.css?v=202612011302">
-<script src="lang.js?v=202612011302" defer></script>
+<link rel="stylesheet" href="style.css?v=202612011407">
+<link rel="stylesheet" href="seiten.css?v=202612011407">
+<script src="lang.js?v=202612011407" defer></script>
 <style>
 .fz-leiste{position:sticky;top:0;z-index:5;display:flex;flex-direction:column;gap:12px;padding:14px 0 16px;margin-bottom:18px;background:linear-gradient(#000 80%,rgba(0,0,0,0))}
 #fzSuche{width:100%;padding:14px 18px;border:1px solid rgba(255,255,255,.18);border-radius:999px!important;background:#0b0b0b;color:#fff;font:inherit;font-size:16px;outline:none}
@@ -27,7 +27,7 @@
 .pk{display:inline-block;width:9px;height:9px;border-radius:50%!important}
 .pk.ua{background:#4aa3ff;box-shadow:0 0 8px #4aa3ff}.pk.ru{background:#ff3550;box-shadow:0 0 8px #ff3550}
 .fz-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.fz-k{content-visibility:auto;contain-intrinsic-size:auto 150px;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.13);border-radius:18px!important;background:#050505;overflow:hidden;color:#fff;text-decoration:none;transition:border-color .2s,transform .2s}
+.fz-k{content-visibility:auto;contain-intrinsic-size:auto 150px;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.13);border-radius:calc(18px * var(--ecke,1))!important;corner-shape:squircle;background:#050505;overflow:hidden;color:#fff;text-decoration:none;transition:border-color .2s,transform .2s}
 .fz-k:hover,.fz-k:focus-visible{border-color:rgba(255,255,255,.4);transform:translateY(-2px)}
 .fz-bild{padding:14px 12px 2px;background:radial-gradient(110% 90% at 50% 100%,rgba(255,255,255,.07),transparent 70%),#08090b}
 .fz-bild svg{display:block;width:100%;height:auto;aspect-ratio:3/1}
@@ -84,7 +84,7 @@
 </main>
 <footer class="sk-fuss"><a href="mitwirkende.html">Mitwirkende</a><a href="kontakt.html">Kontakt</a><a href="impressum.html">Impressum</a><a href="https://x.com/plyusmap" target="_blank" rel="noopener">X / Twitter</a><span class="r">© <span id="jahr">2026</span> Plyus</span></footer>
 
-<script src="fz-bild.js?v=202612011302"></script>
+<script src="fz-bild.js?v=202612011407"></script>
 <script>
 (function(){
   const nf = new Intl.NumberFormat("de-DE", {maximumFractionDigits:1});
@@ -163,7 +163,7 @@
   const sel = document.getElementById("fzGeber");
   sel.addEventListener("change", ()=>{ geber = sel.value; sel.classList.toggle("on", !!geber); zeichnen(); });
   document.getElementById("fzSuche").addEventListener("input", e=>{ q = e.target.value.trim().toLowerCase(); zeichnen(); });
-  fetch("daten/fahrzeuge.json?v=202612011302").then(r=>r.json()).then(d=>{ D = d; ALLE = d.fahrzeuge;
+  fetch("daten/fahrzeuge.json?v=202612011407").then(r=>r.json()).then(d=>{ D = d; ALLE = d.fahrzeuge;
     const z = {}; ALLE.forEach(f=>new Set((f.geber || []).map(land)).forEach(g=>z[g] = (z[g] || 0) + 1));
     sel.insertAdjacentHTML("beforeend", Object.keys(z).sort((a,b)=>a.localeCompare(b, "de")).map(g=>`<option value="${esc(g)}">${esc(g)} (${z[g]})</option>`).join(""));
     document.getElementById("fzVar").textContent = nf.format(ALLE.reduce((n, f)=>n + Math.max(1, (f.mod || []).length), 0));
@@ -171,9 +171,9 @@
     .catch(()=>{ document.getElementById("fzListe").innerHTML = '<div class="fz-leer">Liste konnte nicht geladen werden.</div>'; });
 })();
 </script>
-<script src="seiten.js?v=202612011302"></script>
-<script src="beta.js?v=202612011302"></script>
+<script src="seiten.js?v=202612011407"></script>
+<script src="beta.js?v=202612011407"></script>
 <script>setTimeout(()=>Beta.zeigen("fahrzeuge", "Diese Seite ist in Beta"), 900);</script>
-<script src="zaehler.js?v=202612011302" defer></script>
+<script src="zaehler.js?v=202612011407" defer></script>
 </body>
 </html>

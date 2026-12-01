@@ -12,11 +12,11 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612011302">
-<link rel="stylesheet" href="verwaltung.css?v=202612011302">
+<link rel="stylesheet" href="style.css?v=202612011407">
+<link rel="stylesheet" href="verwaltung.css?v=202612011407">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script src="karte.js?v=202612011302"></script>
+<script src="karte.js?v=202612011407"></script>
 <style>
 .panel{width:360px;overflow-y:auto;overscroll-behavior:contain}
 .panel>*{flex:none}
@@ -181,10 +181,10 @@ body.ed-liste .panel .mehr{display:block}
 .log-n small{display:block;font-family:var(--mono);font-size:10px;color:#8d8d8d;letter-spacing:.06em}
 .log-row.alt .log-n{color:#9a9a9a}
 /* ===== Glas-Stil (wie die Tools auf der Karte): runde, leicht durchsichtige Leisten und Fenster ===== */
-.panel,.savebox,.pop,.ptbar,.card,.shot-in{border:1px solid var(--rand)!important;border-radius:var(--rund)!important;background:var(--glas)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 18px 44px -22px rgba(0,0,0,.9)}
+.panel,.savebox,.pop,.ptbar,.card,.shot-in{border:1px solid var(--rand)!important;border-radius:calc(var(--rund) * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 18px 44px -22px rgba(0,0,0,.9)}
 .panel{overflow:hidden auto}
 .card{border-top:1px solid var(--rand)!important}
-.tools{border:1px solid var(--rand);border-radius:16px!important;overflow:hidden;background:rgba(0,0,0,.25)}
+.tools{border:1px solid var(--rand);border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;overflow:hidden;background:rgba(0,0,0,.25)}
 .tools button{border-right-color:rgba(255,255,255,.08)}
 .tools button.on{background:#fff;color:#000}
 .hist button,.pop-x{border:1px solid var(--rand)!important;border-radius:999px!important;background:var(--glas)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
@@ -193,10 +193,10 @@ body.ed-liste .panel .mehr{display:block}
 .sides button,.seg2 button{border-right-color:rgba(255,255,255,.08)!important}
 .seg2 button.on{background:#fff;color:#000}
 .swatches button{border-radius:50%!important}
-.chg-row,.preview,.confirm,.bgrid button,.ptbar button,.medl img,.medl button{border-radius:12px!important}
+.chg-row,.preview,.confirm,.bgrid button,.ptbar button,.medl img,.medl button{border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle}
 .chg-row,.ptbar button,.bgrid button{border-color:var(--rand)!important}
 .mehr{border-top-color:rgba(255,255,255,.08)!important}
-.maplibregl-ctrl-group{border:1px solid var(--rand)!important;border-radius:16px!important;background:var(--glas)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);overflow:hidden}
+.maplibregl-ctrl-group{border:1px solid var(--rand)!important;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);overflow:hidden}
 .maplibregl-ctrl-group button+button{border-top-color:rgba(255,255,255,.08)!important}
 @media (max-width:720px){.savebox{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));border:1px solid var(--rand)!important}.panel{left:8px;right:8px}}
 </style>

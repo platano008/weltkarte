@@ -19,14 +19,14 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612011302">
+<link rel="stylesheet" href="style.css?v=202612011407">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612011302"></script>
-<script defer src="sicht.js?v=202612011302"></script>
-<script defer src="fz-bild.js?v=202612011302"></script>
-<script defer src="werkzeuge.js?v=202612011302"></script>
-<script defer src="beta.js?v=202612011302"></script>
+<script defer src="karte.js?v=202612011407"></script>
+<script defer src="sicht.js?v=202612011407"></script>
+<script defer src="fz-bild.js?v=202612011407"></script>
+<script defer src="werkzeuge.js?v=202612011407"></script>
+<script defer src="beta.js?v=202612011407"></script>
 <style>
 .item.chg .ic{width:22px}
 .item .fl{display:block;width:16px;height:16px;border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
@@ -71,20 +71,20 @@ body.wz-on .nato{pointer-events:none}
 .maplibregl-map{font-family:var(--body)!important}
 /* Quellenangaben: klein unten links, aufklappbar über das „i“ */
 .maplibregl-ctrl-bottom-left{bottom:calc(var(--unter-leiste,0px) + env(safe-area-inset-bottom) + var(--lineal) + 4px)!important;left:max(6px,env(safe-area-inset-left))!important}
-.maplibregl-ctrl-attrib{font-family:var(--mono)!important;font-size:9.5px!important;letter-spacing:.02em;background:var(--flaeche)!important;color:#8a8a8a!important;border-radius:var(--rund)!important;margin:0 0 4px!important}
+.maplibregl-ctrl-attrib{font-family:var(--mono)!important;font-size:9.5px!important;letter-spacing:.02em;background:var(--flaeche)!important;color:#8a8a8a!important;border-radius:calc(var(--rund) * var(--ecke,1))!important;corner-shape:squircle;margin:0 0 4px!important}
 .maplibregl-ctrl-attrib a{color:#b5b5b5!important}
 .maplibregl-ctrl-attrib.maplibregl-compact{min-height:22px}
 .maplibregl-ctrl-attrib-button{filter:invert(1);opacity:.55}
 .mt-logo{left:auto!important;right:max(8px,env(safe-area-inset-right))!important;bottom:calc(env(safe-area-inset-bottom) + var(--lineal) + 6px)!important;opacity:.7}
 .mt-logo img{width:62px!important}
 /* Knöpfe und Kästen */
-.maplibregl-ctrl-group,.wz-box,.tl{background:var(--flaeche)!important;border:1px solid var(--rand)!important;border-radius:var(--rund)!important;overflow:hidden;box-shadow:0 8px 24px -12px rgba(0,0,0,.8)!important}
+.maplibregl-ctrl-group,.wz-box,.tl{background:var(--flaeche)!important;border:1px solid var(--rand)!important;border-radius:calc(var(--rund) * var(--ecke,1))!important;corner-shape:squircle;overflow:hidden;box-shadow:0 8px 24px -12px rgba(0,0,0,.8)!important}
 .maplibregl-ctrl-group button{background:transparent!important;border-color:rgba(255,255,255,.07)!important;color:#d9d9d9!important}
 .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)!important;opacity:.85}
 .maplibregl-ctrl-group button:hover{background:rgba(255,255,255,.07)!important}
 /* Liste der Veränderungen: Blatt über der Pille */
 body .panel{left:50%!important;right:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + var(--lineal) + 70px)!important;width:min(430px,calc(100vw - 24px))!important;max-height:min(56vh,540px)!important;
-  border:1px solid var(--rand)!important;border-radius:16px!important;overflow:hidden;padding:0!important;background:var(--flaeche)!important;box-shadow:0 20px 50px -20px rgba(0,0,0,.85)!important;
+  border:1px solid var(--rand)!important;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;overflow:hidden;padding:0!important;background:var(--flaeche)!important;box-shadow:0 20px 50px -20px rgba(0,0,0,.85)!important;
   opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translate(-50%,12px)!important;
   transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s!important}
 body.k-auf .panel{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:translate(-50%,0)!important;transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s!important}
@@ -146,10 +146,10 @@ body.d-wz .wz-rail{display:flex}
 .ansicht{position:fixed;z-index:9;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:8px;max-width:calc(100vw - 16px)}
 body.d-ansicht .ansicht{display:flex}
 .an-zeile{display:flex;align-items:flex-start;gap:8px}
-.an-bilder{display:flex;gap:6px;padding:6px;border:1px solid var(--rand);border-radius:20px!important;background:var(--flaeche);box-shadow:0 10px 28px -14px rgba(0,0,0,.9);animation:tEin .34s cubic-bezier(.2,.8,.2,1) both}
+.an-bilder{display:flex;gap:6px;padding:6px;border:1px solid var(--rand);border-radius:calc(20px * var(--ecke,1))!important;corner-shape:squircle;background:var(--flaeche);box-shadow:0 10px 28px -14px rgba(0,0,0,.9);animation:tEin .34s cubic-bezier(.2,.8,.2,1) both}
 .an-bilder button{width:96px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 0 4px;border:0;background:none;color:#cfcfcf;cursor:pointer;font:600 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;animation:tEin .34s cubic-bezier(.2,.8,.2,1) both}
 .an-bilder button:nth-child(2){animation-delay:.04s}.an-bilder button:nth-child(3){animation-delay:.08s}.an-bilder button:nth-child(4){animation-delay:.12s}.an-bilder button:nth-child(5){animation-delay:.16s}
-.an-bild{display:block;width:100%;height:64px;border-radius:14px!important;overflow:hidden;background:linear-gradient(135deg,#2b2f36,#16181c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:box-shadow .2s,transform .2s}
+.an-bild{display:block;width:100%;height:64px;border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;overflow:hidden;background:linear-gradient(135deg,#2b2f36,#16181c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:box-shadow .2s,transform .2s}
 .an-bild img{display:block;width:100%;height:100%;object-fit:cover}
 .an-bild img:not([src]){visibility:hidden}
 .an-bilder button:hover .an-bild{transform:translateY(-2px)}
@@ -170,24 +170,24 @@ body.d-ansicht .ansicht{display:flex}
 /* Ein Knopf je Umschalter: er zeigt, wohin man wechselt (Globus ↔ flach, Sonne ↔ Mond) */
 #view .i-globus,#view.flach .i-flach,#licht .i-sonne,#licht.dunkel .i-mond{display:none}
 #view.flach .i-globus,#licht.dunkel .i-sonne{display:block}
-@media (max-width:520px){.an-bilder{gap:4px;padding:5px;border-radius:16px!important}.an-bilder button{width:54px;font-size:7.5px;letter-spacing:0}.an-bild{height:54px;border-radius:12px!important}.an-zeile{gap:6px}}
+@media (max-width:520px){.an-bilder{gap:4px;padding:5px;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle}.an-bilder button{width:54px;font-size:7.5px;letter-spacing:0}.an-bild{height:54px;border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle}.an-zeile{gap:6px}}
 /* Beta-Hinweis am Handy oben unter der Leiste – unten liegt dort das Werkzeugfeld */
 @media (max-width:720px){.beta{top:calc(max(14px,env(safe-area-inset-top)) + 56px);bottom:auto!important}}
 /* ===== Ebenen: Kacheln wie bei der Ansicht – an = hell, aus = gedimmt ===== */
 .ebenen{position:fixed;z-index:9;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);display:none;align-items:flex-start;gap:8px;max-width:calc(100vw - 16px)}
 body.d-ebenen .ebenen{display:flex}
-.eb-kacheln{display:flex;gap:6px;padding:6px;border:1px solid var(--rand);border-radius:20px!important;background:var(--flaeche);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 28px -14px rgba(0,0,0,.9);animation:tEin .34s cubic-bezier(.2,.8,.2,1) both}
+.eb-kacheln{display:flex;gap:6px;padding:6px;border:1px solid var(--rand);border-radius:calc(20px * var(--ecke,1))!important;corner-shape:squircle;background:var(--flaeche);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 28px -14px rgba(0,0,0,.9);animation:tEin .34s cubic-bezier(.2,.8,.2,1) both}
 .eb-kacheln button{width:72px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 0 4px;border:0;background:none;color:#8a8a8a;cursor:pointer;font:600 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;animation:tEin .34s cubic-bezier(.2,.8,.2,1) both;transition:color .2s}
 .eb-kacheln button:nth-child(2){animation-delay:.04s}.eb-kacheln button:nth-child(3){animation-delay:.08s}.eb-kacheln button:nth-child(4){animation-delay:.12s}
-.eb-bild{width:100%;height:56px;display:grid;place-items:center;border-radius:14px!important;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:.45;transition:opacity .2s,background .2s,box-shadow .2s}
+.eb-bild{width:100%;height:56px;display:grid;place-items:center;border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:.45;transition:opacity .2s,background .2s,box-shadow .2s}
 .eb-bild svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.eb-farbe{width:28px;height:28px;border-radius:8px!important}
+.eb-farbe{width:28px;height:28px;border-radius:calc(8px * var(--ecke,1))!important;corner-shape:squircle}
 .eb-farbe.ua{background:rgba(0,112,192,.55);box-shadow:inset 0 0 0 2px #0070c0}
 .eb-farbe.ru{background:rgba(255,118,118,.45);box-shadow:inset 0 0 0 2px #fb3838}
 .eb-kacheln button.on{color:#fff}
 .eb-kacheln button.on .eb-bild{opacity:1;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px #fff}
 .ebenen .an-x{animation-delay:.16s}
-@media (max-width:520px){.eb-kacheln{gap:4px;padding:5px;border-radius:16px!important}.eb-kacheln button{width:62px;font-size:8.5px;letter-spacing:.02em}.eb-bild{height:50px;border-radius:12px!important}}
+@media (max-width:520px){.eb-kacheln{gap:4px;padding:5px;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle}.eb-kacheln button{width:62px;font-size:8.5px;letter-spacing:.02em}.eb-bild{height:50px;border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle}}
 /* Maßstab als Lineal über die ganze Unterkante, in der Farbe des letzten Gewinns (--glow) */
 .lineal{position:fixed;z-index:7;left:0;right:0;bottom:env(safe-area-inset-bottom);height:var(--lineal);pointer-events:none;border-bottom:2px solid rgba(var(--glow),.9);background:linear-gradient(transparent,rgba(0,0,0,.35))}
 .lineal i{position:absolute;bottom:0;width:1.5px;height:7px;background:rgba(var(--glow),.9)}
@@ -218,7 +218,7 @@ body.d-ebenen .ebenen{display:flex}
 .item.alt .fl{opacity:.35}.item.alt b{color:#a9a9a9}
 .fz-such{width:100%;margin:10px 0 8px;padding:10px 14px;border:1px solid var(--line-2);border-radius:999px!important;background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:14px;outline:none}
 .fz-wahl{max-height:min(240px,32vh);overflow:auto;display:flex;flex-direction:column;gap:2px;margin:0 -4px;padding:0 4px}
-.fz-w{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:1px solid transparent;background:none;color:#ddd;font:inherit;font-size:13.5px;text-align:left;cursor:pointer;border-radius:10px!important}
+.fz-w{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:1px solid transparent;background:none;color:#ddd;font:inherit;font-size:13.5px;text-align:left;cursor:pointer;border-radius:calc(10px * var(--ecke,1))!important;corner-shape:squircle}
 .fz-w span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fz-w b{font-family:var(--mono);font-size:11.5px;font-weight:400;color:#9a9a9a}
 .fz-w:hover{background:rgba(255,255,255,.06)}
@@ -250,7 +250,7 @@ body.d-ebenen .ebenen{display:flex}
 .wz-lbl.ring b{font-size:11px}
 .wz-lbl.ring.fahr{border-style:dashed}
 </style>
-<script src="lang.js?v=202612011302" defer></script>
+<script src="lang.js?v=202612011407" defer></script>
 </head>
 <body>
 <div id="map"></div>
@@ -646,6 +646,6 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sel) select(nul
 })();
 });
 </script>
-<script src="zaehler.js?v=202612011302" defer></script>
+<script src="zaehler.js?v=202612011407" defer></script>
 </body>
 </html>

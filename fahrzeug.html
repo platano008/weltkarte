@@ -8,9 +8,9 @@
 <meta name="description" content="Steckbrief eines Fahrzeugs im Russland-Ukraine-Krieg: Bewaffnung, Reichweiten, Fahrdaten, Schutz, Modelle, Herkunft und Geberländer.">
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612011302">
-<link rel="stylesheet" href="seiten.css?v=202612011302">
-<script src="lang.js?v=202612011302" defer></script>
+<link rel="stylesheet" href="style.css?v=202612011407">
+<link rel="stylesheet" href="seiten.css?v=202612011407">
+<script src="lang.js?v=202612011407" defer></script>
 <style>
 .fzs-zurueck{display:inline-flex;margin:0 0 22px;color:#cfcfcf;text-decoration:none;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .fzs-zurueck:hover{color:#fff}
@@ -20,14 +20,14 @@
 .fzs-titel p{margin:12px 0 0;max-width:70ch;color:#a9a9a9;line-height:1.55}
 .fzs{display:flex;flex-direction:column;gap:22px}
 .fzs-unten{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:start}
-.fzs-box{border:1px solid rgba(255,255,255,.13);border-radius:20px!important;background:linear-gradient(180deg,#0c0c0c,#050505);padding:20px;display:flex;flex-direction:column;gap:14px}
-.fzs-foto{margin:0;border-radius:14px!important;overflow:hidden;background:#0b0c0e;border:1px solid rgba(255,255,255,.08)}
+.fzs-box{border:1px solid rgba(255,255,255,.13);border-radius:calc(20px * var(--ecke,1))!important;corner-shape:squircle;background:linear-gradient(180deg,#0c0c0c,#050505);padding:20px;display:flex;flex-direction:column;gap:14px}
+.fzs-foto{margin:0;border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;overflow:hidden;background:#0b0c0e;border:1px solid rgba(255,255,255,.08)}
 .fzs-foto img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .fzs-foto figcaption{padding:10px 14px 12px;font-size:12.5px;line-height:1.5;color:#9a9a9a}
 .fzs-foto figcaption a{color:#cfe6ff}
 .fzs-foto .bsp{color:#ffd27a}
 .fzs-foto .leer{aspect-ratio:16/9;display:grid;place-items:center;color:#777;font-size:13px;padding:20px;text-align:center}
-.fzs-bild{padding:10px 6px 0;border-radius:14px!important;background:radial-gradient(110% 90% at 50% 100%,rgba(255,255,255,.07),transparent 70%),#08090b}
+.fzs-bild{padding:10px 6px 0;border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;background:radial-gradient(110% 90% at 50% 100%,rgba(255,255,255,.07),transparent 70%),#08090b}
 .fzs-bild svg{display:block;width:100%;height:auto}
 .pk{display:inline-block;width:9px;height:9px;border-radius:50%!important}
 .fz-seite{display:flex;gap:5px}
@@ -39,13 +39,13 @@
 .fz-mod button.on{background:#fff;color:#000;border-color:#fff}
 .fz-modinfo{margin:0;font-size:13.5px;line-height:1.5;color:#a9a9a9}
 .fz-modinfo b{color:#fff;font-weight:600}
-.fzs-werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.09);border-radius:14px!important;overflow:hidden}
+.fzs-werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.09);border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;overflow:hidden}
 .fzs-werte div{background:#0a0b0d;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
 .fzs-werte span{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#7a7a7a}
 .fzs-werte b{font-size:16px;font-weight:600;color:#f0f0f0;overflow-wrap:anywhere}
 .fzs h2{margin:4px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a8a8a;font-weight:500}
 .fzs-waffen{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.fzs-waffen li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px!important;background:#0a0b0d;border:1px solid rgba(255,255,255,.07);font-size:14px}
+.fzs-waffen li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:calc(10px * var(--ecke,1))!important;corner-shape:squircle;background:#0a0b0d;border:1px solid rgba(255,255,255,.07);font-size:14px}
 .fzs-waffen li b{font-weight:600;white-space:nowrap}
 .fzs-waffen li.haupt{border-color:rgba(255,255,255,.22)}
 .fzs dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px;line-height:1.5}
@@ -86,7 +86,7 @@
 </main>
 <footer class="sk-fuss"><a href="mitwirkende.html">Mitwirkende</a><a href="kontakt.html">Kontakt</a><a href="impressum.html">Impressum</a><a href="https://x.com/plyusmap" target="_blank" rel="noopener">X / Twitter</a><span class="r">© <span id="jahr">2026</span> Plyus</span></footer>
 
-<script src="fz-bild.js?v=202612011302"></script>
+<script src="fz-bild.js?v=202612011407"></script>
 <script>
 (function(){
   const nf = new Intl.NumberFormat("de-DE", {maximumFractionDigits:1});
@@ -166,14 +166,14 @@
       box.querySelectorAll(".fz-mod button").forEach(x=>{ x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
       document.getElementById("fzsBild").innerHTML = bild(m); document.getElementById("fzsMod").innerHTML = modInfo(m); });
   }
-  fetch("daten/fahrzeuge.json?v=202612011302").then(r=>r.json()).then(D=>{
+  fetch("daten/fahrzeuge.json?v=202612011407").then(r=>r.json()).then(D=>{
     const f = D.fahrzeuge.find(x=>x.n === name);
     if(!f){ box.innerHTML = '<div class="fzs-leer">Fahrzeug nicht gefunden. <a href="fahrzeuge.html">Zur Liste →</a></div>'; return; }
     zeigen(D, f);
   }).catch(()=>{ box.innerHTML = '<div class="fzs-leer">Daten konnten nicht geladen werden.</div>'; });
 })();
 </script>
-<script src="seiten.js?v=202612011302"></script>
-<script src="zaehler.js?v=202612011302" defer></script>
+<script src="seiten.js?v=202612011407"></script>
+<script src="zaehler.js?v=202612011407" defer></script>
 </body>
 </html>

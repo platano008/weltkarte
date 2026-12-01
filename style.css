@@ -8,6 +8,7 @@
 @font-face{font-family:"Plyus";src:url(fonts/Plyus-Bold.woff) format("woff"),url(fonts/Plyus-Bold.ttf) format("truetype");font-weight:400 900;font-display:swap}
 @font-face{font-family:"Plyus Korn";src:url(fonts/Plyus-Bold.woff) format("woff"),url(fonts/Plyus-Bold.ttf) format("truetype");font-weight:100 900;font-display:swap}
 :root{
+  --ecke:.78; /* Ecken: etwas kleiner, wo der Browser keine Apple-Ecken kann */
   --bg:#000000; --surface:#0b0b0b; --surface-2:#151515; --line:#232323; --line-2:#3a3a3a;
   --fg:#f4f4f4; --muted:#909090; --faint:#5c5c5c; --volt:#ffffff; --ink:#000000; --danger:#ff6b6b;
   --display:"Plyus Grotesk Titel",Arial,sans-serif;
@@ -16,6 +17,7 @@
   --mono:"Plyus Grotesk",ui-monospace,Menlo,monospace;
   color-scheme:dark;
 }
+@supports (corner-shape:squircle){:root{--ecke:1.3}} /* Apple-artige, weich auslaufende Ecken */
 *{box-sizing:border-box;border-radius:0!important}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:#000;color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
