@@ -403,7 +403,7 @@ function init(map, opts){
       hausEbene();
       const q = Sicht.gebaeudeQuelle(map);
       const km = sichtR/1000, b = [dest(ll, km, 270)[0], dest(ll, km, 180)[1], dest(ll, km, 90)[0], dest(ll, km, 0)[1]];
-      const kasten = box.getBoundingClientRect(), H = map.getContainer().clientHeight, oben = box.hidden ? 30 : (innerWidth < 700 ? 110 : Math.min(kasten.bottom + 12, H*0.55)), unten = innerWidth < 700 ? H*0.45 : 110;
+      const kasten = box.getBoundingClientRect(), H = map.getContainer().clientHeight, obenLiegt = !box.hidden && kasten.top < H/2, oben = obenLiegt ? Math.min(kasten.bottom + 12, H*0.55) : (innerWidth < 700 ? 110 : 80), unten = box.hidden || obenLiegt ? 110 : Math.min(H - kasten.top + 12, H*0.55);
       map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding:{top:oben, bottom:unten, left:20, right:70}, maxZoom:16, duration:700});
       await new Promise(r=>setTimeout(r, 750)); await warteIdle();
       if(map.getZoom() < 13){ map.easeTo({center:ll, zoom:13, duration:400}); await new Promise(r=>setTimeout(r, 450)); await warteIdle(); }
