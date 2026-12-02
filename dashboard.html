@@ -7,13 +7,13 @@
 <title>Plyus · Editor</title>
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612021250">
+<link rel="stylesheet" href="style.css?v=202612021302">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612021250"></script>
-<link rel="stylesheet" href="verwaltung.css?v=202612021250">
-<link rel="stylesheet" href="bogen.css?v=202612021250">
+<script defer src="karte.js?v=202612021302"></script>
+<link rel="stylesheet" href="verwaltung.css?v=202612021302">
+<link rel="stylesheet" href="bogen.css?v=202612021302">
 <style>
 /* Editor (früher Dashboard): helle Glas-Kacheln über der echten Karte. Die Karte selbst ist anklickbar und führt in den Karten-Editor. */
 html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
@@ -140,7 +140,7 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
   .k-chg{grid-row:2/5}.k-blog{grid-column:2;grid-row:3}.k-stat{grid-column:2;grid-row:4}.mitte{grid-column:2;grid-row:2;padding:0}
   .klapp.offen{height:min(62vh,560px)}}
 @media (max-width:760px){.dash{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 16vh auto auto auto}.mitte{grid-column:1;grid-row:2}.mitte-logo{width:min(300px,72%)}
-  .plus{min-width:0;flex:1}.kopf-d .luft{display:none}.k-chg{grid-column:1;grid-row:3}.chg-bogen{flex:none;height:400px}.k-blog{grid-column:1;grid-row:4}.k-stat{grid-column:1;grid-row:5}.k-lage{grid-column:1;grid-row:6}}
+  .plus{min-width:0;flex:1}.kopf-d .luft{display:none}.k-chg{grid-column:1;grid-row:3}.chg-bogen{flex:none;height:620px}.k-blog{grid-column:1;grid-row:4}.k-stat{grid-column:1;grid-row:5}.k-lage{grid-column:1;grid-row:6}}
 .kachel{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;animation:rein .5s cubic-bezier(.2,.8,.2,1) both}
 .kachel:nth-child(2){animation-delay:.05s}.kachel:nth-child(3){animation-delay:.1s}.kachel:nth-child(4){animation-delay:.15s}
 .kachel-k{display:flex;align-items:center;gap:10px}
@@ -262,8 +262,8 @@ a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="lagebild.js?v=202612021250"></script>
-<script src="bogen.js?v=202612021250"></script>
+<script src="lagebild.js?v=202612021302"></script>
+<script src="bogen.js?v=202612021302"></script>
 <script>
 /* Dashboard: erst der GitHub-Schlüssel, dann alles auf einen Blick – Veränderungen nach Monaten, Blog und Statistik über der Karte.
    Über „+“ geht es zu einem neuen Blog-Eintrag, neuen Visuals oder in den Karten-Editor. */
@@ -388,8 +388,7 @@ a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
       ["scrollZoom","boxZoom","dragRotate","dragPan","keyboard","doubleClickZoom","touchZoomRotate"].forEach(k=>{ try{ grundKarte[k].disable(); }catch(e){} });
       const schmal = innerWidth < 1100;
       grundKarte.jumpTo({center:[31.4,48.6], zoom:schmal ? 4.6 : 5.25, pitch:50, bearing:-10, padding:schmal ? {} : {left:300, right:280, bottom:160}});
-      grundKarte.once("idle", ()=>{ $("grund").classList.add("da");
-        if(!matchMedia("(prefers-reduced-motion: reduce)").matches) grundKarte.easeTo({bearing:10, duration:140000, easing:t=>t}); });
+      grundKarte.once("idle", ()=>$("grund").classList.add("da"));   /* steht still: dauerndes Neuzeichnen der Säulen kostet Bildrate */
     }catch(e){}
   }
 
@@ -400,7 +399,7 @@ a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
     $("chgSumme").textContent = stand ? "Stand " + datum(stand) : "";
     Lagebild.rechnen(lage).then(km=>lageZeigen(km, lage.liste)).catch(e=>console.warn("Lagebild:", e));
     if(!lage.liste.length){ $("chgListe").innerHTML = '<div class="leer">Noch keine Veränderungen eingetragen.</div>'; return; }
-    Bogen.bauen($("chgListe"), lage.liste);
+    Bogen.bauen($("chgListe"), Bogen.updates(lage.liste));
   }
 
   /* ---------- Lage-Kachel: Kennzahlen aus der Karte, Verlauf der Gewinne, Zeitraum für die leuchtenden Säulen ---------- */
