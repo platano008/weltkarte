@@ -19,16 +19,16 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612021302">
-<link rel="stylesheet" href="bogen.css?v=202612021302">
+<link rel="stylesheet" href="style.css?v=202612021321">
+<link rel="stylesheet" href="bogen.css?v=202612021321">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612021302"></script>
-<script defer src="bogen.js?v=202612021302"></script>
-<script defer src="sicht.js?v=202612021302"></script>
-<script defer src="fz-bild.js?v=202612021302"></script>
-<script defer src="werkzeuge.js?v=202612021302"></script>
-<script defer src="beta.js?v=202612021302"></script>
+<script defer src="karte.js?v=202612021321"></script>
+<script defer src="bogen.js?v=202612021321"></script>
+<script defer src="sicht.js?v=202612021321"></script>
+<script defer src="fz-bild.js?v=202612021321"></script>
+<script defer src="werkzeuge.js?v=202612021321"></script>
+<script defer src="beta.js?v=202612021321"></script>
 <style>
 .item.chg .ic{width:22px}
 .item .fl{display:block;width:16px;height:16px;border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
@@ -107,6 +107,7 @@ body.k-auf .panel > *{transition:opacity .25s .14s}
 .ph-zu:hover{background:rgba(255,255,255,.14);color:#fff}
 .ph-zu svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .panel .list{overflow-y:auto!important;display:block!important}
+.panel .list[hidden]{display:none!important}
 .panel .item{border-color:rgba(255,255,255,.06)!important}
 .panel .item:hover{background:rgba(255,255,255,.05)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -158,7 +159,45 @@ body.d-wz .wz-rail{display:flex}
 .card{background:var(--flaeche)!important;border-color:var(--rand)!important}
 @media (min-width:721px){.card{right:max(16px,env(safe-area-inset-right))!important;top:calc(max(14px,env(safe-area-inset-top)) + 56px)!important}}
 /* Leiste „Neueste Gewinne“ */
-.k-titel{margin:0;font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.02em}
+/* Kopf: Umschalter Neueste Gewinne / Kalender */
+.k-tabs{display:flex;gap:3px;padding:3px;border-radius:999px!important;background:rgba(255,255,255,.08)}
+.k-tabs button{height:30px;padding:0 14px;border:0;border-radius:999px!important;background:none;color:rgba(255,255,255,.62);font:600 12.5px/1 var(--display);letter-spacing:.02em;cursor:pointer;transition:background .2s,color .2s}
+.k-tabs button.on{background:#fff;color:#0b0b0b}
+/* Gewinne in der Liste als kleine Ordner: Reiter oben links, Fläche leicht in der Farbe der Seite */
+#list{padding-bottom:4px}
+.panel .item.chg{--c:200,200,200;position:relative;width:calc(100% - 24px);margin:17px 12px 0;padding:10px 14px;border:0!important;border-radius:3px 12px 12px 12px!important;background:linear-gradient(180deg,rgba(var(--c),.22),rgba(var(--c),.08))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.panel .item.chg::before{content:"";position:absolute;left:0;top:-8px;width:40%;height:9px;border-radius:7px 14px 0 0!important;background:rgba(var(--c),.22)}
+.panel .item.chg:hover{background:linear-gradient(180deg,rgba(var(--c),.34),rgba(var(--c),.14))!important}
+.panel .item.chg:hover::before{background:rgba(var(--c),.34)}
+.panel .item.chg.sel{box-shadow:inset 0 0 0 1.5px rgba(var(--c),.9)!important}
+.panel .item.chg.ru{--c:216,52,74}
+.panel .item.chg.ua{--c:47,127,224}
+/* Kalender: Tage mit Update tragen einen Ordner mit der Zahl darauf */
+.kal{padding:12px 14px 16px}
+.k-monat{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.k-monat b{font-family:var(--display);font-size:15px;letter-spacing:.02em}
+.k-pf{width:32px;height:32px;flex:none;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:50%!important;background:rgba(255,255,255,.06);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.k-pf:hover{background:rgba(255,255,255,.16)}
+.k-gitter{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.k-gitter i{padding:4px 0 6px;font:500 10px/1 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.kt{display:grid;place-items:center;aspect-ratio:1/.86;font:500 12.5px/1 var(--mono);color:rgba(255,255,255,.22)}
+.kt.heute{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);border-radius:8px!important}
+.kt.hat{position:relative;padding:0;border:0;background:none;color:#fff;cursor:pointer}
+.kt.hat svg{position:absolute;left:4%;top:6%;width:92%;height:88%;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.kt.hat .h{fill:var(--kh)}
+.kt.hat .v{fill:var(--kv)}
+.kt.hat b{position:relative;top:10%;font:700 13px/1 var(--mono)}
+.kt.hat:hover svg{transform:translateY(-2px) scale(1.07)}
+.kt.hat.ru{--kh:#8d1426;--kv:#e0384b}
+.kt.hat.ua{--kh:#163e8e;--kv:#3a8cf0}
+.kt.hat.mix{--kh:#5a5a5a;--kv:#d8d8d8;color:#111}
+/* geöffneter Ordner eines Tages */
+.k-of{position:relative;margin-top:12px;padding:12px 0 14px;border-radius:3px 16px 16px 16px!important;background:rgba(255,255,255,.07);animation:cardIn .25s cubic-bezier(.2,.9,.25,1)}
+.k-of::before{content:"";position:absolute;left:0;top:-10px;width:44%;height:11px;border-radius:8px 16px 0 0!important;background:rgba(255,255,255,.07)}
+.k-of-k{display:flex;align-items:center;gap:12px;padding:0 12px 4px}
+.k-of-k b{display:block;font-family:var(--display);font-size:15px}
+.k-of-k small{display:block;margin-top:3px;font:500 11px/1.2 var(--mono);color:rgba(255,255,255,.55)}
+.k-of .item.chg{width:calc(100% - 24px)}
 .k-alle{display:block;margin:10px 14px 14px;padding:11px;border:1px solid var(--rand);border-radius:999px!important;color:#fff;text-align:center;text-decoration:none;font:600 11.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
 .k-alle:hover{background:rgba(255,255,255,.08)}
 /* ===== Ansicht: erst Vorschaubilder der Kartenarten, nach der Wahl Globus/Flach/3D als Symbole; ganz rechts × zurück ===== */
@@ -268,7 +307,7 @@ body.d-ebenen .ebenen{display:flex}
 .wz-lbl.ring b{font-size:11px}
 .wz-lbl.ring.fahr{border-style:dashed}
 </style>
-<script src="lang.js?v=202612021302" defer></script>
+<script src="lang.js?v=202612021321" defer></script>
 </head>
 <body>
 <div id="map"></div>
@@ -312,8 +351,9 @@ body.d-ebenen .ebenen{display:flex}
 <a class="heim" href="./" title="Zur Startseite" aria-label="Zur Startseite"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
 
 <section class="panel" id="panel">
-  <div class="ph"><h2 class="k-titel">Neueste Gewinne</h2><button class="ph-zu" id="panelZu" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ph"><div class="k-tabs" id="kTabs" role="tablist"><button class="on" data-k="neu" role="tab" aria-selected="true">Neueste Gewinne</button><button data-k="kal" role="tab" aria-selected="false">Kalender</button></div><button class="ph-zu" id="panelZu" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="list" id="list"><div class="empty">Lädt …</div></div>
+  <div class="list kal" id="kal" hidden></div>
 </section>
 
 <button class="pille" id="pille" aria-expanded="false" aria-controls="panel" title="Neueste Gewinne"><svg class="szug-k" viewBox="0 0 558.8 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L436.0 0.0Q438.0 0.0 438.0 2.0L438.0 26.7Q438.0 28.7 436.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L434.9 35.7Q438.0 35.7 438.0 38.7L438.0 96.1Q438.0 100.0 434.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L405.5 71.3Q406.0 71.3 406.0 70.8L406.0 64.8Q406.0 64.3 405.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z"/></g></svg><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M6 15l6-6 6 6"/></svg><span class="sr">Plyus – neueste Gewinne</span></button>
@@ -497,17 +537,57 @@ const CCOL = {ru:"#d8344a", ua:"#2f7fe0", grau:"#c9c9c9"};
 const dirLabel = x=>/richtung/i.test(x) ? x : x + "-Richtung";
 function chgTitle(p){ return p.name || K.SEITE[p.richtung] || "Veränderung"; }
 const LISTE_MAX = 8;
+function itemHTML(f){ const p = f.properties, r = CCOL[p.richtung] ? p.richtung : "grau";
+  const sub = [p.direktion ? dirLabel(p.direktion) : "", fmtDate(p.datum)].filter(Boolean).join(" · ");
+  return `<button class="item chg ${r}${chgSel===p.cid?" sel":""}" data-cid="${esc(p.cid)}"><span class="ic"><i class="fl ${r}" aria-hidden="true"></i></span><span><b>${esc(chgTitle(p))}</b><span class="c">${esc(sub)}</span></span><span class="km">${nfA.format(K.changeArea(f))} km²</span></button>`; }
 function renderList(){
   const d = K.importData(); if(d && K.ensureCids(d)) K.refreshImport(map);
   const all = K.changes(d).filter(f=>!f.properties.alt).sort((a,b)=>(b.properties.datum||"").localeCompare(a.properties.datum||""));
-  const html = all.slice(0, LISTE_MAX).map(f=>{ const p = f.properties;
-    const sub = [p.direktion ? dirLabel(p.direktion) : "", fmtDate(p.datum)].filter(Boolean).join(" · ");
-    return `<button class="item chg${chgSel===p.cid?" sel":""}" data-cid="${esc(p.cid)}"><span class="ic"><i class="fl ${CCOL[p.richtung] ? p.richtung : "grau"}" aria-hidden="true"></i></span><span><b>${esc(chgTitle(p))}</b><span class="c">${esc(sub)}</span></span><span class="km">${nfA.format(K.changeArea(f))} km²</span></button>`; }).join("");
+  const html = all.slice(0, LISTE_MAX).map(itemHTML).join("");
   $("list").innerHTML = html ? html + '<a class="k-alle" href="gewinne.html">Alle Gewinne anzeigen</a>'
     : '<div class="empty">In diesem Stand gibt es noch keine eingetragenen Veränderungen.</div>';
   $("list").querySelectorAll(".item[data-cid]").forEach(b=>b.onclick=()=>chgSelect(b.dataset.cid, true, true));
   farbe(all[0]);
+  if(kAnsicht === "kal") kalender();
 }
+/* ===== Kalender im Panel: Tage mit Update als Ordner, ein Tipp öffnet den Ordner mit allen Bewegungen ===== */
+let kAnsicht = "neu", kMonat = null, kTag = null;
+const isoTag = d=>`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const sprache = ()=>document.documentElement.lang === "en" ? "en-GB" : "de-DE";
+const bewegungen = n=>n === 1 ? "1 Bewegung" : n + " Bewegungen";
+function kTage(){ const m = new Map();
+  K.changes().filter(f=>!f.properties.alt && f.properties.datum).forEach(f=>{ const k = f.properties.datum.slice(0, 10); if(!m.has(k)) m.set(k, []); m.get(k).push(f); });
+  return m; }
+function kalender(){
+  const T = kTage(), el = $("kal");
+  if(kTag && T.has(kTag)) return ordnerFenster(kTag, T.get(kTag));
+  kTag = null;
+  if(!kMonat){ const letzter = [...T.keys()].sort().pop(); kMonat = (letzter || isoTag(new Date())).slice(0, 7); }
+  const [j, mo] = kMonat.split("-").map(Number), erster = new Date(j, mo - 1, 1), heute = isoTag(new Date());
+  const wt = Array.from({length:7}, (_, i)=>new Date(2024, 0, 1 + i).toLocaleDateString(sprache(), {weekday:"short"}).replace(".", ""));
+  let zellen = "<span></span>".repeat((erster.getDay() + 6) % 7);
+  for(let t = 1; t <= new Date(j, mo, 0).getDate(); t++){
+    const k = `${kMonat}-${String(t).padStart(2, "0")}`, fs = T.get(k), h = k === heute ? " heute" : "";
+    if(!fs){ zellen += `<span class="kt${h}">${t}</span>`; continue; }
+    const ru = fs.filter(f=>f.properties.richtung === "ru").length, ua = fs.filter(f=>f.properties.richtung === "ua").length;
+    zellen += `<button class="kt hat ${ru > ua ? "ru" : ua > ru ? "ua" : "mix"}${h}" data-tag="${k}" aria-label="${esc(fmtDate(k))}: ${bewegungen(fs.length)}"><svg viewBox="0 0 40 32" aria-hidden="true"><path class="h" d="M2 6Q2 3 5 3H14L17.5 6.5H35Q38 6.5 38 9.5V28Q38 31 35 31H5Q2 31 2 28Z"/><path class="v" d="M2 13Q2 10.5 4.5 10.5H35.5Q38 10.5 38 13V28Q38 31 35 31H5Q2 31 2 28Z"/></svg><b>${t}</b></button>`;
+  }
+  el.innerHTML = `<div class="k-monat"><button class="k-pf" data-m="-1" aria-label="Voriger Monat">‹</button><b>${erster.toLocaleDateString(sprache(), {month:"long", year:"numeric"})}</b><button class="k-pf" data-m="1" aria-label="Nächster Monat">›</button></div>`
+    + `<div class="k-gitter">${wt.map(w=>`<i>${w}</i>`).join("")}${zellen}</div>`;
+  el.querySelectorAll(".k-pf").forEach(b=>b.onclick = ()=>{ kMonat = isoTag(new Date(j, mo - 1 + +b.dataset.m, 1)).slice(0, 7); kalender(); });
+  el.querySelectorAll(".kt.hat").forEach(b=>b.onclick = ()=>{ kTag = b.dataset.tag; kalender(); });
+}
+function ordnerFenster(tag, fs){
+  const el = $("kal"), km = fs.reduce((t, f)=>t + K.changeArea(f), 0);
+  el.innerHTML = `<button class="k-pf" id="kZurueck" aria-label="Zurück zum Kalender">‹</button><div class="k-of"><div class="k-of-k"><span><b>Update ${esc(fmtDate(tag))}</b><small>${bewegungen(fs.length)} · ${nfA.format(km)} km²</small></span></div>`
+    + fs.map(itemHTML).join("") + "</div>";
+  $("kZurueck").onclick = ()=>{ kTag = null; kalender(); };
+  el.querySelectorAll(".item[data-cid]").forEach(b=>b.onclick = ()=>chgSelect(b.dataset.cid, true, true));
+}
+$("kTabs").onclick = e=>{ const b = e.target.closest("button[data-k]"); if(!b) return;
+  kAnsicht = b.dataset.k; kTag = null;
+  $("kTabs").querySelectorAll("button").forEach(x=>{ const an = x === b; x.classList.toggle("on", an); x.setAttribute("aria-selected", an); });
+  $("list").hidden = kAnsicht !== "neu"; $("kal").hidden = kAnsicht !== "kal"; if(kAnsicht === "kal") kalender(); };
 /* Pille: die dünne Leuchtlinie oben zeigt, wer zuletzt vorgerückt ist */
 function farbe(f){ const r = f && f.properties.richtung;
   document.documentElement.style.setProperty("--glow", r === "ru" ? "255,70,90" : r === "ua" ? "70,150,255" : "255,255,255"); }
@@ -669,6 +749,6 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sel) select(nul
 })();
 });
 </script>
-<script src="zaehler.js?v=202612021302" defer></script>
+<script src="zaehler.js?v=202612021321" defer></script>
 </body>
 </html>
