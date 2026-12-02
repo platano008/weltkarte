@@ -34,7 +34,7 @@
     "Symbole":"Symbols", "Linien":"Lines", "Linien & Pfeile":"Lines & arrows", "Flächen":"Areas", "Ukrainisches Gebiet":"Ukrainian territory", "Grauzone":"Grey zone",
     "Basen":"Bases", "Russisch kontrolliert":"Russian-controlled", "Großverbände":"Formations", "Verbände":"Units",
     "Freund":"Friendly", "Feind":"Hostile", "Unbekannt":"Unknown", "- - - vermutet":"- - - assumed",
-    "Russischer Gewinn":"Russian gain", "Ukrainischer Gewinn":"Ukrainian gain", "Auf der Karte ansehen →":"View on the map →", "Gewinne – mit Pfeiltasten blättern":"Gains – browse with the arrow keys", "Neuer":"Newer", "Älter":"Older", "Gewinn Russland":"Russian gain", "Gewinn":"Gain",
+    "Russischer Gewinn":"Russian gain", "Ukrainischer Gewinn":"Ukrainian gain", "Zur Karte":"To the map", "Gewinne – mit Pfeiltasten blättern":"Gains – browse with the arrow keys", "Neuer":"Newer", "Älter":"Older", "Gewinn Russland":"Russian gain", "Gewinn":"Gain",
     "Koordinaten: Maus über die Karte":"Coordinates: hover over the map", "Plyus – neueste Veränderungen":"Plyus – latest changes",
     "Aktueller Stand":"Current state", "Aktuell":"Current", "Älterer Stand":"Older state", "Kartenmenüs":"Map menus",
     "Ansicht: Satellit, Karte, Gelände":"View: satellite, map, terrain", "Ansicht":"View",

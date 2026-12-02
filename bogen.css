@@ -1,52 +1,79 @@
-/* Kartenbogen (bogen.js): durchscheinende Karten im Bogen, die vordere Karte leuchtet in der Farbe der Seite.
+/* Gewinne als Ordner (bogen.js): farbige Mappe mit Reiter, darin das Satellitenbild, vorn eine Milchglas-Klappe.
    style.css macht alles eckig, deshalb tragen die Rundungen hier !important. */
-.bogen{--w:180px;--h:240px;position:relative;flex:1;display:flex;flex-direction:column;align-items:center;min-height:0;outline:none;user-select:none;-webkit-user-select:none}
+.bogen{--w:300px;--h:230px;position:relative;flex:1;display:flex;flex-direction:column;align-items:center;min-height:0;outline:none;user-select:none;-webkit-user-select:none}
 .b-skala{display:block;width:min(400px,86%);height:auto;margin:0 auto -10px;overflow:visible;flex:none}
 .b-bahn{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1.2}
 .b-striche circle{fill:rgba(255,255,255,.4)}
 .b-knauf circle{fill:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
 .b-knauf path{fill:none;stroke:#111;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.b-buehne{position:relative;flex:1;width:100%;min-height:220px;perspective:1100px;perspective-origin:50% 40%;overflow:hidden;touch-action:pan-y;cursor:grab}
+.b-buehne{position:relative;flex:1;width:100%;min-height:220px;perspective:1200px;perspective-origin:50% 40%;overflow:hidden;touch-action:pan-y;cursor:grab}
 .b-buehne:active{cursor:grabbing}
 .b-ring{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
-.bk{position:absolute;left:calc(var(--w) / -2);top:calc(var(--h) / -2);width:var(--w);height:var(--h);display:flex;flex-direction:column;gap:6px;padding:14px;color:#fff;text-decoration:none;
-  border-radius:calc(18px * var(--ecke,1))!important;corner-shape:squircle;border:1px solid rgba(255,255,255,.38);
-  background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.1) 60%,rgba(255,255,255,.18));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 24px 40px -24px rgba(0,0,0,.7);
-  backface-visibility:hidden;transform-origin:50% 50%;will-change:transform;transition:background .4s,border-color .4s,box-shadow .4s;-webkit-user-drag:none}
-.bk::after{content:"";position:absolute;inset:0;border-radius:inherit!important;background:repeating-linear-gradient(180deg,transparent 0 22px,rgba(255,255,255,.07) 22px 23px);pointer-events:none}
-.bk-kopf{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.bk-kopf small{font:500 11px/1 var(--mono);letter-spacing:.06em;opacity:.85}
-.bk .fl{width:18px;height:18px;flex:none;border-radius:4px!important;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
-.bk-name{font-family:var(--korn);font-size:17px;line-height:1.1}
-.bk-dir{font-size:12px;opacity:.75}
-.bk-km{margin-top:auto;font-family:var(--korn);font-size:34px;line-height:1}
-.bk-km span{margin-left:4px;font:500 11px var(--mono);opacity:.75}
-.bk-los{font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
-.bk.vorn{border-color:rgba(255,255,255,.7)}
-.bk.vorn .bk-los{opacity:.9;transform:none}
-.bk.vorn.ru{background:linear-gradient(160deg,rgba(255,92,102,.95),rgba(196,24,48,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 60px -10px rgba(255,59,85,.75),0 24px 40px -20px rgba(0,0,0,.7)}
-.bk.vorn.ua{background:linear-gradient(160deg,rgba(74,163,255,.95),rgba(24,82,180,.85));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 60px -10px rgba(74,163,255,.75),0 24px 40px -20px rgba(0,0,0,.7)}
-.bk.vorn.grau{background:linear-gradient(160deg,rgba(200,200,200,.9),rgba(120,120,120,.85));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 50px -12px rgba(255,255,255,.55),0 24px 40px -20px rgba(0,0,0,.7)}
-.bk:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.fl.ru{background:linear-gradient(#fff 33.3%,#1c3fbf 33.3% 66.6%,#d52b1e 66.6%)}
-.fl.ua{background:linear-gradient(#1f63d6 50%,#ffd200 50%)}
-.fl.grau{background:#9a9a9a}
+.bk{position:absolute;left:calc(var(--w) / -2);top:calc(var(--h) / -2);width:var(--w);height:var(--h);color:#fff;text-decoration:none;backface-visibility:hidden;will-change:transform;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
+.bk.vorn .o.ru{filter:drop-shadow(0 0 26px rgba(255,59,85,.45))}
+.bk.vorn .o.ua{filter:drop-shadow(0 0 26px rgba(74,163,255,.45))}
+.bk.vorn .o.grau{filter:drop-shadow(0 0 22px rgba(255,255,255,.3))}
+.bk:focus-visible{outline:none}
+.bk:focus-visible .o-rand path{stroke:#fff;stroke-width:2}
 .b-nav{display:flex;align-items:center;justify-content:center;gap:14px;padding-top:6px;flex:none}
 .b-stand{min-width:12em;text-align:center;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.75)}
 .b-pfeil{width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%!important;background:rgba(255,255,255,.1);color:#fff;font-size:20px;line-height:1;cursor:pointer;transition:background .2s}
 .b-pfeil:hover{background:rgba(255,255,255,.25)}
 .b-leer{padding:30px 0;color:rgba(255,255,255,.6)}
-.bk-kurz{display:none}
-/* senkrecht (schmale Spalte): eine Walze aus flachen Karten, die vordere sitzt in der Mitte, oben und unten blenden sie aus */
+.fl.ru{background:linear-gradient(#fff 33.3%,#1c3fbf 33.3% 66.6%,#d52b1e 66.6%)}
+.fl.ua{background:linear-gradient(#1f63d6 50%,#ffd200 50%)}
+.fl.grau{background:#9a9a9a}
+/* senkrecht (schmale Spalte): eine Walze aus Ordnern, oben und unten blenden sie aus */
 .bogen.senk .b-skala{display:none}
-.bogen.senk .b-buehne{touch-action:pan-x;perspective:900px;perspective-origin:50% 50%;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
-.bogen.senk .bk{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;align-content:center;align-items:center;gap:2px 12px;padding:0 16px;border-radius:calc(16px * var(--ecke,1))!important}
-.bogen.senk .bk-kopf{display:contents}
-.bogen.senk .bk .fl{grid-row:1 / 3;width:22px;height:22px}
-.bogen.senk .bk-kurz{display:block;grid-column:2;grid-row:1;font-family:var(--korn);font-size:16px;line-height:1.1}
-.bogen.senk .bk-kopf small{grid-column:2;grid-row:2;font-size:10.5px}
-.bogen.senk .bk-km{grid-column:3;grid-row:1 / 3;margin:0;font-size:26px}
-.bogen.senk .bk-name,.bogen.senk .bk-dir,.bogen.senk .bk-los,.bogen.senk .bk::after{display:none}
-.bogen.senk .bk:not(.vorn){background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
-@media (prefers-reduced-motion:reduce){.bk,.bk-los{transition:none}}
+.bogen.senk .b-buehne{touch-action:pan-x;perspective:900px;perspective-origin:50% 50%;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+
+/* ---------- ein Ordner ---------- */
+.o{position:relative;display:block;color:#fff;font-size:calc(var(--ow) * .046px);line-height:1.2;text-align:left;transition:filter .4s}
+.o > *{position:absolute}
+.o-hinten{inset:0;width:100%;height:100%;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
+.o-blatt{overflow:hidden;border-radius:calc(var(--ow) * .03px)!important;background:#2a2f33;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 6px 16px rgba(0,0,0,.35);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.o-blatt img,.o-frost img{position:absolute;width:256px;height:256px;max-width:none;user-select:none;pointer-events:none}
+.o-blatt svg,.o-frost svg{position:absolute;inset:0;width:100%;height:100%}
+.o-umriss{fill:rgba(255,255,255,.22);stroke:#fff;stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.o-umriss.ru{fill:rgba(255,59,85,.4)}
+.o-umriss.ua{fill:rgba(74,163,255,.4)}
+.o-quelle{left:auto;right:6px;top:4px;position:absolute;font:500 8px/1 var(--mono);color:rgba(255,255,255,.7);text-shadow:0 1px 2px #000}
+.o-vorne{left:0;right:0;overflow:hidden;background:linear-gradient(170deg,rgba(255,255,255,.34),rgba(255,255,255,.12) 45%,rgba(255,255,255,.2));transition:transform .55s cubic-bezier(.6,0,.3,1),opacity .4s}
+.o.ru .o-vorne{background-color:rgba(160,24,44,.55)}
+.o.ua .o-vorne{background-color:rgba(26,78,170,.55)}
+.o.grau .o-vorne{background-color:rgba(90,90,90,.55)}
+.o-frost{position:absolute;overflow:hidden;filter:blur(calc(var(--ow) * .05px)) saturate(1.5);opacity:.75}
+.o-inhalt{position:absolute;inset:0;display:flex;flex-direction:column;padding:0 calc(var(--ow) * .055px) calc(var(--ow) * .05px);text-shadow:0 1px 8px rgba(0,0,0,.3)}
+.o-titel{font-family:var(--korn);font-size:1.25em;line-height:1.05}
+.o-unter{margin-top:.35em;font:500 .72em/1.2 var(--mono);letter-spacing:.04em;opacity:.85}
+.o-unten{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:.6em}
+.o-km{font-family:var(--korn);font-size:2.1em;line-height:.9}
+.o-km small{font:500 .3em var(--mono);opacity:.8}
+.o-rand{left:0;overflow:visible;pointer-events:none;transition:transform .55s cubic-bezier(.6,0,.3,1),opacity .4s}
+.o-rand path{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1}
+.o-auf{display:grid;place-items:center;width:2.4em;height:2.4em;flex:none;border-radius:calc(var(--ow) * .028px)!important;background:#0c0c0e;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.4);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.o-auf svg,.o-zur svg,.o-schliessen svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bk.vorn:hover .o-blatt,.o-gross .o:hover .o-blatt{transform:translateY(calc(var(--ow) * -.04px))}
+.bk.vorn:hover .o-auf{transform:scale(1.1)}
+
+/* ---------- großer, geöffneter Ordner ---------- */
+html.o-offen{overflow:hidden}
+.o-modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(6,7,9,.55);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);animation:oRein .3s ease both}
+.o-modal.weg{animation:oRaus .25s ease both}
+@keyframes oRein{from{opacity:0}}
+@keyframes oRaus{to{opacity:0}}
+.o-gross{animation:oGross .45s cubic-bezier(.2,.9,.25,1.1) both}
+@keyframes oGross{from{transform:translateY(30px) scale(.9);opacity:0}}
+.o-gross .o{font-size:calc(var(--ow) * .042px)}
+.o-zur{display:inline-flex;align-items:center;gap:.5em;height:2.6em;padding:0 1.1em;border-radius:999px!important;background:#fff;color:#0c0c0e;font-weight:600;font-size:.95em;line-height:1;text-decoration:none;text-shadow:none;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .2s}
+.o-zur svg{width:1.1em;height:1.1em}
+.o-zur:hover{transform:translateX(3px)}
+.o-schliessen{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%!important;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+/* „Zur Karte“: Klappe fällt nach unten weg, das Satellitenbild wächst über den ganzen Bildschirm */
+.o-modal.los{background:#000;transition:background .6s .3s}
+.o-modal.los .o-schliessen{opacity:0}
+.o-modal.los .o-vorne,.o-modal.los .o-rand{transform:translateY(120%);opacity:0}
+.o-modal.los .o-hinten{opacity:0;transition:opacity .4s .2s}
+.o-modal.los .o-blatt{z-index:5;transition:transform .8s cubic-bezier(.7,0,.2,1) .12s,border-radius .8s .12s;border-radius:0!important}
+.o-modal.los .o-quelle{opacity:0}
+@media (prefers-reduced-motion:reduce){.o-blatt,.o-vorne,.o-rand,.o-gross,.o-modal{transition:none;animation:none}}
