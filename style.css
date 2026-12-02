@@ -1,8 +1,8 @@
 /* Hausschrift Plyus Sans (aus Inter, SIL OFL 1.1, siehe fonts/OFL.txt): Text in drei Stärken, Überschriften im Display-Schnitt */
-@font-face{font-family:"Plyus Sans";src:url(fonts/PlyusSans-Regular.woff) format("woff");font-weight:100 449;font-display:swap}
-@font-face{font-family:"Plyus Sans";src:url(fonts/PlyusSans-SemiBold.woff) format("woff");font-weight:450 649;font-display:swap}
-@font-face{font-family:"Plyus Sans";src:url(fonts/PlyusSans-Bold.woff) format("woff");font-weight:650 900;font-display:swap}
-@font-face{font-family:"Plyus Sans Display";src:url(fonts/PlyusSansDisplay-Bold.woff) format("woff");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Plyus Sans";src:url(fonts/PlyusSans-Regular.woff?v=2) format("woff");font-weight:100 449;font-display:swap}
+@font-face{font-family:"Plyus Sans";src:url(fonts/PlyusSans-SemiBold.woff?v=2) format("woff");font-weight:450 649;font-display:swap}
+@font-face{font-family:"Plyus Sans";src:url(fonts/PlyusSans-Bold.woff?v=2) format("woff");font-weight:650 900;font-display:swap}
+@font-face{font-family:"Plyus Sans Display";src:url(fonts/PlyusSansDisplay-Bold.woff?v=2) format("woff");font-weight:100 900;font-display:swap}
 :root{
   --ecke:.78; /* Ecken: etwas kleiner, wo der Browser keine Apple-Ecken kann */
   --bg:#000000; --surface:#0b0b0b; --surface-2:#151515; --line:#232323; --line-2:#3a3a3a;
