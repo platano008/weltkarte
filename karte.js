@@ -1049,7 +1049,7 @@ async function exportWeekVideo(map, o){
   const clamp = (v,a=0,b=1)=>Math.max(a,Math.min(b,v)), sine = x=>-(Math.cos(Math.PI*x)-1)/2, smooth = x=>x*x*(3-2*x);
   const COL = {ru:[216,52,74], ua:[47,127,224], grau:[214,214,214]}, SEITE_K = {ru:"Russland", ua:"Ukraine", grau:"Grauzone"};
   const nf = new Intl.NumberFormat("de-DE",{minimumFractionDigits:1, maximumFractionDigits:1});
-  const F_D = `"Plyus", "Archivo", Arial, sans-serif`, F_M = `"IBM Plex Mono", Menlo, monospace`, F_T = `"Archivo", Arial, sans-serif`;
+  const F_D = `"Plyus Sans Display", "Archivo", Arial, sans-serif`, F_M = `"IBM Plex Mono", Menlo, monospace`, F_T = `"Archivo", Arial, sans-serif`;
   const rgba = (c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
   const hexRgb = h=>{ const v = parseInt(String(h).slice(1),16); return [v>>16&255, v>>8&255, v&255]; };
 
@@ -1167,7 +1167,7 @@ async function exportWeekVideo(map, o){
   }
 
   /* ---------- 3. Zeichnen ---------- */
-  try{ await document.fonts.load(`700 40px "Plyus"`); await document.fonts.load(`500 20px "IBM Plex Mono"`); await document.fonts.load(`600 20px "Archivo"`); }catch(e){}
+  try{ await document.fonts.load(`700 40px "Plyus Sans Display"`); await document.fonts.load(`500 20px "IBM Plex Mono"`); await document.fonts.load(`600 20px "Archivo"`); }catch(e){}
   const shade = document.createElement("canvas"); shade.width = W; shade.height = H;
   { const sg = shade.getContext("2d");
     let gr = sg.createLinearGradient(0,0,0,H*0.28); gr.addColorStop(0,"rgba(0,0,0,.82)"); gr.addColorStop(1,"rgba(0,0,0,0)"); sg.fillStyle = gr; sg.fillRect(0,0,W,H*0.28);
@@ -1429,7 +1429,7 @@ async function exportImage(map, o){
     await Promise.all([main.ready, inset ? inset.ready : null]);
     const out = document.createElement("canvas"); out.width = L.TW; out.height = L.TH;
     const g = out.getContext("2d");
-    try{ if(document.fonts) await Promise.all([document.fonts.load(`${40*u}px "Plyus"`), document.fonts.load(`500 ${12*u}px "IBM Plex Mono"`), document.fonts.load(`500 ${12*u}px "Archivo"`)]); }catch(e){}
+    try{ if(document.fonts) await Promise.all([document.fonts.load(`${40*u}px "Plyus Sans Display"`), document.fonts.load(`500 ${12*u}px "IBM Plex Mono"`), document.fonts.load(`500 ${12*u}px "Archivo"`)]); }catch(e){}
     g.fillStyle = "#000000"; g.fillRect(0, 0, L.TW, L.TH);
 
     /* Karte */
@@ -1473,12 +1473,12 @@ async function exportImage(map, o){
       g.textBaseline = "middle";
       if(o.credit){
         g.save(); g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 6*u; drawLogo(g, x0 - 2*u, y - 3*u, 26*u, "#ffffff"); g.restore();
-        g.font = `${22*u}px "Plyus", "Archivo", Arial, sans-serif`;
+        g.font = `${22*u}px "Plyus Sans Display", "Archivo", Arial, sans-serif`;
         shadowText(o.credit.toUpperCase(), x0 + 34*u, y + 11*u, "#f2f3f5"); y += 42*u;
       }
       if(o.title){
         const maxW = Math.min(TW*0.55, 600*u); let fs = 56*u, lines;
-        for(;;){ g.font = `${fs}px "Plyus", "Archivo", Arial, sans-serif`; lines = wrapText(g, o.title.toUpperCase(), maxW); if((lines.length <= 2 && lines.every(l=>g.measureText(l).width <= maxW)) || fs < 24*u) break; fs -= 2*u; }
+        for(;;){ g.font = `${fs}px "Plyus Sans Display", "Archivo", Arial, sans-serif`; lines = wrapText(g, o.title.toUpperCase(), maxW); if((lines.length <= 2 && lines.every(l=>g.measureText(l).width <= maxW)) || fs < 24*u) break; fs -= 2*u; }
         lines = lines.slice(0, 3);
         const th = lines.length * fs * 0.98;
         g.fillStyle = "#ffffff"; g.fillRect(x0, y + 2*u, 5*u, th - 6*u);
@@ -1570,7 +1570,7 @@ async function exportImage(map, o){
     }
     if(o.title){
       let fs = 40*u, lines;
-      for(;;){ g.font = `${fs}px "Plyus", "Archivo", Arial, sans-serif`; lines = wrapText(g, o.title.toUpperCase(), colW); if((lines.length <= 2 && lines.every(l=>g.measureText(l).width <= colW)) || fs < 18*u) break; fs -= 2*u; }
+      for(;;){ g.font = `${fs}px "Plyus Sans Display", "Archivo", Arial, sans-serif`; lines = wrapText(g, o.title.toUpperCase(), colW); if((lines.length <= 2 && lines.every(l=>g.measureText(l).width <= colW)) || fs < 18*u) break; fs -= 2*u; }
       if(lines.length > 3) lines = lines.slice(0,3);
       g.fillStyle = "#f2f3f5"; g.textBaseline = "top";
       for(const l of lines){ g.fillText(l, x0, y); y += fs*1.02; }
@@ -1584,7 +1584,7 @@ async function exportImage(map, o){
     const footW = L.portrait ? colW : S.w - 2*ip, attrLines = wrapText(g, attr, footW, 3);
     const creditH = o.credit ? 26*u : 0, footH = attrLines.length*13*u + creditH;
     const footY = S.y + S.h - ip - footH;
-    if(o.credit){ drawLogo(g, x0, footY - 2*u, 22*u, "#f2f3f5"); g.fillStyle = "#f2f3f5"; g.font = `${20*u}px "Plyus", "Archivo", Arial, sans-serif`; g.textBaseline = "top"; g.fillText(o.credit.toUpperCase(), x0 + 30*u, footY); }
+    if(o.credit){ drawLogo(g, x0, footY - 2*u, 22*u, "#f2f3f5"); g.fillStyle = "#f2f3f5"; g.font = `${20*u}px "Plyus Sans Display", "Archivo", Arial, sans-serif`; g.textBaseline = "top"; g.fillText(o.credit.toUpperCase(), x0 + 30*u, footY); }
     g.fillStyle = "#7b818a"; g.font = `${9.5*u}px "IBM Plex Mono", Menlo, monospace`; g.textBaseline = "top";
     attrLines.forEach((l,i)=>g.fillText(l, x0, footY + creditH + i*13*u));
 

@@ -1,20 +1,16 @@
-@font-face{font-family:"Plyus Grotesk";src:url(fonts/PlyusGrotesk-Regular.woff) format("woff"),url(fonts/PlyusGrotesk-Regular.ttf) format("truetype");font-weight:100 599;font-style:normal;font-display:swap}
-@font-face{font-family:"Plyus Grotesk";src:url(fonts/PlyusGrotesk-Italic.woff) format("woff"),url(fonts/PlyusGrotesk-Italic.ttf) format("truetype");font-weight:100 599;font-style:italic;font-display:swap}
-@font-face{font-family:"Plyus Grotesk";src:url(fonts/PlyusGrotesk-Bold.woff) format("woff"),url(fonts/PlyusGrotesk-Bold.ttf) format("truetype");font-weight:600 900;font-style:normal;font-display:swap}
-@font-face{font-family:"Plyus Grotesk";src:url(fonts/PlyusGrotesk-BoldItalic.woff) format("woff"),url(fonts/PlyusGrotesk-BoldItalic.ttf) format("truetype");font-weight:600 900;font-style:italic;font-display:swap}
-@font-face{font-family:"Plyus Grotesk Titel";src:url(fonts/PlyusGrotesk-Bold.woff) format("woff"),url(fonts/PlyusGrotesk-Bold.ttf) format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:"Plyus Grotesk Titel";src:url(fonts/PlyusGrotesk-BoldItalic.woff) format("woff"),url(fonts/PlyusGrotesk-BoldItalic.ttf) format("truetype");font-weight:100 900;font-style:italic;font-display:swap}
-@font-face{font-family:"Plyus";src:url(fonts/Plyus-Regular.woff) format("woff"),url(fonts/Plyus-Regular.ttf) format("truetype");font-weight:100 399;font-display:swap}
-@font-face{font-family:"Plyus";src:url(fonts/Plyus-Bold.woff) format("woff"),url(fonts/Plyus-Bold.ttf) format("truetype");font-weight:400 900;font-display:swap}
-@font-face{font-family:"Plyus Korn";src:url(fonts/Plyus-Bold.woff) format("woff"),url(fonts/Plyus-Bold.ttf) format("truetype");font-weight:100 900;font-display:swap}
+/* Hausschrift Plyus Sans (aus Inter, SIL OFL 1.1, siehe fonts/OFL.txt): Text in drei Stärken, Überschriften im Display-Schnitt */
+@font-face{font-family:"Plyus Sans";src:url(fonts/PlyusSans-Regular.woff) format("woff");font-weight:100 449;font-display:swap}
+@font-face{font-family:"Plyus Sans";src:url(fonts/PlyusSans-SemiBold.woff) format("woff");font-weight:450 649;font-display:swap}
+@font-face{font-family:"Plyus Sans";src:url(fonts/PlyusSans-Bold.woff) format("woff");font-weight:650 900;font-display:swap}
+@font-face{font-family:"Plyus Sans Display";src:url(fonts/PlyusSansDisplay-Bold.woff) format("woff");font-weight:100 900;font-display:swap}
 :root{
   --ecke:.78; /* Ecken: etwas kleiner, wo der Browser keine Apple-Ecken kann */
   --bg:#000000; --surface:#0b0b0b; --surface-2:#151515; --line:#232323; --line-2:#3a3a3a;
   --fg:#f4f4f4; --muted:#909090; --faint:#5c5c5c; --volt:#ffffff; --ink:#000000; --danger:#ff6b6b;
-  --display:"Plyus Grotesk Titel",Arial,sans-serif;
-  --korn:"Plyus Grotesk Titel",Arial,sans-serif;
-  --body:"Plyus Grotesk","Helvetica Neue",Arial,sans-serif;
-  --mono:"Plyus Grotesk",ui-monospace,Menlo,monospace;
+  --display:"Plyus Sans Display","Helvetica Neue",Arial,sans-serif;
+  --korn:"Plyus Sans Display","Helvetica Neue",Arial,sans-serif;
+  --body:"Plyus Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"Plyus Sans","Helvetica Neue",Arial,sans-serif;
   color-scheme:dark;
 }
 @supports (corner-shape:squircle){:root{--ecke:1.3}} /* Apple-artige, weich auslaufende Ecken */
@@ -31,7 +27,7 @@ input,textarea,select{font:inherit;color:var(--fg)}
 #map{position:absolute;left:0;top:0;width:100%;height:calc(100vh + 120px);height:calc(100lvh + 120px)}
 
 .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-h1{margin:0;font-family:var(--display);font-weight:400;font-size:30px;line-height:1;letter-spacing:.02em}
+h1{margin:0;font-family:var(--display);font-weight:400;font-size:30px;line-height:1;letter-spacing:-.01em}
 
 /* Panel */
 .panel{position:fixed;z-index:5;left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));width:340px;max-height:calc(100% - 32px);display:flex;flex-direction:column;background:rgba(0,0,0,.97);border:1px solid var(--line-2)}
@@ -60,7 +56,7 @@ h1{margin:0;font-family:var(--display);font-weight:400;font-size:30px;line-heigh
 /* Info card */
 .card{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right));top:max(110px,calc(env(safe-area-inset-top) + 110px));width:min(360px,calc(100% - 32px));background:var(--bg);border:1px solid var(--line-2);border-top:2px solid var(--volt);padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .card .row{display:flex;align-items:flex-start;gap:12px}
-.card h2{margin:0;flex:1;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.05;letter-spacing:.02em;overflow-wrap:anywhere}
+.card h2{margin:0;flex:1;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.05;letter-spacing:-.01em;overflow-wrap:anywhere}
 .card p{margin:0;color:#c5c9cf;font-size:14px;white-space:pre-wrap}
 .meta{display:flex;flex-wrap:wrap;gap:6px}
 .meta span{font-family:var(--mono);font-size:11px;letter-spacing:.04em;border:1px solid var(--line-2);padding:2px 6px;color:var(--muted)}

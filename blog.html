@@ -8,7 +8,7 @@
 <meta name="description" content="Berichte und Einordnungen zur Lage an der Front.">
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612021321">
+<link rel="stylesheet" href="style.css?v=202612021329">
 <style>
 /* Blog in Weiß wie die Berichte auf der Startseite: Farben umgedreht */
 :root{--fg:#0a0a0a;--muted:#6b6b6b;--faint:#9a9a9a;--line:#e6e6e6;--line-2:#d4d4d4;--volt:#0a0a0a;--ink:#fff;color-scheme:light}
@@ -116,7 +116,7 @@ article figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corn
 .post p.flimmer{overflow-wrap:normal}
 .flimmer .fz{display:inline-block;text-align:center;overflow:hidden;vertical-align:bottom;white-space:pre}
 </style>
-<script src="lang.js?v=202612021321" defer></script>
+<script src="lang.js?v=202612021329" defer></script>
 </head>
 <body>
 <script>(function(){ try{ const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; if(c <= 4 || m <= 4 || matchMedia("(hover:none),(pointer:coarse)").matches) document.documentElement.classList.add("lite"); }catch(e){} })();</script>
@@ -160,7 +160,7 @@ function asciiStart(){
     const z = RAMPE + ZUF + KANTE; aw = Math.ceil(cw*dpr);
     atlas = document.createElement("canvas"); atlas.width = aw*z.length; atlas.height = Math.ceil(ch*dpr)*3;
     const a = atlas.getContext("2d"); a.textAlign = "center"; a.textBaseline = "middle";
-    a.font = `${Math.round(ch*0.78*dpr)}px "Plyus Grotesk", ui-monospace, monospace`;
+    a.font = `${Math.round(ch*0.78*dpr)}px "Plyus Sans", Arial, sans-serif`;
     for(let i = 0; i < z.length; i++){
       a.fillStyle = "#141414"; a.fillText(z[i], aw*i + aw/2, ch*dpr/2);
       a.fillStyle = "#e01e3c"; a.fillText(z[i], aw*i + aw/2, ch*dpr*1.5);
@@ -408,7 +408,7 @@ function asciiStart(){
   box.addEventListener("pointermove", e=>{ if(e.pointerType !== "mouse") return; const [x, y] = lage(e); box.style.cursor = getroffen(x, y) ? "pointer" : ""; });
   const rs = ()=>{ groesse(); if(still) bild(start + 4000); };
   window.addEventListener("resize", rs);
-  (document.fonts ? document.fonts.load('15px "Plyus Grotesk"') : Promise.resolve()).then(()=>{ groesse(); if(still) bild(start + 4000); else raf = requestAnimationFrame(lauf); });
+  (document.fonts ? document.fonts.load('15px "Plyus Sans"') : Promise.resolve()).then(()=>{ groesse(); if(still) bild(start + 4000); else raf = requestAnimationFrame(lauf); });
   asciiStop = ()=>{ cancelAnimationFrame(raf); zeig.disconnect(); window.removeEventListener("resize", rs); };
 }
 
@@ -494,6 +494,6 @@ addEventListener("hashchange", route); route();
 })();
 
 </script>
-<script src="zaehler.js?v=202612021321" defer></script>
+<script src="zaehler.js?v=202612021329" defer></script>
 </body>
 </html>

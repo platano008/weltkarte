@@ -17,7 +17,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|arsenal)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612021321">
+<link rel="stylesheet" href="style.css?v=202612021329">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -254,7 +254,7 @@ footer a{color:var(--muted)}
 
 /* ===== Stil: schwarz-weiss, gekörnt ===== */
 .hero h1,.band h2,.stat b,.f h3,.row .a{font-family:var(--korn)}
-.hero h1{font-family:"Plyus Korn Gross",var(--korn)}
+.hero h1{font-family:var(--korn)}
 .wm{display:flex;align-items:flex-start;gap:clamp(10px,2vw,28px)}
 .wm-plus{flex:none;width:auto;height:clamp(72px,14.5vw,188px);margin-top:calc(18px - .02em);font-size:clamp(84px,17vw,220px);animation:plusin 1.3s cubic-bezier(.2,.8,.2,1) .7s both}
 @keyframes plusin{from{opacity:0;transform:scale(.4) rotate(-90deg)}}
@@ -359,7 +359,7 @@ a.gate:hover .gv svg{transform:scale(1.035)}
 /* Drohnenbild: zwei Länder, wenige Flugbahnen nacheinander */
 .gd-ua{fill:#1b1b1b;stroke:#f2f2f2;stroke-width:2;stroke-linejoin:round}
 .gd-ru{fill:rgba(194,29,46,.13);stroke:#b23a47;stroke-width:1.6;stroke-linejoin:round}
-.gd-n{font:400 34px "Plyus Korn","Plyus",sans-serif;letter-spacing:.06em;fill:#f2f2f2}
+.gd-n{font:700 34px var(--korn);letter-spacing:.06em;fill:#f2f2f2}
 .gd-n.ru{fill:#d06a75}
 .gd-b{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1;opacity:.9;animation:gdb 24s linear var(--w) infinite both}
 
@@ -912,8 +912,8 @@ html.lite .tick div{animation-duration:70s}
 #chg .row.getroffen,#chg.xp-an .row.getroffen{animation:getroffen .7s cubic-bezier(.3,.7,.4,1)}
 @keyframes getroffen{0%{background:rgba(255,150,60,.35);transform:translateY(3px)}30%{transform:translateY(-2px)}100%{background:transparent;transform:none}}
 </style>
-<script src="lang.js?v=202612021321" defer></script>
-<script src="beta.js?v=202612021321"></script>
+<script src="lang.js?v=202612021329" defer></script>
+<script src="beta.js?v=202612021329"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1768,7 +1768,7 @@ function flimmern(root){
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="fz-bild.js?v=202612021321"></script>
+<script src="fz-bild.js?v=202612021329"></script>
 <script>
 /* Arsenal: je sechs Beispiele für die Ukraine und Russland, umschaltbar. Erst die gezeichnete Ansicht, dann – wenn frei lizenziert vorhanden –
    das Titelbild des Wikipedia-Artikels (Fotograf und Lizenz im Steckbrief). */
@@ -1819,10 +1819,10 @@ function flimmern(root){
   io.observe(box);
   /* Fahrzeugliste (200 KB) erst laden, wenn der Abschnitt in die Nähe kommt */
   const vorab = new IntersectionObserver(es=>{ if(!es.some(e=>e.isIntersecting)) return; vorab.disconnect();
-    fetch("daten/fahrzeuge.json?v=202612021321").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
+    fetch("daten/fahrzeuge.json?v=202612021329").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
   vorab.observe(sek);
 })();
 </script>
-<script src="zaehler.js?v=202612021321" defer></script>
+<script src="zaehler.js?v=202612021329" defer></script>
 </body>
 </html>
