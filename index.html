@@ -17,7 +17,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|arsenal)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612041052">
+<link rel="stylesheet" href="style.css?v=202612041215">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -48,7 +48,6 @@ a{color:inherit}
 .tilt{position:absolute;inset:0;transform-style:preserve-3d;opacity:0;will-change:transform}
 .tilt.on{opacity:1;animation:flyin 2.4s cubic-bezier(.16,.8,.2,1) both}
 .tilt.done{animation:none;opacity:1;will-change:auto}
-.tilt.live{will-change:transform;transform:rotateX(calc(var(--ty,0)*-2.2deg)) rotateY(calc(var(--tx,0)*3.2deg));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 @keyframes flyin{from{opacity:0;transform:rotateX(62deg) rotateZ(-14deg) scale(.62) translate3d(6%,18%,0)}35%{opacity:1}to{opacity:1;transform:none}}
 #viz{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 /* Radar: dreht sich um den Schwerpunkt der Front (nur transform, läuft auf der Grafikkarte) */
@@ -466,6 +465,15 @@ footer .mark{height:22px}
 @keyframes glimmen{to{opacity:.45}}
 /* Pfeil des Vorstoßes: liegt knapp über der Karte und wächst */
 .pfeil{width:0;height:0;transform-origin:0 0}
+.dflug{width:0;height:0;transform-style:preserve-3d}
+.dflug svg{position:absolute;left:0;bottom:0;overflow:visible;transform-origin:0 100%;transform:rotateX(-90deg)}
+.dflug path{fill:none;stroke:var(--c);stroke-linecap:round}
+.dflug .sp{stroke-width:1.2;opacity:.32;stroke-dasharray:.006 .012}
+.dflug .gl,.dflug .kp{stroke-dasharray:.2 1.2;animation:flug var(--d) linear var(--w) infinite both}
+.dflug .gl{stroke-width:6;opacity:.28}
+.dflug .kp{stroke-width:2.8}
+@keyframes flug{from{stroke-dashoffset:.2}to{stroke-dashoffset:-1}}
+html.lite .dflug{display:none}
 .pfeil b{position:absolute;left:0;top:-3.5px;width:var(--l);height:7px;background:#e23a50;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);transform-origin:0 50%;animation:pfw 5.4s cubic-bezier(.5,0,.2,1) var(--w) infinite both}
 .pfeil i{position:absolute;left:0;top:-9px;width:16px;height:18px;background:#e23a50;clip-path:polygon(0 0,100% 50%,0 100%);animation:pfk 5.4s cubic-bezier(.5,0,.2,1) var(--w) infinite both}
 .pfeil.ua b{background:#2f7fe0}.pfeil.ua i{background:#2f7fe0}
@@ -569,7 +577,7 @@ a.akte:hover{border-color:#fff;transform:translateX(6px)}
   -webkit-mask-image:radial-gradient(ellipse 42% 42% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 42% 42% at 50% 50%,#000 55%,transparent 100%)}
 .nb.an{opacity:1}
 .nb-l{fill:none;stroke:rgba(255,255,255,.34);stroke-width:1.4;stroke-linejoin:round}
-.nb-p{fill:none;stroke:rgba(255,255,255,.14);stroke-width:.8;stroke-linejoin:round;stroke-dasharray:3 3}
+.nb-p{fill:none;stroke:#4a4a4a;stroke-width:1;stroke-linejoin:round}
 .nb-n{fill:rgba(255,255,255,.42);font:600 15px "IBM Plex Mono",monospace;letter-spacing:.42em;text-anchor:middle}
 .nb-n.gross{font-size:30px;letter-spacing:.6em;fill:rgba(255,255,255,.36)}
 .nb-n.meer{font-style:italic;font-weight:400;font-size:13px;letter-spacing:.3em;fill:rgba(140,170,200,.55)}
@@ -912,8 +920,8 @@ html.lite .tick div{animation-duration:70s}
 #chg .row.getroffen,#chg.xp-an .row.getroffen{animation:getroffen .7s cubic-bezier(.3,.7,.4,1)}
 @keyframes getroffen{0%{background:rgba(255,150,60,.35);transform:translateY(3px)}30%{transform:translateY(-2px)}100%{background:transparent;transform:none}}
 </style>
-<script src="lang.js?v=202612041052" defer></script>
-<script src="beta.js?v=202612041052"></script>
+<script src="lang.js?v=202612041215" defer></script>
+<script src="beta.js?v=202612041215"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1154,6 +1162,20 @@ function drawViz(imp, recent){
         const tx = k.p[0] + s*k.nx*(L + ab), ty = k.p[1] + s*k.ny*(L + ab), th = Math.atan2(-s*k.ny, -s*k.nx)*180/Math.PI;
         const a = div("pfeil" + (ua ? " ua" : ""), `left:${tx.toFixed(1)}px;top:${ty.toFixed(1)}px;--l:${(L-9).toFixed(0)}px;--w:${(i*0.55 % 4.4).toFixed(2)}s;transform:translateZ(${ua ? 9 : 21}px) rotate(${th.toFixed(1)}deg)`); a.innerHTML = "<b></b><i></i>"; });
     }
+    /* Drohnen: bunte Flugbahnen in der Luft (frei gewählte Strecken, keine Lageangabe). Jede Bahn steht als
+       senkrechte Fläche über ihrer Strecke, darauf läuft ein Leuchtpunkt den Bogen entlang. */
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const FARBEN = ["#ff4fd8", "#36f1ff", "#ffe14a", "#7dff6a", "#ff8a3d", "#a77bff"];
+      const STRECKEN = [[[36.6,50.6],[30.52,50.45]], [[39.7,47.2],[35.05,48.46]], [[33.5,45.1],[30.72,46.48]], [[34.4,53.2],[31.3,51.5]],
+        [[34.8,50.9],[39.2,51.66]], [[35.14,47.84],[37.77,44.72]], [[36.2,51.7],[34.55,49.59]], [[36.23,49.99],[36.6,50.6]],
+        [[38.2,46.05],[33.4,47.9]], [[32,46.97],[33.52,44.6]]];
+      STRECKEN.slice(0, mob ? 5 : STRECKEN.length).forEach(([a, b], i)=>{
+        const A = P(a), B = P(b), L = Math.hypot(B[0]-A[0], B[1]-A[1]), h = Math.min(110, 24 + L*.2), w = Math.atan2(B[1]-A[1], B[0]-A[0])*180/Math.PI;
+        const bahn = `M0 ${h.toFixed(1)}Q${(L/2).toFixed(1)} ${(-h*.9).toFixed(1)} ${L.toFixed(1)} ${h.toFixed(1)}`;
+        const n = div("dflug", `left:${A[0].toFixed(1)}px;top:${A[1].toFixed(1)}px;transform:rotateZ(${w.toFixed(1)}deg);--c:${FARBEN[i % FARBEN.length]};--d:${(3.6 + i*.7 % 2.6).toFixed(2)}s;--w:${(3.6 + i*.55).toFixed(2)}s`);
+        n.innerHTML = `<svg width="${L.toFixed(1)}" height="${h.toFixed(1)}" viewBox="0 0 ${L.toFixed(1)} ${h.toFixed(1)}">` + ["sp", "gl", "kp"].map(k=>`<path class="${k}" pathLength="1" d="${bahn}"/>`).join("") + "</svg>";
+      });
+    }
     /* Kamera: Die Drehung um die Front läuft vom ersten Bild an gleichmässig. Kippen und Heranfahren kommen weich dazu,
        danach senkt und hebt sich die Kamera langsam. So gibt es zwischen Anflug und Kreisen keinen Ruck. */
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches && "animate" in Element.prototype){
@@ -1176,13 +1198,6 @@ function drawViz(imp, recent){
   /* Selbsttest: läuft es nach dem Einflug nicht flüssig, werden die Dauer-Effekte abgeschaltet */
   setTimeout(()=>{ if(document.hidden) return; let n = 0; const t0 = performance.now();
     (function tick(t){ n++; if(t - t0 < 1600) requestAnimationFrame(tick); else if(n / ((t - t0)/1000) < 42){ document.querySelector(".hero").classList.add("lite"); document.documentElement.classList.add("lite"); } })(t0); }, 3200);
-  /* nach dem Einflug: leichtes Mitkippen mit der Maus (nur mit Maus, nicht am Handy) */
-  if(matchMedia("(hover:hover) and (pointer:fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches){
-    setTimeout(()=>{ tilt.classList.add("live"); let raf = 0, mx = 0, my = 0; const hero = document.querySelector(".hero");
-      hero.addEventListener("mousemove", e=>{ const r = hero.getBoundingClientRect(); mx = (e.clientX-r.left)/r.width*2-1; my = (e.clientY-r.top)/r.height*2-1;
-        if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; tilt.style.setProperty("--tx", mx.toFixed(3)); tilt.style.setProperty("--ty", my.toFixed(3)); }); });
-      hero.addEventListener("mouseleave", ()=>{ tilt.style.setProperty("--tx", 0); tilt.style.setProperty("--ty", 0); }); }, 2600);
-  }
 }
 /* Animationen anhalten, wenn der Kopfbereich nicht sichtbar ist (spart Akku) */
 
@@ -1768,7 +1783,7 @@ function flimmern(root){
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="fz-bild.js?v=202612041052"></script>
+<script src="fz-bild.js?v=202612041215"></script>
 <script>
 /* Arsenal: je sechs Beispiele für die Ukraine und Russland, umschaltbar. Erst die gezeichnete Ansicht, dann – wenn frei lizenziert vorhanden –
    das Titelbild des Wikipedia-Artikels (Fotograf und Lizenz im Steckbrief). */
@@ -1819,10 +1834,10 @@ function flimmern(root){
   io.observe(box);
   /* Fahrzeugliste (200 KB) erst laden, wenn der Abschnitt in die Nähe kommt */
   const vorab = new IntersectionObserver(es=>{ if(!es.some(e=>e.isIntersecting)) return; vorab.disconnect();
-    fetch("daten/fahrzeuge.json?v=202612041052").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
+    fetch("daten/fahrzeuge.json?v=202612041215").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
   vorab.observe(sek);
 })();
 </script>
-<script src="zaehler.js?v=202612041052" defer></script>
+<script src="zaehler.js?v=202612041215" defer></script>
 </body>
 </html>
