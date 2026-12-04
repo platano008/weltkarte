@@ -17,7 +17,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|arsenal)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612041417">
+<link rel="stylesheet" href="style.css?v=202612041436">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -169,8 +169,8 @@ section.blk{padding:72px 0 8px}
 /* Satellitenbild (Esri) unter den neuesten Veränderungen, über die ganze Breite, zu den Rändern ins Schwarze verblendet */
 #lage{position:relative;isolation:isolate}
 #lage .chg{margin-bottom:34px}
-/* Neueste Eroberung als digitaler 3D-Berg: Front läuft über den Berg und rückt vor, ein Strich führt zur Beschriftung */
-.berg{position:relative;display:block;height:clamp(300px,42vw,480px);margin:0 0 30px;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:calc(24px * var(--ecke,1))!important;corner-shape:squircle;
+/* Neueste Veränderungen als Kameraflug über die Lagekarte, über die ganze Breite und zu den Rändern ins Schwarze verblendet */
+.berg{position:relative;display:block;height:clamp(420px,58vw,780px);margin:0 calc(50% - 50vw) 30px;overflow:hidden;border:0;border-radius:0!important;
   background:radial-gradient(ellipse 70% 60% at 50% 58%,#0d1218 0%,#05070a 60%,#000 100%);color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .berg{perspective:1300px;perspective-origin:50% 64%}
 .b-ebene{position:absolute;transform-style:preserve-3d;transform:rotateX(calc(var(--a,40)*1deg)) rotateZ(calc(var(--r,0)*1deg))}
@@ -180,7 +180,7 @@ section.blk{padding:72px 0 8px}
 .b-ebene .v-uafront{stroke-dasharray:none;stroke-width:7}
 .b-ebene .v-front{stroke-width:2}
 .b-ebene .nb-l{stroke:rgba(255,255,255,.2)}
-.berg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000 0%,rgba(0,0,0,.6) 16%,transparent 42%),radial-gradient(ellipse 75% 85% at 50% 62%,transparent 55%,#000 100%)}
+.berg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000 0%,#000 8%,rgba(0,0,0,.5) 22%,transparent 40%,transparent 82%,#000 100%),linear-gradient(90deg,#000,transparent 12%,transparent 88%,#000)}
 .b-gew{fill:#ff3b52;fill-opacity:.55;stroke:#fff;stroke-opacity:.5;stroke-width:1}
 .b-gew.an{fill-opacity:.9;stroke-opacity:1;stroke-width:2}
 .b-mast{position:absolute;z-index:1;left:50%;top:64%;width:0;height:0;pointer-events:none}
@@ -944,8 +944,8 @@ html.lite .tick div{animation-duration:70s}
 #chg .row.getroffen,#chg.xp-an .row.getroffen{animation:getroffen .7s cubic-bezier(.3,.7,.4,1)}
 @keyframes getroffen{0%{background:rgba(255,150,60,.35);transform:translateY(3px)}30%{transform:translateY(-2px)}100%{background:transparent;transform:none}}
 </style>
-<script src="lang.js?v=202612041417" defer></script>
-<script src="beta.js?v=202612041417"></script>
+<script src="lang.js?v=202612041436" defer></script>
+<script src="beta.js?v=202612041436"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1481,7 +1481,7 @@ function berg(items){
   const UEBER = {cx:W/2, cy:H/2, v:W*1.15, a:36, r:0};
   /* Ebene so gross, dass sie den gekippten Ausschnitt füllt; die Kamera schaut auf ihren Mittelpunkt */
   let bw = 0, bh = 0, PW = 0;
-  function groesse(){ bw = box.clientWidth; bh = box.clientHeight; PW = Math.round(Math.max(bw*1.9, bh*2.8));
+  function groesse(){ bw = box.clientWidth; bh = box.clientHeight; PW = Math.round(Math.max(bw*2.2, bh*3.6));
     Object.assign(ebene.style, {width:PW + "px", height:PW + "px", left:(bw/2 - PW/2).toFixed(0) + "px", top:(bh*.64 - PW/2).toFixed(0) + "px"});
     mh = Math.max(50, Math.min(150, bh*.64 - 100)); box.style.setProperty("--mh", mh.toFixed(0) + "px"); }
   let vb = "";
@@ -1793,7 +1793,7 @@ function flimmern(root){
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="fz-bild.js?v=202612041417"></script>
+<script src="fz-bild.js?v=202612041436"></script>
 <script>
 /* Arsenal: je sechs Beispiele für die Ukraine und Russland, umschaltbar. Erst die gezeichnete Ansicht, dann – wenn frei lizenziert vorhanden –
    das Titelbild des Wikipedia-Artikels (Fotograf und Lizenz im Steckbrief). */
@@ -1844,10 +1844,10 @@ function flimmern(root){
   io.observe(box);
   /* Fahrzeugliste (200 KB) erst laden, wenn der Abschnitt in die Nähe kommt */
   const vorab = new IntersectionObserver(es=>{ if(!es.some(e=>e.isIntersecting)) return; vorab.disconnect();
-    fetch("daten/fahrzeuge.json?v=202612041417").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
+    fetch("daten/fahrzeuge.json?v=202612041436").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
   vorab.observe(sek);
 })();
 </script>
-<script src="zaehler.js?v=202612041417" defer></script>
+<script src="zaehler.js?v=202612041436" defer></script>
 </body>
 </html>
