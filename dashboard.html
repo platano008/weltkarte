@@ -7,13 +7,13 @@
 <title>Plyus · Editor</title>
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612040721">
+<link rel="stylesheet" href="style.css?v=202612040737">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612040721"></script>
-<link rel="stylesheet" href="verwaltung.css?v=202612040721">
-<link rel="stylesheet" href="bogen.css?v=202612040721">
+<script defer src="karte.js?v=202612040737"></script>
+<link rel="stylesheet" href="verwaltung.css?v=202612040737">
+<link rel="stylesheet" href="bogen.css?v=202612040737">
 <style>
 /* Editor (früher Dashboard): helle Glas-Kacheln über der echten Karte. Die Karte selbst ist anklickbar und führt in den Karten-Editor. */
 html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
@@ -68,7 +68,7 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 @media (prefers-reduced-motion:reduce){.neu-menue,.neu-menue .zeile,.plus i{transition:none!important}}
 .plus b{font-size:15px;white-space:nowrap}
 .kopf-d .luft{flex:1}
-.punktknopf{width:52px;height:52px;padding:0;flex:none;border-color:var(--rand);background:var(--glas);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);box-shadow:var(--glas-licht),var(--glas-schatten)}
+.punktknopf{width:52px;height:52px;padding:0;flex:none;border-color:transparent;background:var(--glas-fl);-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter);box-shadow:var(--glas-licht),var(--glas-schatten)}
 .punktknopf:hover{background:rgba(255,255,255,.2)}
 .plus{position:relative;z-index:2}
 .neu-menue{position:absolute;left:0;top:0;z-index:1;width:min(360px,calc(100vw - 32px));padding:62px 8px 8px;display:grid;gap:4px;
@@ -174,12 +174,11 @@ a.eintrag:hover{background:rgba(255,255,255,.13)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:50;transform:translate(-50%,20px);opacity:0;background:#fff;color:#000;font-weight:600;font-size:14px;transition:.25s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @keyframes rein{from{opacity:0;transform:translateY(14px)}}
-/* ---------- Milchglas: kaum eigene Farbe, stark weichgezeichnet – die Farben der Karte darunter scheinen durch ---------- */
-:root{--glas:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07) 55%,rgba(255,255,255,.13));--rand:rgba(255,255,255,.3)}
-.glas{-webkit-backdrop-filter:blur(38px) saturate(1.9) brightness(.92);backdrop-filter:blur(38px) saturate(1.9) brightness(.92);text-shadow:0 1px 10px rgba(0,0,0,.25)}
+/* ---------- Liquid Glass (verwaltung.css): etwas dunkler getönt, damit die Schrift über der hellen Karte lesbar bleibt ---------- */
+:root{--glas-tint:rgba(10,12,16,.22)}
 .eintrag,.st-zahlen div{background:rgba(255,255,255,.09)}
 a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
-.plus{background:rgba(10,10,12,.7);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}
+.plus{background:rgba(10,10,12,.62);-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter)}
 @media (max-width:520px){.kachel{padding:14px}.eintrag .acts .knopf span{display:none}}
 @media (prefers-reduced-motion:reduce){.tor-box,.kachel{animation:none}}
 </style>
@@ -262,8 +261,8 @@ a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="lagebild.js?v=202612040721"></script>
-<script src="bogen.js?v=202612040721"></script>
+<script src="lagebild.js?v=202612040737"></script>
+<script src="bogen.js?v=202612040737"></script>
 <script>
 /* Dashboard: erst der GitHub-Schlüssel, dann alles auf einen Blick – Veränderungen nach Monaten, Blog und Statistik über der Karte.
    Über „+“ geht es zu einem neuen Blog-Eintrag, neuen Visuals oder in den Karten-Editor. */
