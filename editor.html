@@ -12,11 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612040747">
-<link rel="stylesheet" href="verwaltung.css?v=202612040747">
+<link rel="stylesheet" href="style.css?v=202612041052">
+<link rel="stylesheet" href="verwaltung.css?v=202612041052">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script src="karte.js?v=202612040747"></script>
+<script defer src="glas.js?v=202612041052"></script>
+<script src="karte.js?v=202612041052"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -171,7 +172,7 @@ body.ed-liste .panel .mehr{display:block}
 .log-n small{display:block;font-family:var(--mono);font-size:10px;color:#8d8d8d;letter-spacing:.06em}
 .log-row.alt .log-n{color:#9a9a9a}
 /* ===== Glas-Stil (wie die Tools auf der Karte): runde, leicht durchsichtige Leisten und Fenster ===== */
-.panel,.savebox,.pop,.ptbar,.card,.shot-in{border:1px solid transparent!important;border-radius:calc(var(--rund) * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas-fl)!important;-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter);box-shadow:var(--glas-licht),0 18px 44px -22px rgba(0,0,0,.9)}
+.panel,.savebox,.pop,.ptbar,.card,.shot-in{border:1px solid transparent!important;border-radius:calc(var(--rund) * var(--ecke,1))!important;corner-shape:squircle;background:var(--glanz,linear-gradient(#0000,#0000)) padding-box,var(--glas-fl)!important;-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter);box-shadow:var(--glas-licht),0 18px 44px -22px rgba(0,0,0,.9)}
 .panel{overflow:hidden auto}
 .card{border-top:1px solid var(--rand)!important}
 .hist button,.pop-x{border:1px solid transparent!important;border-radius:999px!important;background:var(--glas-fl)!important;-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter)}

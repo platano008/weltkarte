@@ -7,13 +7,13 @@
 <title>Plyus · Editor</title>
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612040747">
+<link rel="stylesheet" href="style.css?v=202612041052">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612040747"></script>
-<link rel="stylesheet" href="verwaltung.css?v=202612040747">
-<link rel="stylesheet" href="bogen.css?v=202612040747">
+<script defer src="karte.js?v=202612041052"></script>
+<link rel="stylesheet" href="verwaltung.css?v=202612041052">
+<link rel="stylesheet" href="bogen.css?v=202612041052">
 <style>
 /* Editor (früher Dashboard): helle Glas-Kacheln über der echten Karte. Die Karte selbst ist anklickbar und führt in den Karten-Editor. */
 html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
@@ -177,8 +177,12 @@ a.eintrag:hover{background:rgba(255,255,255,.13)}
 /* ---------- Liquid Glass (verwaltung.css): etwas dunkler getönt, damit die Schrift über der hellen Karte lesbar bleibt ---------- */
 :root{--glas-tint:rgba(10,12,16,.22)}
 /* Knöpfe wie im Liquid-Glass-Kit: Glaspillen, Hauptknöpfe farbig (Plyus-Rot), runde Knöpfe als milchige Glaskugeln */
-.knopf{border:1px solid transparent;background:var(--knopf-fl);box-shadow:var(--knopf-licht);transition:transform .25s cubic-bezier(.3,1.5,.5,1),filter .2s}
-.knopf:hover{background:var(--knopf-fl);filter:brightness(1.18);transform:translateY(-1px)}
+.knopf{border:1px solid transparent;background:var(--glanz) padding-box,var(--knopf-fl);box-shadow:var(--knopf-licht);transition:transform .25s cubic-bezier(.3,1.5,.5,1),filter .2s}
+.knopf:hover{filter:brightness(1.18);transform:translateY(-1px)}
+/* Konto und Website: zwei Knöpfe in einer gemeinsamen Glaskapsel (wie eine Gruppe in Apples Glas-Werkzeugleiste) */
+.glas-gruppe{display:flex;gap:2px;padding:4px;border:1px solid transparent;border-radius:999px!important;background:var(--glanz) padding-box,var(--glas-fl);-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter);box-shadow:var(--glas-licht),var(--glas-schatten)}
+.glas-gruppe .punktknopf{width:44px;height:44px;color:#fff;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .3s cubic-bezier(.3,1.6,.5,1),background .2s,color .2s}
+.glas-gruppe .punktknopf:hover,.glas-gruppe .punktknopf:focus-visible{color:#15161a;filter:none;background:radial-gradient(120% 120% at 30% 20%,#fff,rgba(232,235,242,.85) 65%) padding-box,var(--glas-kante) border-box;box-shadow:inset 0 -3px 6px -2px rgba(120,130,160,.35),0 8px 14px -8px rgba(0,0,0,.6)}
 .knopf.hell,.knopf.hell:hover{color:#fff;background:linear-gradient(180deg,rgba(255,96,116,.95),rgba(214,34,62,.88)) padding-box,var(--glas-kante) border-box;
   box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -3px 6px -2px rgba(120,0,20,.35),0 14px 26px -12px rgba(255,59,85,.65)}
 .knopf.rot{color:#ffb3bd}
@@ -229,8 +233,10 @@ a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
   <header class="kopf-d">
     <button class="knopf plus" id="plus" aria-expanded="false" aria-controls="neuMenue" title="Neu erstellen"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><b>Neu erstellen</b></button>
     <span class="luft"></span>
+    <div class="glas-gruppe" role="group" aria-label="Konto und Website">
     <button class="knopf rund punktknopf" id="abmelden" title="Schlüssel entfernen" aria-label="Schlüssel entfernen"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></button>
     <a class="knopf rund punktknopf" href="./" title="Zur Website" aria-label="Zur Website"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a>
+    </div>
     <nav class="neu-menue glas" id="neuMenue" aria-hidden="true">
       <a class="zeile" style="--i:0" tabindex="-1" href="blog-editor.html#neu"><i><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8.5 12h7M8.5 16h5"/></svg></i><span><b>Neuer Blog-Eintrag</b><small>Leer anfangen</small></span></a>
       <a class="zeile" style="--i:1" tabindex="-1" href="editor.html#visuals"><i><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg></i><span><b>Neue Visuals</b><small>Bild oder Wochenvideo der Karte</small></span></a>
@@ -275,8 +281,9 @@ a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="lagebild.js?v=202612040747"></script>
-<script src="bogen.js?v=202612040747"></script>
+<script src="glas.js?v=202612041052"></script>
+<script src="lagebild.js?v=202612041052"></script>
+<script src="bogen.js?v=202612041052"></script>
 <script>
 /* Dashboard: erst der GitHub-Schlüssel, dann alles auf einen Blick – Veränderungen nach Monaten, Blog und Statistik über der Karte.
    Über „+“ geht es zu einem neuen Blog-Eintrag, neuen Visuals oder in den Karten-Editor. */
