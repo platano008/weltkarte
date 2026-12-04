@@ -17,7 +17,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|arsenal)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612041221">
+<link rel="stylesheet" href="style.css?v=202612041235">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -46,16 +46,15 @@ a{color:inherit}
 /* Lagebild: fliegt schräg in 3D herein, folgt danach leicht der Maus */
 #vizbox{position:absolute;right:0;top:50%;width:min(76%,1180px);aspect-ratio:3/2;transform:translateY(-50%);perspective:1400px}
 .tilt{position:absolute;inset:0;transform-style:preserve-3d;opacity:0;will-change:transform}
-.tilt.on{opacity:1;animation:flyin 2.4s cubic-bezier(.16,.8,.2,1) both}
+.tilt.on{opacity:1;animation:flyin .5s ease both}
 .tilt.done{animation:none;opacity:1;will-change:auto}
-@keyframes flyin{from{opacity:0;transform:rotateX(62deg) rotateZ(-14deg) scale(.62) translate3d(6%,18%,0)}35%{opacity:1}to{opacity:1;transform:none}}
+@keyframes flyin{from{opacity:0}to{opacity:1}}
 #viz{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 /* Radar: dreht sich um den Schwerpunkt der Front (nur transform, läuft auf der Grafikkarte) */
 .radar{position:absolute;width:56%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:0;animation:fadeIn 1.4s 3.2s both}
 .radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,59,82,0) 0deg,rgba(255,59,82,0) 300deg,rgba(255,59,82,.20) 357deg,rgba(255,120,135,.55) 360deg);-webkit-mask:radial-gradient(circle,transparent 0,#000 1%,#000 62%,transparent 70%);mask:radial-gradient(circle,transparent 0,#000 1%,#000 62%,transparent 70%);animation:spin 7s linear infinite;will-change:transform}
 .radar::after{content:"";position:absolute;inset:19%;border-radius:50%;border:1px solid rgba(255,255,255,.08);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes flyin2{from{opacity:0;transform:scale(1.3) translateY(7%)}to{opacity:1;transform:none}}
 @keyframes ping{from{transform:scale(.15);opacity:1}to{transform:scale(1.7);opacity:0}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .scan{position:absolute;top:0;bottom:0;left:0;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.045),transparent);animation:scan 11s linear infinite;will-change:transform}
@@ -74,6 +73,8 @@ a{color:inherit}
 .v-ru{fill:#c21d2e;fill-opacity:.34;animation:fadeIn 1.4s 2s both}
 .v-front{fill:none;stroke:#e0485a;stroke-width:1.6;stroke-linejoin:round;stroke-dasharray:1;animation:draw 2.6s cubic-bezier(.6,0,.2,1) 2s both}
 .v-glow{fill:none;stroke:#ff3b52;stroke-opacity:.14;stroke-width:7;stroke-linejoin:round;animation:fadeIn 1.2s 4.2s both}
+.v-uafront{fill:none;stroke:#3d8bff;stroke-width:6;stroke-linejoin:round;stroke-dasharray:1;animation:draw 2.6s cubic-bezier(.6,0,.2,1) 2.3s both}
+.v-uaglow{fill:none;stroke:#2f7bff;stroke-opacity:.2;stroke-width:16;stroke-linejoin:round;animation:fadeIn 1.2s 4.4s both}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .v-unit{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes pop{from{opacity:0;transform:scale(0) rotate(45deg)}}
@@ -96,8 +97,8 @@ a{color:inherit}
 .lite .radar,.lite .ov .run,.lite .scan,.radar,.ov .run,.v-ret,.hero .hud,.hero .brk{display:none}
 .v-callg{animation:fadeIn .7s 5.9s both}
 /* nach dem Intro: Einmal-Animationen ablegen, damit nichts mehr mitgerechnet wird */
-.settled .v-ua,.settled .v-front,.settled .v-gz,.settled .v-ru,.settled .v-glow,.settled .v-unit,.settled .v-chg,.settled .v-callg,.settled .v-ret{animation:none}
-.settled .v-ua,.settled .v-front{stroke-dasharray:none}
+.settled .v-ua,.settled .v-front,.settled .v-uafront,.settled .v-uaglow,.settled .v-gz,.settled .v-ru,.settled .v-glow,.settled .v-unit,.settled .v-chg,.settled .v-callg,.settled .v-ret{animation:none}
+.settled .v-ua,.settled .v-front,.settled .v-uafront{stroke-dasharray:none}
 .v-call{stroke:#f2f3f5;stroke-width:1;fill:none}
 .v-callt{fill:#f2f3f5;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.06em}
 .v-calls{fill:#8b9099;font:10px "IBM Plex Mono",monospace;letter-spacing:.08em}
@@ -243,7 +244,6 @@ footer a{color:var(--muted)}
   #vizbox{width:200%;right:-22%;top:-2%;transform:none;perspective:none}
   /* Handy: gleiche Abfolge, aber ohne 3D-Kippen und mit einfachem Radar-Ping statt drehendem Kegel (schont Akku und Grafik) */
   .tilt{will-change:auto}
-  .tilt.on{animation:flyin2 1.7s cubic-bezier(.16,.8,.2,1) both}
   .radar::before{background:none;-webkit-mask:none;mask:none;inset:32%;border:1px solid rgba(255,96,116,.6);animation:ping 3.4s ease-out 3.2s infinite backwards}
   .radar::after{display:none}
   .hud{display:none}
@@ -452,6 +452,23 @@ footer .mark{height:22px}
 /* Verbände: Stab mit Zeichen, zum Betrachter gedreht */
 .mast{width:0;height:0;transform-style:preserve-3d;transform:rotateZ(15deg)}
 .mast .st{position:absolute;left:-1px;bottom:0;width:2px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(0deg,rgba(255,255,255,.75),rgba(255,255,255,.15));animation:hoch .7s cubic-bezier(.2,1.5,.4,1) both}
+.mast.stadt .st{width:2px;background:linear-gradient(0deg,#fff,rgba(255,255,255,.35))}
+.ort{width:0;height:0}
+.ort::before,.ort::after{content:"";position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+.ort::before{width:9px;height:9px;background:#fff;box-shadow:0 0 12px 2px rgba(255,255,255,.55)}
+.ort::after{width:30px;height:30px;border:1.5px solid rgba(255,255,255,.7)}
+.kopf .sn{position:absolute;left:0;bottom:4px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:5px 10px 5px 8px;background:#000;border:1px solid rgba(255,255,255,.6);
+  font:700 13px/1 var(--display);letter-spacing:.2em;text-transform:uppercase;color:#fff;white-space:nowrap}
+.kopf .sn::before{content:"";width:7px;height:7px;background:#fff}
+.kopf .sn i{display:none;width:0;height:0;border-left:8px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent;transform:rotate(var(--pw,0rad))}
+.kopf.rand .sn{opacity:.8}
+.kopf.rand .sn::before{display:none}
+.kopf.rand .sn i{display:block}
+.welle{width:0;height:0}
+.welle::before,.welle::after{content:"";position:absolute;left:-260px;top:-260px;width:520px;height:520px;border-radius:50%;opacity:0;
+  border:2px solid rgba(255,90,110,.95);box-shadow:0 0 30px rgba(255,60,80,.55),inset 0 0 30px rgba(255,60,80,.35);animation:welle 2s cubic-bezier(.1,.7,.3,1) var(--w) both}
+.welle::after{border-color:rgba(255,255,255,.9);box-shadow:0 0 24px rgba(255,255,255,.4);animation-delay:calc(var(--w) + .22s)}
+@keyframes welle{from{transform:scale(.02);opacity:1}60%{opacity:.6}to{transform:scale(1.9);opacity:0}}
 @keyframes hoch{from{transform:rotateX(-90deg) scaleY(0)}}
 .mast .st{transform-style:preserve-3d}
 .mast b{position:absolute;left:50%;bottom:100%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(var(--kipp,48deg))}
@@ -465,16 +482,6 @@ footer .mark{height:22px}
 @keyframes glimmen{to{opacity:.45}}
 /* Pfeil des Vorstoßes: liegt knapp über der Karte und wächst */
 .pfeil{width:0;height:0;transform-origin:0 0}
-.dflug{width:0;height:0;transform-style:preserve-3d}
-.dflug svg{position:absolute;left:0;bottom:0;overflow:visible;transform-origin:0 100%;transform:rotateX(-90deg)}
-.dflug path{fill:none;stroke:var(--c);stroke-linecap:round}
-.dflug .sp{stroke-width:1.2;opacity:.32;stroke-dasharray:.006 .012}
-.dflug .gl,.dflug .kp{stroke-dasharray:.2 1.2;animation:flug var(--d) linear var(--w) infinite both}
-.dflug .gl{stroke-width:6;opacity:.28}
-.dflug .kp{stroke-width:2.8}
-@keyframes flug{from{stroke-dashoffset:.2}to{stroke-dashoffset:-1}}
-html.lite .dflug .gl{display:none}
-html.lite .dflug .kp{stroke-width:3.4}
 .pfeil b{position:absolute;left:0;top:-3.5px;width:var(--l);height:7px;background:#e23a50;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);transform-origin:0 50%;animation:pfw 5.4s cubic-bezier(.5,0,.2,1) var(--w) infinite both}
 .pfeil i{position:absolute;left:0;top:-9px;width:16px;height:18px;background:#e23a50;clip-path:polygon(0 0,100% 50%,0 100%);animation:pfk 5.4s cubic-bezier(.5,0,.2,1) var(--w) infinite both}
 .pfeil.ua b{background:#2f7fe0}.pfeil.ua i{background:#2f7fe0}
@@ -584,7 +591,7 @@ a.akte:hover{border-color:#fff;transform:translateX(6px)}
 .nb-n.meer{font-style:italic;font-weight:400;font-size:13px;letter-spacing:.3em;fill:rgba(140,170,200,.55)}
 /* Anfang flüssig: in der großen Kartengrafik läuft nichts mehr einzeln, sie wird als Ganzes eingeblendet */
 #viz *{animation:none!important}
-.v-ua,.v-front{stroke-dasharray:none!important}
+.v-ua,.v-front,.v-uafront{stroke-dasharray:none!important}
 #viz{opacity:0;transition:opacity 1.6s ease .5s}
 #viz.an{opacity:1}
 .koepfe{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
@@ -638,7 +645,7 @@ a.gate:hover .gv .eb{transform:translateZ(var(--z))}
 .gd-ua{fill:#161616;stroke:#d9d9d9;stroke-width:2}
 .gd-ru{fill:rgba(194,29,46,.16);stroke:#b23a47}
 .gd-z{animation-duration:15s;stroke-width:2.5}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.v-front,.v-ua{stroke-dasharray:none}.ov .run,.radar{display:none}.rv,.tilt{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.v-front,.v-ua,.v-uafront{stroke-dasharray:none}.ov .run,.radar{display:none}.rv,.tilt{opacity:1;transform:none}}
 
 /* ===== Neue Textschrift + mittige Kartenblöcke + Weltkugel ===== */
 .gates .gt,.gt{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
@@ -921,8 +928,8 @@ html.lite .tick div{animation-duration:70s}
 #chg .row.getroffen,#chg.xp-an .row.getroffen{animation:getroffen .7s cubic-bezier(.3,.7,.4,1)}
 @keyframes getroffen{0%{background:rgba(255,150,60,.35);transform:translateY(3px)}30%{transform:translateY(-2px)}100%{background:transparent;transform:none}}
 </style>
-<script src="lang.js?v=202612041221" defer></script>
-<script src="beta.js?v=202612041221"></script>
+<script src="lang.js?v=202612041235" defer></script>
+<script src="beta.js?v=202612041235"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1090,6 +1097,11 @@ function drawViz(imp, recent){
   terr.filter(f=>!isRed(f)).forEach(f=>polys(f).forEach(p=>el("path",{d:d(p[0],0.8),class:"v-ua",pathLength:1},g)));
   area.filter(f=>f.properties.ebene==="gray-zone").forEach(f=>polys(f).forEach(p=>el("path",{d:d(p[0],0.8),class:"v-gz"},g)));
   const ru = terr.filter(isRed);
+  /* ukrainische Front: breite blaue Kante um das besetzte Gebiet, beschnitten auf ukrainisch gehaltenes Land.
+     So bleibt nur der Streifen auf der ukrainischen Seite der Linie übrig. */
+  { const cp = el("clipPath", {id:"uaLand"}, el("defs", {}, svg)); terr.filter(f=>!isRed(f)).forEach(f=>polys(f).forEach(p=>el("path", {d:d(p[0],0.6)}, cp)));
+    const uf = el("g", {"clip-path":"url(#uaLand)"}, g);
+    ru.forEach(f=>polys(f).forEach(p=>{ const dd = d(p[0],0.6); el("path",{d:dd,class:"v-uaglow"},uf); el("path",{d:dd,class:"v-uafront",pathLength:1},uf); })); }
   ru.forEach(f=>polys(f).forEach(p=>el("path",{d:d(p[0],0.6),class:"v-ru"},g)));
   let big = null;
   ru.forEach(f=>polys(f).forEach(p=>{ const dd = d(p[0],0.6); el("path",{d:dd,class:"v-glow"},g); el("path",{d:dd,class:"v-front",pathLength:1},g); if(!big || p[0].length > big.n) big = {n:p[0].length, d:dd, ring:p[0]}; }));
@@ -1136,11 +1148,17 @@ function drawViz(imp, recent){
     const pick = []; for(const u of us){ if(pick.length >= (mob ? 12 : 26)) break; if(pick.every(q=>Math.hypot(q.x-u.x, q.y-u.y) > 26)) pick.push(u); }
     pick.forEach((u,i)=>{ const hgt = 34 + (i*37 % 30), k = u.s === "H" ? "ru" : u.s === "F" ? "ua" : "nn";
       div("mast " + k, `left:${u.x.toFixed(1)}px;top:${u.y.toFixed(1)}px`).innerHTML = `<div class="st" style="height:${hgt}px;animation-delay:${(3.2 + i*0.07).toFixed(2)}s"><b></b></div>`; kopfDazu(k, 3.2 + i*0.07 + 0.5); });
+    /* Hauptstädte: Ring auf der Karte, Stab und Namensschild darüber */
+    [["Kiew", 30.52, 50.45, 62], ["Moskau", 37.62, 55.76, 84]].forEach(([name, lo, la, hgt], i)=>{ const [x, y] = P([lo, la]), ab = 3 + i*0.3;
+      div("ort", `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`);
+      div("mast stadt", `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`).innerHTML = `<div class="st" style="height:${hgt}px;animation-delay:${ab.toFixed(2)}s"><b></b></div>`;
+      kopfDazu("stadt", ab + 0.5, name); });
     /* Die Zeichen selbst sitzen nicht in der 3D-Ebene (dort würden sie unscharf und gestaucht),
        sondern flach darüber: jedes Bild wird an die Spitze seines Stabs gesetzt. */
-    function kopfDazu(k, ab){
+    function kopfDazu(k, ab, name){
       const n = document.createElement("div"); n.className = "kopf";
-      n.innerHTML = k === "ru"
+      if(k === "stadt") n.dataset.stadt = "1";
+      n.innerHTML = k === "stadt" ? `<span class="sn"><i></i>${name}</span>` : k === "ru"
         ? '<svg width="26" height="26" viewBox="-2 -2 32 32"><path d="M14 0L28 14L14 28L0 14Z" fill="#ff8080" stroke="#000" stroke-width="2"/><path d="M7 7L21 21M21 7L7 21" stroke="#000" stroke-width="1.8"/></svg>'
         : k === "ua" ? '<svg width="30" height="21" viewBox="-1.5 -1.5 33 23"><rect x="0" y="0" width="30" height="20" fill="#80e0ff" stroke="#000" stroke-width="2"/><path d="M0 0L30 20M30 0L0 20" stroke="#000" stroke-width="1.8"/></svg>'
         : '<svg width="22" height="22" viewBox="-2 -2 26 26"><rect width="22" height="22" fill="#ffff80" stroke="#000" stroke-width="2"/></svg>';
@@ -1163,26 +1181,15 @@ function drawViz(imp, recent){
         const tx = k.p[0] + s*k.nx*(L + ab), ty = k.p[1] + s*k.ny*(L + ab), th = Math.atan2(-s*k.ny, -s*k.nx)*180/Math.PI;
         const a = div("pfeil" + (ua ? " ua" : ""), `left:${tx.toFixed(1)}px;top:${ty.toFixed(1)}px;--l:${(L-9).toFixed(0)}px;--w:${(i*0.55 % 4.4).toFixed(2)}s;transform:translateZ(${ua ? 9 : 21}px) rotate(${th.toFixed(1)}deg)`); a.innerHTML = "<b></b><i></i>"; });
     }
-    /* Drohnen: bunte Flugbahnen in der Luft (frei gewählte Strecken, keine Lageangabe). Jede Bahn steht als
-       senkrechte Fläche über ihrer Strecke, darauf läuft ein Leuchtpunkt den Bogen entlang. */
-    if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
-      const FARBEN = ["#ff4fd8", "#36f1ff", "#ffe14a", "#7dff6a", "#ff8a3d", "#a77bff"];
-      const STRECKEN = [[[36.6,50.6],[30.52,50.45]], [[39.7,47.2],[35.05,48.46]], [[33.5,45.1],[30.72,46.48]], [[34.4,53.2],[31.3,51.5]],
-        [[34.8,50.9],[39.2,51.66]], [[35.14,47.84],[37.77,44.72]], [[36.2,51.7],[34.55,49.59]], [[36.23,49.99],[36.6,50.6]],
-        [[38.2,46.05],[33.4,47.9]], [[32,46.97],[33.52,44.6]]];
-      STRECKEN.slice(0, mob ? 5 : STRECKEN.length).forEach(([a, b], i)=>{
-        const A = P(a), B = P(b), L = Math.hypot(B[0]-A[0], B[1]-A[1]), h = Math.min(110, 24 + L*.2), w = Math.atan2(B[1]-A[1], B[0]-A[0])*180/Math.PI;
-        const bahn = `M0 ${h.toFixed(1)}Q${(L/2).toFixed(1)} ${(-h*.9).toFixed(1)} ${L.toFixed(1)} ${h.toFixed(1)}`;
-        const n = div("dflug", `left:${A[0].toFixed(1)}px;top:${A[1].toFixed(1)}px;transform:rotateZ(${w.toFixed(1)}deg);--c:${FARBEN[i % FARBEN.length]};--d:${(3.6 + i*.7 % 2.6).toFixed(2)}s;--w:${(3.6 + i*.55).toFixed(2)}s`);
-        n.innerHTML = `<svg width="${L.toFixed(1)}" height="${h.toFixed(1)}" viewBox="0 0 ${L.toFixed(1)} ${h.toFixed(1)}">` + ["sp", "gl", "kp"].map(k=>`<path class="${k}" pathLength="1" d="${bahn}"/>`).join("") + "</svg>";
-      });
-    }
     /* Kamera: Die Drehung um die Front läuft vom ersten Bild an gleichmässig. Kippen und Heranfahren kommen weich dazu,
        danach senkt und hebt sich die Kamera langsam. So gibt es zwischen Anflug und Kreisen keinen Ruck. */
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches && "animate" in Element.prototype){
-      const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5, A = [], TH = -15, RUNDE = 70000, AN = 3400;
-      const k = (rx, sc)=>({transform:`rotateX(${rx}deg) scale(${sc})`});
-      A.push($("orbit").animate([k(0, S*0.34), k(54, S)], {duration:AN, easing:"cubic-bezier(.2,.7,.2,1)", fill:"both"}));
+      const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5, A = [], TH = -15, RUNDE = 70000, AN = 4200;
+      const k = (rx, sc, rz = 0)=>({transform:`rotateX(${rx}deg) scale(${sc}) rotateZ(${rz}deg)`});
+      /* Anflug: aus großer Höhe senkrecht von oben, mit einer halben Drehung im Sturzflug tief über die Front, dann fängt sich die Kamera */
+      A.push($("orbit").animate([{...k(0, S*0.1, -170), easing:"cubic-bezier(.55,0,.25,1)"}, {...k(70, S*1.22, -12), offset:.7, easing:"cubic-bezier(.3,0,.2,1)"}, k(54, S)], {duration:AN, fill:"both"}));
+      /* Aufsetzen: Druckwelle läuft von der Front aus über die Karte */
+      div("welle", `left:${rc[0].toFixed(1)}px;top:${rc[1].toFixed(1)}px;--w:${(AN*.62/1000).toFixed(2)}s`);
       A.push($("orbit").animate([k(54, S), k(62, S*1.1)], {duration:23000, delay:AN, iterations:Infinity, direction:"alternate", easing:"ease-in-out"}));
       A.push($("dreh").animate([{transform:`rotateZ(${TH}deg)`}, {transform:`rotateZ(${TH - 360}deg)`}], {duration:RUNDE, iterations:Infinity, easing:"linear"}));
       ov.querySelectorAll(".mast").forEach(n=>A.push(n.animate([{transform:`rotateZ(${-TH}deg)`}, {transform:`rotateZ(${-TH + 360}deg)`}], {duration:RUNDE, iterations:Infinity, easing:"linear"})));
@@ -1528,7 +1535,11 @@ function berg(x){
     if(k.length !== b.length || !k.length){ k = [...document.querySelectorAll("#koepfe .kopf")]; b = [...document.querySelectorAll(".mast .st b")]; if(!k.length) return; }
     const h = sec.getBoundingClientRect(), s = Math.max(0.62, Math.min(1.15, $("vizbox").clientWidth/1500));
     const rs = k.map((n,i)=>n.classList.contains("an") ? b[i].getBoundingClientRect() : null);            // erst alles messen …
-    for(let i=0;i<k.length;i++){ const r = rs[i]; if(!r) continue; k[i].style.transform = `translate(${(r.left - h.left).toFixed(1)}px,${(r.top - h.top + 1).toFixed(1)}px) scale(${s.toFixed(3)})`; }   // … dann schreiben
+    for(let i=0;i<k.length;i++){ const r = rs[i]; if(!r) continue; let x = r.left - h.left, y = r.top - h.top + 1;
+      if(k[i].dataset.stadt){                                                                       // Städte bleiben am Rand stehen und zeigen in ihre Richtung
+        const cx = Math.min(Math.max(x, 70), h.width - 70), cy = Math.min(Math.max(y, 110), h.height - 40), rand = cx !== x || cy !== y;
+        if(k[i].classList.toggle("rand", rand)) k[i].style.setProperty("--pw", Math.atan2(y - cy, x - cx).toFixed(2) + "rad"); x = cx; y = cy; }
+      k[i].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`; }   // … dann schreiben
   }
   requestAnimationFrame(lauf);
 })();
@@ -1784,7 +1795,7 @@ function flimmern(root){
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="fz-bild.js?v=202612041221"></script>
+<script src="fz-bild.js?v=202612041235"></script>
 <script>
 /* Arsenal: je sechs Beispiele für die Ukraine und Russland, umschaltbar. Erst die gezeichnete Ansicht, dann – wenn frei lizenziert vorhanden –
    das Titelbild des Wikipedia-Artikels (Fotograf und Lizenz im Steckbrief). */
@@ -1835,10 +1846,10 @@ function flimmern(root){
   io.observe(box);
   /* Fahrzeugliste (200 KB) erst laden, wenn der Abschnitt in die Nähe kommt */
   const vorab = new IntersectionObserver(es=>{ if(!es.some(e=>e.isIntersecting)) return; vorab.disconnect();
-    fetch("daten/fahrzeuge.json?v=202612041221").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
+    fetch("daten/fahrzeuge.json?v=202612041235").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
   vorab.observe(sek);
 })();
 </script>
-<script src="zaehler.js?v=202612041221" defer></script>
+<script src="zaehler.js?v=202612041235" defer></script>
 </body>
 </html>
