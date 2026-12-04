@@ -18,10 +18,10 @@
 .glas{border:1px solid transparent;border-radius:calc(var(--rund) * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas-fl);-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter);box-shadow:var(--glas-licht),var(--glas-schatten);text-shadow:0 1px 8px rgba(0,0,0,.35)}
 /* kleine Glasflächen in den Kacheln: gleiche Machart, dünner */
 .glas-klein{background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.07)}
-.btn{text-decoration:none;border-color:var(--rand)!important;border-radius:999px!important;background:var(--glas-2);color:#fff;transition:background .2s,border-color .2s}
-.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)!important}
-.btn.volt{background:#fff;color:#000;border-color:#fff!important}
-.btn.volt:hover{background:#dcdcdc}
+.btn{text-decoration:none;border-color:transparent!important;border-radius:999px!important;background:var(--knopf-fl);color:#fff;box-shadow:var(--knopf-licht);transition:filter .2s,transform .25s cubic-bezier(.3,1.5,.5,1)}
+.btn:hover{filter:brightness(1.18);transform:translateY(-1px)}
+.btn.volt{color:#15161a;background:linear-gradient(180deg,#fff,#e6e9f0) padding-box,var(--glas-kante) border-box;box-shadow:inset 0 1px 1px #fff,inset 0 -3px 6px -2px rgba(120,130,160,.4),0 14px 24px -12px rgba(0,0,0,.7)}
+.btn.volt:hover{filter:brightness(1.04)}
 .f{border-color:var(--rand)!important;border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(0,0,0,.35)}
 .f:focus{border-color:#fff!important}
 .toast{border-radius:999px!important;padding:11px 18px}
