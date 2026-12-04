@@ -17,7 +17,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|arsenal)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612041436">
+<link rel="stylesheet" href="style.css?v=202612041445">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -170,7 +170,8 @@ section.blk{padding:72px 0 8px}
 #lage{position:relative;isolation:isolate}
 #lage .chg{margin-bottom:34px}
 /* Neueste Veränderungen als Kameraflug über die Lagekarte, über die ganze Breite und zu den Rändern ins Schwarze verblendet */
-.berg{position:relative;display:block;height:clamp(420px,58vw,780px);margin:0 calc(50% - 50vw) 30px;overflow:hidden;border:0;border-radius:0!important;
+.b-rahmen{position:relative;margin:0 calc(50% - 50vw) 30px}
+.berg{position:relative;display:block;height:clamp(420px,58vw,780px);margin:0;overflow:hidden;border:0;border-radius:0!important;
   background:radial-gradient(ellipse 70% 60% at 50% 58%,#0d1218 0%,#05070a 60%,#000 100%);color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .berg{perspective:1300px;perspective-origin:50% 64%}
 .b-ebene{position:absolute;transform-style:preserve-3d;transform:rotateX(calc(var(--a,40)*1deg)) rotateZ(calc(var(--r,0)*1deg))}
@@ -183,6 +184,16 @@ section.blk{padding:72px 0 8px}
 .berg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000 0%,#000 8%,rgba(0,0,0,.5) 22%,transparent 40%,transparent 82%,#000 100%),linear-gradient(90deg,#000,transparent 12%,transparent 88%,#000)}
 .b-gew{fill:#ff3b52;fill-opacity:.55;stroke:#fff;stroke-opacity:.5;stroke-width:1}
 .b-gew.an{fill-opacity:.9;stroke-opacity:1;stroke-width:2}
+.b-gew.ua{fill:#3d8bff}
+.b-gew.aus{display:none}
+.b-wahl{position:absolute;z-index:3;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border:1px solid rgba(255,255,255,.22);border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(0,0,0,.72)}
+.b-wahl button{padding:9px 16px;border:0;border-radius:calc(10px * var(--ecke,1))!important;corner-shape:squircle;background:none;color:#a9a9a9;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:color .2s}
+.b-wahl button:hover{color:#fff}
+.b-wahl button[aria-pressed="true"]{color:#fff;background:#d8344a}
+.b-wahl button[data-s="ua"][aria-pressed="true"]{background:#2f7fe0}
+.b-wahl button:disabled{opacity:.35;cursor:default}
+.b-wahl button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (max-width:640px){.b-wahl{bottom:14px}.b-wahl button{padding:9px 11px;font-size:10px;letter-spacing:.08em}}
 .b-mast{position:absolute;z-index:1;left:50%;top:64%;width:0;height:0;pointer-events:none}
 .b-mast::before{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(var(--bc,255,64,84),.35),0 0 16px rgba(var(--bc,255,64,84),.9);opacity:0;transform:scale(.3);transition:opacity .3s,transform .3s}
 .b-mast i{position:absolute;left:-1.5px;bottom:0;width:3px;height:var(--mh,140px);transform-origin:50% 100%;transform:scaleY(0);transition:transform .25s;
@@ -944,8 +955,8 @@ html.lite .tick div{animation-duration:70s}
 #chg .row.getroffen,#chg.xp-an .row.getroffen{animation:getroffen .7s cubic-bezier(.3,.7,.4,1)}
 @keyframes getroffen{0%{background:rgba(255,150,60,.35);transform:translateY(3px)}30%{transform:translateY(-2px)}100%{background:transparent;transform:none}}
 </style>
-<script src="lang.js?v=202612041436" defer></script>
-<script src="beta.js?v=202612041436"></script>
+<script src="lang.js?v=202612041445" defer></script>
+<script src="beta.js?v=202612041445"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1022,7 +1033,10 @@ html.lite .tick div{animation-duration:70s}
 
   <section class="blk" id="lage">
     <div class="k-kopf rv"><a class="w-titel" href="karte.html"><h2>Neueste Veränderungen</h2><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
-    <a class="berg rv" id="berg" href="karte.html" hidden aria-label="Neueste russische Gewinne auf der Karte ansehen"><div class="b-ebene" aria-hidden="true"><svg></svg></div><div class="b-mast" aria-hidden="true"><i></i></div><div class="berg-lbl"><small></small><b></b><span></span><em>Zur Karte →</em></div></a>
+    <div class="b-rahmen rv" id="bRahmen" hidden>
+      <a class="berg" id="berg" href="karte.html" aria-label="Gewinn auf der Karte ansehen"><div class="b-ebene" aria-hidden="true"><svg></svg></div><div class="b-mast" aria-hidden="true"><i></i></div><div class="berg-lbl"><small></small><b></b><span></span><em>Zur Karte →</em></div></a>
+      <div class="b-wahl" id="bWahl" role="group" aria-label="Welche Gewinne zeigen"><button type="button" data-s="ru" aria-pressed="true">Russische Gewinne</button><button type="button" data-s="ua" aria-pressed="false">Ukrainische Gewinne</button></div>
+    </div>
     <div class="chg rv" id="chg"><div class="empty-l">Lädt …</div></div>
   </section>
 
@@ -1455,8 +1469,7 @@ Promise.all([
       + '<span class="go">Auf der Karte →</span><span class="xp"><i style="--p:'+Math.max(6, x.km2/maxKm*100).toFixed(1)+'%"></i></span></a>';
   }).join("") : '<div class="empty-l">Noch keine eingetragenen Veränderungen.</div>';
   levelUp($("chg"));
-  const tour = ch.filter(x=>x.p.richtung === "ru").slice(0, 6);
-  try{ berg(tour.length ? tour : list.slice(0, 6)); }catch(e){ console.warn("Kameraflug:", e); }
+  try{ berg({ru:ch.filter(x=>x.p.richtung === "ru").slice(0, 6), ua:ch.filter(x=>x.p.richtung === "ua").slice(0, 6)}); }catch(e){ console.warn("Kameraflug:", e); }
 });
 
 /* ===== Neueste Veränderungen als Kameraflug über dieselbe Lagekarte wie oben: Die Kamera fliegt der Reihe nach zu den
@@ -1464,8 +1477,8 @@ Promise.all([
 function cidVon(x){ if(x.p.cid) return x.p.cid;                       // gleiche Kennung wie karte.js (ensureCids)
   const r = x.g.type==="Polygon" ? x.g.coordinates[0] : x.g.coordinates[0][0]; let h = 0; const s = (x.p.datum||"") + JSON.stringify(r[0]) + r.length;
   for(let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) >>> 0; return "c" + h.toString(36); }
-function berg(items){
-  const geo = drawViz.geo, box = $("berg"); if(!geo || !items.length) return;
+function berg(seiten){
+  const geo = drawViz.geo, box = $("berg"), wahl = $("bWahl"); let seite = seiten.ru.length ? "ru" : "ua"; if(!geo || !seiten[seite].length) return;
   const NS = "http://www.w3.org/2000/svg", {W, H, P} = geo, ebene = box.querySelector(".b-ebene"), svg = ebene.querySelector("svg"), lbl = box.querySelector(".berg-lbl");
   const LITE = document.documentElement.classList.contains("lite"), RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* dieselbe Lagekarte wie oben, aber feiner gezeichnet, weil die Kamera nah herangeht; darunter die Nachbarländer, darüber die Gewinne */
@@ -1473,19 +1486,22 @@ function berg(items){
   const cp = svg.appendChild(document.createElementNS(NS, "clipPath")); cp.id = "bergUa"; lage(geo.ua, "", cp);
   lage(geo.ua, "v-ua"); lage(geo.gz, "v-gz"); lage(geo.ru, "v-uafront").setAttribute("clip-path", "url(#bergUa)"); lage(geo.ru, "v-ru"); lage(geo.ru, "v-front");
   nachbarn().then(()=>{ const nb = $("dreh").querySelector(".nb"); if(!nb) return; const g = document.createElementNS(NS, "g"); [...nb.childNodes].forEach(n=>g.appendChild(n.cloneNode(true))); svg.insertBefore(g, svg.firstChild); }).catch(()=>{});
-  const ziele = items.map((x, i)=>{ const ringe = x.g.type==="Polygon" ? [x.g.coordinates] : x.g.coordinates;
+  const ziel = (x, i)=>{ const ringe = x.g.type==="Polygon" ? [x.g.coordinates] : x.g.coordinates;
     let ax = 1e9, ay = 1e9, bx = -1e9, by = -1e9, dd = "";
     ringe.forEach(p=>{ dd += "M" + p[0].map(q=>{ const [px, py] = P(q); ax = Math.min(ax, px); ay = Math.min(ay, py); bx = Math.max(bx, px); by = Math.max(by, py); return px.toFixed(2) + " " + py.toFixed(2); }).join("L") + "Z"; });
-    const n = document.createElementNS(NS, "path"); n.setAttribute("d", dd); n.setAttribute("class", "b-gew"); svg.appendChild(n);
-    return {x, n, cx:(ax + bx)/2, cy:(ay + by)/2, v:Math.min(320, Math.max(46, Math.max(bx - ax, by - ay)*7)), a:58, r:[-24, 18, -8, 30, -36, 6][i % 6]}; });
+    const n = document.createElementNS(NS, "path"); n.setAttribute("d", dd); n.setAttribute("class", "b-gew " + x.p.richtung); svg.appendChild(n);
+    return {x, n, cx:(ax + bx)/2, cy:(ay + by)/2, v:Math.min(320, Math.max(46, Math.max(bx - ax, by - ay)*7)), a:58, r:[-24, 18, -8, 30, -36, 6][i % 6]}; };
+  const alle = {ru:seiten.ru.map(ziel), ua:seiten.ua.map(ziel)}; let ziele = alle[seite];
+
   const UEBER = {cx:W/2, cy:H/2, v:W*1.15, a:36, r:0};
   /* Ebene so gross, dass sie den gekippten Ausschnitt füllt; die Kamera schaut auf ihren Mittelpunkt */
   let bw = 0, bh = 0, PW = 0;
   function groesse(){ bw = box.clientWidth; bh = box.clientHeight; PW = Math.round(Math.max(bw*2.2, bh*3.6));
     Object.assign(ebene.style, {width:PW + "px", height:PW + "px", left:(bw/2 - PW/2).toFixed(0) + "px", top:(bh*.64 - PW/2).toFixed(0) + "px"});
     mh = Math.max(50, Math.min(150, bh*.64 - 100)); box.style.setProperty("--mh", mh.toFixed(0) + "px"); }
-  let vb = "";
-  function setzen(k){ const n = `${(k.cx - k.v/2).toFixed(2)} ${(k.cy - k.v/2).toFixed(2)} ${k.v.toFixed(2)} ${k.v.toFixed(2)}`; if(n !== vb) svg.setAttribute("viewBox", vb = n);   // nur neu zeichnen, wenn sich der Ausschnitt ändert
+  /* Kamerastand: Ausschnitt (cx, cy, v), Neigung a und Drehung r; folge = Überblick und dann die Gewinne der gewählten Seite */
+  let vb = "", jetzt = UEBER, von = UEBER, folge = [UEBER, ...ziele], i = 0, t0 = 0;
+  function setzen(k){ jetzt = k; const n = `${(k.cx - k.v/2).toFixed(2)} ${(k.cy - k.v/2).toFixed(2)} ${k.v.toFixed(2)} ${k.v.toFixed(2)}`; if(n !== vb) svg.setAttribute("viewBox", vb = n);   // nur neu zeichnen, wenn sich der Ausschnitt ändert
     ebene.style.setProperty("--a", k.a.toFixed(2)); ebene.style.setProperty("--r", k.r.toFixed(2)); }
   /* Der Strich steht senkrecht über dem Blickpunkt der Kamera, das Schild sitzt an seiner Spitze */
   let mh = 140;
@@ -1497,12 +1513,19 @@ function berg(items){
     lbl.querySelector("small").textContent = (ziele.indexOf(z) + 1) + " / " + ziele.length + " · " + (x.p.datum ? fmtD(x.p.datum) : "–");
     lbl.querySelector("b").textContent = ort || txt; lbl.querySelector("span").textContent = (ort ? txt + " · " : "") + nf.format(x.km2) + " km²";
     ziele.forEach(q=>q.n.classList.toggle("an", q === z)); }
-  box.hidden = false; groesse();
+  const gebiete = ()=>{ for(const k in alle) alle[k].forEach(q=>q.n.classList.toggle("aus", k !== seite)); };
+  gebiete(); $("bRahmen").hidden = false; groesse();
+  /* Umschalter: Die Kamera fliegt von ihrer aktuellen Stellung direkt zum ersten Gewinn der anderen Seite */
+  wahl.querySelectorAll("button").forEach(b=>{ b.disabled = !alle[b.dataset.s].length; b.setAttribute("aria-pressed", b.dataset.s === seite);
+    b.onclick = ()=>{ if(b.dataset.s === seite) return; seite = b.dataset.s; ziele = alle[seite]; folge = [UEBER, ...ziele];
+      wahl.querySelectorAll("button").forEach(q=>q.setAttribute("aria-pressed", q === b)); gebiete();
+      if(RUHIG){ setzen(ziele[0]); zeigen(ziele[0]); schild(); return; }
+      box.classList.remove("zeigt"); von = {...jetzt}; i = 0; t0 = 0; }; });
   if(RUHIG){ setzen(ziele[0]); zeigen(ziele[0]); box.classList.add("zeigt"); requestAnimationFrame(schild); addEventListener("resize", ()=>{ groesse(); schild(); }); return; }
   /* Ablauf: Überblick, dann Gewinn für Gewinn anfliegen (unterwegs kurz hochziehen), dort halten; am Ende zurück zum Überblick */
-  const FLUG = 2600, HALT = 4200, folge = [UEBER, ...ziele];
+  const FLUG = 2600, HALT = 4200;
   const ease = t=>t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
-  let i = 0, t0 = 0, von = UEBER, laeuft = false, sicht = false, letzt = 0, pause = 0;
+  let laeuft = false, sicht = false, letzt = 0, pause = 0;
   function schritt(t){
     if(!sicht){ laeuft = false; pause = t; return; }
     requestAnimationFrame(schritt);
@@ -1793,7 +1816,7 @@ function flimmern(root){
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="fz-bild.js?v=202612041436"></script>
+<script src="fz-bild.js?v=202612041445"></script>
 <script>
 /* Arsenal: je sechs Beispiele für die Ukraine und Russland, umschaltbar. Erst die gezeichnete Ansicht, dann – wenn frei lizenziert vorhanden –
    das Titelbild des Wikipedia-Artikels (Fotograf und Lizenz im Steckbrief). */
@@ -1844,10 +1867,10 @@ function flimmern(root){
   io.observe(box);
   /* Fahrzeugliste (200 KB) erst laden, wenn der Abschnitt in die Nähe kommt */
   const vorab = new IntersectionObserver(es=>{ if(!es.some(e=>e.isIntersecting)) return; vorab.disconnect();
-    fetch("daten/fahrzeuge.json?v=202612041436").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
+    fetch("daten/fahrzeuge.json?v=202612041445").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
   vorab.observe(sek);
 })();
 </script>
-<script src="zaehler.js?v=202612041436" defer></script>
+<script src="zaehler.js?v=202612041445" defer></script>
 </body>
 </html>
