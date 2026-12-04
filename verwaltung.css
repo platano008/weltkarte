@@ -5,12 +5,16 @@
    deshalb tragen die Rundungen hier ebenfalls !important. */
 :root{--glas-tint:rgba(12,14,18,.14);
   --glas:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 42%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.09)),linear-gradient(var(--glas-tint),var(--glas-tint));
-  --glas-kante:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.16) 26%,rgba(255,255,255,.03) 50%,rgba(255,255,255,.14) 74%,rgba(255,255,255,.6));
+  /* Kante wie dickes Glas: weiß glänzend, dazwischen ein Hauch Regenbogen (blau, rosa) */
+  --glas-kante:linear-gradient(135deg,rgba(255,255,255,.95),rgba(170,215,255,.4) 20%,rgba(255,255,255,.04) 46%,rgba(255,180,235,.3) 72%,rgba(255,255,255,.85));
   --glas-fl:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 42%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.09)) padding-box,linear-gradient(var(--glas-tint),var(--glas-tint)) padding-box,var(--glas-kante) border-box;
   --glas-filter:blur(9px) saturate(1.9) brightness(1.05);
   --glas-2:rgba(255,255,255,.08);--rand:rgba(255,255,255,.22);--rund:24px;
-  --glas-licht:inset 0 1px 1px rgba(255,255,255,.4),inset 0 -1px 1px rgba(255,255,255,.12),inset 0 14px 26px -20px rgba(255,255,255,.45),inset 0 -14px 26px -22px rgba(255,255,255,.25);
-  --glas-schatten:0 34px 70px -34px rgba(0,0,0,.8),0 3px 10px -4px rgba(0,0,0,.45)}
+  --glas-licht:inset 0 2px 1px -1px rgba(255,255,255,.55),inset 0 -3px 6px -2px rgba(255,255,255,.18),inset 0 18px 30px -24px rgba(255,255,255,.5),inset 0 0 26px rgba(255,255,255,.05);
+  /* Knöpfe: kleine, dicke Glaspillen mit Glanz oben und Schatten darunter */
+  --knopf-fl:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.07)) padding-box,var(--glas-kante) border-box;
+  --knopf-licht:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -2px 5px -1px rgba(255,255,255,.12),0 12px 22px -12px rgba(0,0,0,.7);
+  --glas-schatten:0 40px 60px -30px rgba(0,0,0,.75),0 14px 24px -14px rgba(0,0,0,.5)}
 .glas{border:1px solid transparent;border-radius:calc(var(--rund) * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas-fl);-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter);box-shadow:var(--glas-licht),var(--glas-schatten);text-shadow:0 1px 8px rgba(0,0,0,.35)}
 /* kleine Glasflächen in den Kacheln: gleiche Machart, dünner */
 .glas-klein{background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.07)}
