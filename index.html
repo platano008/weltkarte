@@ -17,7 +17,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|arsenal)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612041215">
+<link rel="stylesheet" href="style.css?v=202612041221">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -473,7 +473,8 @@ footer .mark{height:22px}
 .dflug .gl{stroke-width:6;opacity:.28}
 .dflug .kp{stroke-width:2.8}
 @keyframes flug{from{stroke-dashoffset:.2}to{stroke-dashoffset:-1}}
-html.lite .dflug{display:none}
+html.lite .dflug .gl{display:none}
+html.lite .dflug .kp{stroke-width:3.4}
 .pfeil b{position:absolute;left:0;top:-3.5px;width:var(--l);height:7px;background:#e23a50;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);transform-origin:0 50%;animation:pfw 5.4s cubic-bezier(.5,0,.2,1) var(--w) infinite both}
 .pfeil i{position:absolute;left:0;top:-9px;width:16px;height:18px;background:#e23a50;clip-path:polygon(0 0,100% 50%,0 100%);animation:pfk 5.4s cubic-bezier(.5,0,.2,1) var(--w) infinite both}
 .pfeil.ua b{background:#2f7fe0}.pfeil.ua i{background:#2f7fe0}
@@ -770,7 +771,7 @@ html.lite .gate.breit .g3d{animation:none}
 html.lite .gx-funken,html.lite .gx-feuer{display:none}
 
 /* sparsamer Modus (Tablets, Handys, schwache Rechner) */
-html.lite .nb{display:none}
+html.lite .nb{-webkit-mask-image:none;mask-image:none}
 html.lite .szug{filter:none}
 html.lite .scan,html.lite .radar{display:none}
 html.lite .tick div{animation-duration:70s}
@@ -920,8 +921,8 @@ html.lite .tick div{animation-duration:70s}
 #chg .row.getroffen,#chg.xp-an .row.getroffen{animation:getroffen .7s cubic-bezier(.3,.7,.4,1)}
 @keyframes getroffen{0%{background:rgba(255,150,60,.35);transform:translateY(3px)}30%{transform:translateY(-2px)}100%{background:transparent;transform:none}}
 </style>
-<script src="lang.js?v=202612041215" defer></script>
-<script src="beta.js?v=202612041215"></script>
+<script src="lang.js?v=202612041221" defer></script>
+<script src="beta.js?v=202612041221"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1783,7 +1784,7 @@ function flimmern(root){
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="fz-bild.js?v=202612041215"></script>
+<script src="fz-bild.js?v=202612041221"></script>
 <script>
 /* Arsenal: je sechs Beispiele für die Ukraine und Russland, umschaltbar. Erst die gezeichnete Ansicht, dann – wenn frei lizenziert vorhanden –
    das Titelbild des Wikipedia-Artikels (Fotograf und Lizenz im Steckbrief). */
@@ -1834,10 +1835,10 @@ function flimmern(root){
   io.observe(box);
   /* Fahrzeugliste (200 KB) erst laden, wenn der Abschnitt in die Nähe kommt */
   const vorab = new IntersectionObserver(es=>{ if(!es.some(e=>e.isIntersecting)) return; vorab.disconnect();
-    fetch("daten/fahrzeuge.json?v=202612041215").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
+    fetch("daten/fahrzeuge.json?v=202612041221").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
   vorab.observe(sek);
 })();
 </script>
-<script src="zaehler.js?v=202612041215" defer></script>
+<script src="zaehler.js?v=202612041221" defer></script>
 </body>
 </html>
