@@ -7,8 +7,12 @@ html,body{height:auto;overflow:auto;overflow-x:hidden;background:#000}
 .kopf .logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--fg)}
 .kopf .logo img{height:30px}
 .kopf .szug-k{display:block;height:20px;width:auto}
-.burger{width:46px;height:46px;display:grid;align-content:center;gap:7px;padding:0 9px;border:0;background:none;cursor:pointer}
-.burger i{display:block;height:2px;background:var(--fg)}
+.burger{width:46px;height:46px;display:grid;align-content:center;justify-content:center;gap:2px;padding:0;border:0;background:none;cursor:pointer}
+.burger i{display:block;width:25px;height:6px;background:var(--fg);border-radius:calc(1px * var(--ecke,1))!important}
+/* drei Balken im Stil des PLYUS-Schriftzugs: gleich breite Schlitze, gemeinsam geneigt wie das Logo, große Rundung oben links und unten rechts */
+.burger i:nth-child(1){transform:translateX(2px) skewX(-13.7deg);border-top-left-radius:calc(4px * var(--ecke,1))!important}
+.burger i:nth-child(2){transform:skewX(-13.7deg)}
+.burger i:nth-child(3){transform:translateX(-2px) skewX(-13.7deg);border-bottom-right-radius:calc(4px * var(--ecke,1))!important}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 .menu{position:fixed;inset:0;z-index:60;background:#000;overflow-y:auto;animation:fadeIn .25s both}
