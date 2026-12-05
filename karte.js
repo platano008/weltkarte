@@ -1061,9 +1061,12 @@ async function exportWeekVideo(map, o){
   const IW = Math.round(320*u), IH = Math.round(IW*0.64);
   say(0, "Karte wird geladen …");
   const hide = ["imp-change-fill","imp-change-line","imp-change-label","lage-sel","chg-sel-fill","chg-sel-line","front-edge","wz-fill","wz-case","wz-line","wz-prev","wz-pt","lage-arrow-casing","lage-arrow-fill","lage-arrow-line","lage-arrow-dash"];
-  const AREAS = ["imp-fill","imp-line"];
-  const off = offMap({w:cw, h:ch, map:{style:map.getStyle(), bounds:wb, fitBoundsOptions:{padding:{top:90*u, bottom:60*u, left:40*u, right:PANEL + 20*u}, maxZoom:11.5}, maxPitch:70},
+  /* Gebietsflächen werden für den Zustand vor einer Änderung über die Deckkraft aus- und eingeblendet:
+     Ein Umschalten der Sichtbarkeit würde jedes Mal die ganze Datenquelle neu zerlegen lassen und das Video sehr langsam machen. */
+  const AREAS = {"imp-fill":"fill-opacity", "imp-line":"line-opacity"}, areaOrig = {};
+  const off = offMap({w:cw, h:ch, map:{style:map.getStyle(), bounds:wb, fitBoundsOptions:{padding:{top:90*u, bottom:60*u, left:40*u, right:PANEL + 20*u}, maxZoom:11.5}, maxPitch:70, maxTileCacheSize:4000},
     onLoad: m=>{ hide.forEach(l=>{ try{ if(m.getLayer(l)) m.setLayoutProperty(l,"visibility","none"); }catch(e){} });
+      Object.entries(AREAS).forEach(([l, p])=>{ try{ if(m.getLayer(l)){ areaOrig[l] = m.getPaintProperty(l, p); m.setPaintProperty(l, p + "-transition", {duration:0, delay:0}); } }catch(e){} });
       /* ruhiges Bild: nur Orts- und Gewässernamen, keine Straßen- oder POI-Beschriftung; keine Überblendung beim Kachelwechsel */
       try{ m.getStyle().layers.forEach(l=>{
         if(l.type==="raster"){ try{ m.setPaintProperty(l.id, "raster-fade-duration", 0); }catch(e){} }
@@ -1080,10 +1083,10 @@ async function exportWeekVideo(map, o){
     }});
   const m = off.m;
   /* ein Bild rendern lassen und warten, bis alle Kacheln da sind und nichts mehr nachlädt */
-  const settle = ()=>new Promise(res=>{ let done = false; const fin = ()=>{ if(!done){ done = true; res(); } };
-    m.once("idle", fin); try{ m.triggerRepaint(); }catch(e){} setTimeout(fin, 20000); });
+  const settle = (max = 20000)=>new Promise(res=>{ let done = false; const fin = ()=>{ if(!done){ done = true; res(); } };
+    m.once("idle", fin); try{ m.triggerRepaint(); }catch(e){} setTimeout(fin, max); });
   let areasOn = true;
-  const setAreas = on=>{ if(on === areasOn) return; areasOn = on; AREAS.forEach(l=>{ try{ if(m.getLayer(l)) m.setLayoutProperty(l, "visibility", on ? "visible" : "none"); }catch(e){} }); };
+  const setAreas = on=>{ if(on === areasOn) return; areasOn = on; Object.entries(AREAS).forEach(([l, p])=>{ try{ if(l in areaOrig) m.setPaintProperty(l, p, on ? areaOrig[l] : 0); }catch(e){} }); };
   let done = false; const cleanup = ()=>{ if(!done){ done = true; off.done(); } };
   try{
   await Promise.all([off.ready, ins.ready]);
@@ -1194,7 +1197,7 @@ async function exportWeekVideo(map, o){
   async function mapFrame(tt){
     const cam = cameraAt(tt), key = [cam.c[0].toFixed(7), cam.c[1].toFixed(7), cam.z.toFixed(5), cam.pitch.toFixed(3), cam.bearing.toFixed(3)].join("|");
     setAreas(true);
-    if(key !== lastKey){ m.jumpTo({center:cam.c, zoom:cam.z, pitch:cam.pitch, bearing:cam.bearing}); await settle(); lastKey = key; }
+    if(key !== lastKey){ m.jumpTo({center:cam.c, zoom:cam.z, pitch:cam.pitch, bearing:cam.bearing}); await settle(8000); lastKey = key; }
     const src = m.getCanvas();
     g.setTransform(1,0,0,1,0,0); g.globalAlpha = 1; g.drawImage(src, 0, 0, W, H);
     /* sichtbar und nicht zu weit weg? (weit entfernte Punkte lassen sich bei schräger Kamera nicht sauber projizieren) */
@@ -1207,7 +1210,7 @@ async function exportWeekVideo(map, o){
     /* Zustand vor der Änderung: Karte ohne Gebietsflächen an der Stelle des neuen Gebiets */
     const pending = live.filter(it=>tt < it.ta + REV && it.p.richtung==="ru");
     if(pending.length){
-      setAreas(false); await settle(); bg.drawImage(m.getCanvas(), 0, 0, W, H); lastKey = "";
+      setAreas(false); await settle(8000); bg.drawImage(m.getCanvas(), 0, 0, W, H); lastKey = "";
       const clip = new Path2D(); pending.forEach(it=>clip.addPath(it.path));
       g.save(); g.clip(clip, "nonzero"); g.drawImage(bcv, 0, 0); g.restore();
     }
@@ -1366,7 +1369,15 @@ async function exportWeekVideo(map, o){
   if(o.camPath){ const out = []; for(let i=0;i<Math.ceil(TOTAL*FPS);i++){ const c = cameraAt(i/FPS); out.push([c.c[0], c.c[1], c.z, c.pitch, c.bearing]); } return {total: TOTAL_ALL, t0: T0, cams: out}; }
   if(o.frames){ const out = []; for(const tf of o.frames){ await draw(tf < 0 ? TOTAL_ALL + tf : tf); out.push(cv.toDataURL("image/jpeg", 0.85)); } return {total: TOTAL_ALL, frames: out}; }
 
-  /* ---------- 4. Kodieren, Bild für Bild ---------- */
+  /* ---------- 4. Kacheln vorladen: die Kamerabahn grob abfahren, damit beim Kodieren fast alles schon im Speicher liegt
+     (sonst wartet jedes einzelne Bild auf neue Kacheln aus dem Netz) ---------- */
+  const VOR = 0.2, STEP = 0.4, nPre = Math.ceil(TOTAL/STEP);
+  for(let k=0;k<=nPre;k++){ const cam = cameraAt(Math.min(TOTAL, k*STEP));
+    m.jumpTo({center:cam.c, zoom:cam.z, pitch:cam.pitch, bearing:cam.bearing}); await settle(8000);
+    if(k % 2 === 0) say(VOR*k/nPre, "Karte wird vorgeladen"); }
+  lastKey = "";
+
+  /* ---------- 5. Kodieren, Bild für Bild ---------- */
   const N = Math.ceil(TOTAL_ALL*FPS);
   const muxer = new Mp4Muxer.Muxer({target: new Mp4Muxer.ArrayBufferTarget(), video:{codec:"avc", width:W, height:H, frameRate:FPS}, fastStart:"in-memory"});
   let fail = null, got = 0, lastOut = performance.now();
@@ -1378,7 +1389,7 @@ async function exportWeekVideo(map, o){
     const vf = new VideoFrame(cv, {timestamp: Math.round(i*1e6/FPS), duration: Math.round(1e6/FPS)});
     enc.encode(vf, {keyFrame: i % (FPS*2) === 0}); vf.close(); lastOut = Math.max(lastOut, performance.now() - 25000);
     while(enc.encodeQueueSize > 6){ if(fail) throw fail; if(performance.now() - lastOut > 30000) throw Object.assign(new Error("Encoder hängt"), {code:"stuck"}); await new Promise(r=>setTimeout(r, 4)); }
-    if(i % 3 === 0){ say(i/N, `Bild ${i+1} von ${N}`); await new Promise(r=>setTimeout(r, 0)); }
+    if(i % 3 === 0){ say(VOR + (1 - VOR)*i/N, `Bild ${i+1} von ${N}`); await new Promise(r=>setTimeout(r, 0)); }
   }
   say(1, "Wird gespeichert …");
   const flushed = await withTimeout(enc.flush(), 20000);
