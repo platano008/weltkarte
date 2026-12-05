@@ -17,10 +17,9 @@ html,body{height:auto;overflow:auto;overflow-x:hidden;background:#000}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 .menu{position:fixed;inset:0;z-index:60;background:#000;overflow-y:auto;animation:fadeIn .25s both}
 .menu-x{border:0;background:none;color:var(--fg);position:fixed;z-index:61;right:max(16px,calc((100vw - 1200px)/2 + 16px));top:max(18px,env(safe-area-inset-top));width:46px;height:46px;display:grid;place-items:center;cursor:pointer}
-.menu-x::before,.menu-x::after{content:"";position:absolute;left:50%;top:50%;width:32px;height:5px;margin:-2.5px 0 0 -16px;background:var(--fg);clip-path:polygon(1.2px 0,100% 0,calc(100% - 1.2px) 100%,0 100%)}
-/* Kreuz im selben Stil: zwei schräg geschnittene Balken, der zweite an der Kreuzung mit einem Schlitz getrennt */
-.menu-x::before{transform:rotate(45deg)}
-.menu-x::after{transform:rotate(-45deg);-webkit-mask:linear-gradient(90deg,#000 calc(50% - 5.5px),#0000 0 calc(50% + 5.5px),#000 0);mask:linear-gradient(90deg,#000 calc(50% - 5.5px),#0000 0 calc(50% + 5.5px),#000 0)}
+/* Kreuz aus dem Plus des PLYUS-Logos: dieselbe Form, um 45° gedreht */
+.menu-x::before{content:"";position:absolute;left:50%;top:50%;width:32px;height:25px;margin:-12.5px 0 0 -16px;background:var(--fg);transform:rotate(45deg);
+  -webkit-mask:url("bild/logo.svg") center/contain no-repeat;mask:url("bild/logo.svg") center/contain no-repeat}
 .menu-logo{display:flex;flex-direction:column;align-items:center;gap:22px;padding:clamp(40px,8vh,80px) 16px 60px;animation:rise .6s .3s cubic-bezier(.2,.7,.2,1) both}
 .menu-heim{display:block;color:var(--fg);transition:opacity .2s}
 .menu-heim:hover{opacity:.75}

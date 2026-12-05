@@ -17,7 +17,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|arsenal)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612051445">
+<link rel="stylesheet" href="style.css?v=202612051452">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -363,10 +363,9 @@ a.gate:hover .gv svg{transform:scale(1.035)}
 .burger:hover{border-color:var(--fg)}
 .menu{position:fixed;inset:0;z-index:60;background:#000;overflow-y:auto;animation:fadeIn .25s both}
 .menu-x{border:0!important;background:none!important;position:fixed;z-index:61;right:max(16px,calc((100vw - 1200px)/2 + 16px));top:max(18px,env(safe-area-inset-top));width:46px;height:46px;border:1px solid var(--line-2);display:grid;place-items:center}
-.menu-x::before,.menu-x::after{content:"";position:absolute;left:50%;top:50%;width:32px;height:5px;margin:-2.5px 0 0 -16px;background:var(--fg);clip-path:polygon(1.2px 0,100% 0,calc(100% - 1.2px) 100%,0 100%)}
-/* Kreuz im selben Stil: zwei schräg geschnittene Balken, der zweite an der Kreuzung mit einem Schlitz getrennt */
-.menu-x::before{transform:rotate(45deg)}
-.menu-x::after{transform:rotate(-45deg);-webkit-mask:linear-gradient(90deg,#000 calc(50% - 5.5px),#0000 0 calc(50% + 5.5px),#000 0);mask:linear-gradient(90deg,#000 calc(50% - 5.5px),#0000 0 calc(50% + 5.5px),#000 0)}
+/* Kreuz aus dem Plus des PLYUS-Logos: dieselbe Form, um 45° gedreht */
+.menu-x::before{content:"";position:absolute;left:50%;top:50%;width:32px;height:25px;margin:-12.5px 0 0 -16px;background:var(--fg);transform:rotate(45deg);
+  -webkit-mask:url("bild/logo.svg") center/contain no-repeat;mask:url("bild/logo.svg") center/contain no-repeat}
 .hero h1::after{display:none}
 .hero h1{margin-bottom:calc(.3em + 10px)}
 /* Kartenbild: Vorstoß auf eine Stadt */
@@ -962,8 +961,8 @@ html.lite .tick div{animation-duration:70s}
 #chg .row.getroffen,#chg.xp-an .row.getroffen{animation:getroffen .7s cubic-bezier(.3,.7,.4,1)}
 @keyframes getroffen{0%{background:rgba(255,150,60,.35);transform:translateY(3px)}30%{transform:translateY(-2px)}100%{background:transparent;transform:none}}
 </style>
-<script src="lang.js?v=202612051445" defer></script>
-<script src="beta.js?v=202612051445"></script>
+<script src="lang.js?v=202612051452" defer></script>
+<script src="beta.js?v=202612051452"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -978,7 +977,9 @@ html.lite .tick div{animation-duration:70s}
   <div class="sprachwahl" role="group" aria-label="Sprache"><button data-sprache="de" data-nolang>DE</button><button data-sprache="en" data-nolang>EN</button></div>
   <button class="menu-x" id="menuX" aria-label="Menü schließen"></button>
   <nav>
+    <a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7V20.5h-5.5v-6h-6v6H3.5z"/></svg><b>Startseite</b></a>
     <a href="karte.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg><b>Karte</b></a>
+    <a href="gewinne.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3.5M5 4.5h12.5l-2.5 4 2.5 4H5"/></svg><b>Alle Gewinne</b></a>
     <span class="aus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="5.5" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M7.5 7.5l2.5 2.5M16.5 7.5L14 10M7.5 16.5l2.5-2.5M16.5 16.5L14 14"/><rect x="10" y="10" width="4" height="4" rx="1"/></svg><b>Drohnenkarte</b><em>in Arbeit</em></span>
     <a href="blog.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg><b>Blog</b></a>
     <span class="aus"><svg viewBox="0 0 24 24" aria-hidden="true" class="f"><path d="M21.5 4.2L2.9 11.4c-.9.4-.9 1.6.1 1.9l4.6 1.4 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.5 4.7 3.5c.7.5 1.7.1 1.9-.7L23 5.4c.2-.9-.7-1.6-1.5-1.2zM9.8 14.6l-.4 3.6-1.3-4.3 9.6-6.3-7.9 7z"/></svg><b>Telegram</b><em>folgt</em></span>
@@ -1823,7 +1824,7 @@ function flimmern(root){
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="fz-bild.js?v=202612051445"></script>
+<script src="fz-bild.js?v=202612051452"></script>
 <script>
 /* Arsenal: je sechs Beispiele für die Ukraine und Russland, umschaltbar. Erst die gezeichnete Ansicht, dann – wenn frei lizenziert vorhanden –
    das Titelbild des Wikipedia-Artikels (Fotograf und Lizenz im Steckbrief). */
@@ -1874,10 +1875,10 @@ function flimmern(root){
   io.observe(box);
   /* Fahrzeugliste (200 KB) erst laden, wenn der Abschnitt in die Nähe kommt */
   const vorab = new IntersectionObserver(es=>{ if(!es.some(e=>e.isIntersecting)) return; vorab.disconnect();
-    fetch("daten/fahrzeuge.json?v=202612051445").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
+    fetch("daten/fahrzeuge.json?v=202612051452").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
   vorab.observe(sek);
 })();
 </script>
-<script src="zaehler.js?v=202612051445" defer></script>
+<script src="zaehler.js?v=202612051452" defer></script>
 </body>
 </html>
