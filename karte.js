@@ -1449,7 +1449,7 @@ async function exportGainVideo(map, f, o = {}){
   const style = map.getStyle(), hatRaster = style.layers.some(l=>l.type==="raster"), ortL = [];
   const off = offMap({w:cw, h:ch, map:{style, center:C, zoom:10, maxPitch:70, maxTileCacheSize:3000},
     onLoad: m=>{ m.getStyle().layers.forEach(l=>{ try{
-      if(l.type==="raster"){ m.setPaintProperty(l.id, "raster-fade-duration", 0); return; }
+      if(l.type==="raster"){ m.setPaintProperty(l.id, "raster-fade-duration", 0); m.setPaintProperty(l.id, "raster-saturation", -1); m.setPaintProperty(l.id, "raster-contrast", .25); return; }
       if(l.type==="background" || l.type==="hillshade") return;
       const ort = l.type==="symbol" && /place|town|village|city|settlement|hamlet/i.test(l.id + " " + (l["source-layer"]||""));
       if(GV_OVERLAY.test(l.source||"") || (!ort && (l.type==="symbol" || hatRaster))) m.setLayoutProperty(l.id, "visibility", "none");
@@ -1532,7 +1532,7 @@ async function exportGainVideo(map, f, o = {}){
     const wandB = []; wand.forEach(z=>{ let zug = []; z.forEach(q=>{ if(drin(q)) zug.push(q); else { if(zug.length > 1) wandB.push(zug); zug = []; } }); if(zug.length > 1) wandB.push(zug); });
     /* Grund: Satellit grau und dunkel */
     g.globalCompositeOperation = "source-over"; g.fillStyle = "#050506"; g.fillRect(0, 0, W, H);
-    g.filter = "grayscale(1) brightness(.6) contrast(1.3)"; g.drawImage(m.getCanvas(), 0, 0, W, H); g.filter = "none";
+    g.filter = "grayscale(1) brightness(.62) contrast(1.4)"; g.drawImage(m.getCanvas(), 0, 0, W, H); g.filter = "none";
     /* besetztes Gebiet: rote Tönung mit eigenem Raster (vor dem Gewinn ohne bzw. mit dieser Fläche) */
     tg.globalCompositeOperation = "source-over"; tg.clearRect(0, 0, W, H); tg.fillStyle = "#fff";
     sichtbar.forEach(pl=>{ pfad(tg, [pl]); tg.fill("evenodd"); });
@@ -1542,6 +1542,12 @@ async function exportGainVideo(map, f, o = {}){
     g.globalCompositeOperation = "multiply"; g.drawImage(tcv, 0, 0);
     g.globalCompositeOperation = "screen"; g.globalAlpha = .32; g.drawImage(tcv, 0, 0); g.globalAlpha = 1;
     g.globalCompositeOperation = "source-over";
+    /* ukrainische Front: blauer Streifen entlang der Linie, nur auf der ukrainischen Seite (das besetzte Gebiet schneidet ihn ab) */
+    tg.globalCompositeOperation = "source-over"; tg.clearRect(0, 0, W, H);
+    tg.strokeStyle = "rgb(60,140,255)"; tg.lineJoin = "round"; tg.lineWidth = 14*u; tg.beginPath(); wandB.forEach(z=>z.forEach((q,i)=>{ const s = P(q); i ? tg.lineTo(s[0], s[1]) : tg.moveTo(s[0], s[1]); })); tg.stroke();
+    tg.globalCompositeOperation = "destination-out"; tg.fillStyle = "#000";
+    sichtbar.forEach(pl=>{ pfad(tg, [pl]); tg.fill("evenodd"); }); if(!ua){ pfad(tg, gain); tg.fill(); }
+    g.save(); g.shadowColor = "rgba(60,140,255,.8)"; g.shadowBlur = 14*u; g.globalAlpha = .85; g.drawImage(tcv, 0, 0); g.restore();
     /* Raster über allem: fein und grob, von oben gesehen deutlicher */
     raster(g, B, gstep, `rgba(255,255,255,${.05 + .03*(1-sinP)})`, 1*u); raster(g, B, gstep*4, `rgba(255,255,255,${.1 + .12*(1-sinP)})`, 1.4*u);
     /* Frontwand: helle, halb durchsichtige Fläche mit leuchtender Oberkante */
@@ -1558,17 +1564,18 @@ async function exportGainVideo(map, f, o = {}){
       pfad(g, gain); g.globalCompositeOperation = "screen"; g.fillStyle = rgba(FARBE, .5 + .12*Math.sin(t*3.2)); g.fill();
       g.globalCompositeOperation = "source-over"; g.shadowColor = rgba(FARBE, 1); g.shadowBlur = 22*u; g.strokeStyle = rgba(FARBE.map(v=>Math.min(255, v+70)), .95); g.lineWidth = 2.4*u; g.stroke();
       g.restore(); }
-    /* Vorstoßpfeil: wächst entlang der Bahn, wird zur Spitze hin breiter */
-    if(pfeil > 0){ const n = Math.max(2, Math.round(40*pfeil)), zug = bahn.slice(0, n + 1).map(P), sc = PM(C, P(C)), breit = rad*111320*kx*0.22*sc;
-      const L = [], Rr = [];
-      zug.forEach((s,i)=>{ const a = zug[Math.max(0,i-1)], b = zug[Math.min(zug.length-1,i+1)], nx = -(b[1]-a[1]), ny = b[0]-a[0], l = Math.hypot(nx, ny)||1, w = breit*(0.25 + 0.75*i/(zug.length-1))*0.5;
-        L.push([s[0]+nx/l*w, s[1]+ny/l*w]); Rr.push([s[0]-nx/l*w, s[1]-ny/l*w]); });
-      const e = zug[zug.length-1], v = zug[zug.length-2], dx = e[0]-v[0], dy = e[1]-v[1], dl = Math.hypot(dx, dy)||1, hx = dx/dl, hy = dy/dl, kl = breit*1.25;
-      const grad = g.createLinearGradient(zug[0][0], zug[0][1], e[0], e[1]); grad.addColorStop(0, rgba(FARBE, 0)); grad.addColorStop(.45, rgba(FARBE, .55)); grad.addColorStop(1, rgba(FARBE, .95));
-      g.save(); g.shadowColor = rgba(FARBE, .9); g.shadowBlur = 24*u; g.fillStyle = grad; g.beginPath();
-      L.forEach((s,i)=>i ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1]));
-      g.lineTo(e[0] - hy*breit*0.95, e[1] + hx*breit*0.95); g.lineTo(e[0] + hx*kl, e[1] + hy*kl); g.lineTo(e[0] + hy*breit*0.95, e[1] - hx*breit*0.95);
-      Rr.slice().reverse().forEach(s=>g.lineTo(s[0], s[1])); g.closePath(); g.fill(); g.restore(); }
+    /* Vorstoßpfeil: liegt flach auf der Karte. Umriss in Metern auf dem Boden gebaut und erst dann projiziert,
+       so wird er mit der Kamera perspektivisch verkürzt wie die Karte selbst. Wächst entlang der Bahn, zur Spitze hin breiter. */
+    if(pfeil > 0){ const n = Math.max(2, Math.round(40*pfeil)), zug = bahn.slice(0, n + 1).map(q=>[q[0]*kx, q[1]]), breit = rad*0.22, L = [], Rr = [];
+      zug.forEach((q,i)=>{ const a = zug[Math.max(0,i-1)], b = zug[Math.min(zug.length-1,i+1)], nx = -(b[1]-a[1]), ny = b[0]-a[0], l = Math.hypot(nx, ny)||1, w = breit*(0.25 + 0.75*i/(zug.length-1))*0.5;
+        L.push([q[0]+nx/l*w, q[1]+ny/l*w]); Rr.push([q[0]-nx/l*w, q[1]-ny/l*w]); });
+      const e = zug[zug.length-1], v = zug[zug.length-2], dl = Math.hypot(e[0]-v[0], e[1]-v[1])||1, hx = (e[0]-v[0])/dl, hy = (e[1]-v[1])/dl, kl = breit*1.25;
+      const umriss = [...L, [e[0] - hy*breit*0.95, e[1] + hx*breit*0.95], [e[0] + hx*kl, e[1] + hy*kl], [e[0] + hy*breit*0.95, e[1] - hx*breit*0.95], ...Rr.reverse()].map(q=>P([q[0]/kx, q[1]]));
+      const s0 = P([zug[0][0]/kx, zug[0][1]]), s1 = P([e[0]/kx, e[1]]);
+      const grad = g.createLinearGradient(s0[0], s0[1], s1[0], s1[1]); grad.addColorStop(0, rgba(FARBE, 0)); grad.addColorStop(.45, rgba(FARBE, .55)); grad.addColorStop(1, rgba(FARBE, .95));
+      g.save(); g.beginPath(); umriss.forEach((q,i)=>i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath();
+      g.shadowColor = rgba(FARBE, .9); g.shadowBlur = 20*u; g.fillStyle = grad; g.fill();
+      g.shadowBlur = 0; g.strokeStyle = rgba(FARBE.map(c=>Math.min(255, c+80)), .5*pfeil); g.lineWidth = 1.2*u; g.stroke(); g.restore(); }
     /* Orte: roter Punkt mit Ring, Name in Großbuchstaben */
     const oa = ph(t, 2.9, 3.8);
     if(oa > 0){ g.font = `700 ${14*u}px ${F_D}`; g.letterSpacing = `${2.2*u}px`; g.textBaseline = "alphabetic";
