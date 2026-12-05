@@ -1031,6 +1031,30 @@ async function avcCodec(W, H){
 }
 const withTimeout = (p, ms)=>Promise.race([p.then(()=>true), new Promise(r=>setTimeout(()=>r(false), ms))]);
 function canVideo(){ return !!(window.VideoEncoder && window.VideoFrame); }
+/* Bild für Bild kodieren und als MP4 verpacken. draw(t) zeichnet das Bild zur Zeit t (Sekunden) auf cv;
+   der Fortschritt läuft von ab bis 1. */
+async function encodeMp4({W, H, FPS, seconds, codec, cv, draw, say, ab = 0}){
+  const N = Math.ceil(seconds*FPS);
+  const muxer = new Mp4Muxer.Muxer({target: new Mp4Muxer.ArrayBufferTarget(), video:{codec:"avc", width:W, height:H, frameRate:FPS}, fastStart:"in-memory"});
+  let fail = null, got = 0, lastOut = performance.now();
+  const enc = new VideoEncoder({output:(chunk, meta)=>{ muxer.addVideoChunk(chunk, meta); got++; lastOut = performance.now(); }, error:e=>{ fail = e; }});
+  enc.configure({codec: codec.codec, hardwareAcceleration: codec.hw, width:W, height:H, bitrate: 16e6, framerate:FPS});
+  for(let i=0;i<N;i++){
+    if(fail) throw fail;
+    await draw(i/FPS);
+    const vf = new VideoFrame(cv, {timestamp: Math.round(i*1e6/FPS), duration: Math.round(1e6/FPS)});
+    enc.encode(vf, {keyFrame: i % (FPS*2) === 0}); vf.close(); lastOut = Math.max(lastOut, performance.now() - 25000);
+    while(enc.encodeQueueSize > 6){ if(fail) throw fail; if(performance.now() - lastOut > 30000) throw Object.assign(new Error("Encoder hängt"), {code:"stuck"}); await new Promise(r=>setTimeout(r, 4)); }
+    if(i % 3 === 0){ say(ab + (1 - ab)*i/N, `Bild ${i+1} von ${N}`); await new Promise(r=>setTimeout(r, 0)); }
+  }
+  say(1, "Wird gespeichert …");
+  const flushed = await withTimeout(enc.flush(), 20000);
+  try{ enc.close(); }catch(e){}
+  if(fail) throw fail;
+  if(!flushed && got < N*0.95) throw Object.assign(new Error("Encoder hängt"), {code:"stuck"});
+  muxer.finalize();
+  return new Blob([muxer.target.buffer], {type:"video/mp4"});
+}
 /* Web-Mercator in Pixeln (wie MapLibre, 512er Kacheln) */
 function merc(lng, lat, z){ const s = 512*Math.pow(2, z), sl = Math.sin(lat*Math.PI/180);
   return [(lng + 180)/360*s, (0.5 - Math.log((1+sl)/(1-sl))/(4*Math.PI))*s]; }
@@ -1378,28 +1402,205 @@ async function exportWeekVideo(map, o){
   lastKey = "";
 
   /* ---------- 5. Kodieren, Bild für Bild ---------- */
-  const N = Math.ceil(TOTAL_ALL*FPS);
-  const muxer = new Mp4Muxer.Muxer({target: new Mp4Muxer.ArrayBufferTarget(), video:{codec:"avc", width:W, height:H, frameRate:FPS}, fastStart:"in-memory"});
-  let fail = null, got = 0, lastOut = performance.now();
-  const enc = new VideoEncoder({output:(chunk, meta)=>{ muxer.addVideoChunk(chunk, meta); got++; lastOut = performance.now(); }, error:e=>{ fail = e; }});
-  enc.configure({codec: codec.codec, hardwareAcceleration: codec.hw, width:W, height:H, bitrate: 16e6, framerate:FPS});
-  for(let i=0;i<N;i++){
-    if(fail) throw fail;
-    await draw(i/FPS);
-    const vf = new VideoFrame(cv, {timestamp: Math.round(i*1e6/FPS), duration: Math.round(1e6/FPS)});
-    enc.encode(vf, {keyFrame: i % (FPS*2) === 0}); vf.close(); lastOut = Math.max(lastOut, performance.now() - 25000);
-    while(enc.encodeQueueSize > 6){ if(fail) throw fail; if(performance.now() - lastOut > 30000) throw Object.assign(new Error("Encoder hängt"), {code:"stuck"}); await new Promise(r=>setTimeout(r, 4)); }
-    if(i % 3 === 0){ say(VOR + (1 - VOR)*i/N, `Bild ${i+1} von ${N}`); await new Promise(r=>setTimeout(r, 0)); }
-  }
-  say(1, "Wird gespeichert …");
-  const flushed = await withTimeout(enc.flush(), 20000);
-  try{ enc.close(); }catch(e){}
-  if(fail) throw fail;
-  if(!flushed && got < N*0.95) throw Object.assign(new Error("Encoder hängt"), {code:"stuck"});
-  muxer.finalize();
-  const blob = new Blob([muxer.target.buffer], {type:"video/mp4"});
+  const blob = await encodeMp4({W, H, FPS, seconds:TOTAL_ALL, codec, cv, draw, say, ab:VOR});
   return {blob, type:"video/mp4", ext:"mp4", width:W, height:H, seconds:TOTAL_ALL, count:items.length};
   } finally { cleanup(); try{ ins.done(); }catch(e){} }
+}
+
+/* ===== Gewinn-Video: eine einzelne Änderung als kurzer Lagefilm im Stil einer Lagebesprechung.
+   Satellitenbild grau, besetztes Gebiet rot getönt mit Raster, Front als helle Wand, Vorstoßpfeil,
+   dann füllt sich das neue Gebiet. Alles in Längen/Breiten gerechnet und für jedes Bild neu projiziert. ===== */
+const GV_OVERLAY = /^(imp|lage|draft|vx|vx-umriss|intro-ring|russland|ru|wz)$/;
+function gvIsRed(c){ const v = parseInt(String(c||"").slice(1),16); return !isNaN(v) && (v>>16&255) > (v&255) + 40; }
+/* Ring auf ein Rechteck zuschneiden (Sutherland-Hodgman), damit pro Bild nur der sichtbare Teil projiziert wird */
+function gvClip(ring, [w, s, e, n]){
+  const kanten = [[p=>p[0]>=w, (a,b)=>{ const t = (w-a[0])/(b[0]-a[0]); return [w, a[1]+(b[1]-a[1])*t]; }],
+    [p=>p[0]<=e, (a,b)=>{ const t = (e-a[0])/(b[0]-a[0]); return [e, a[1]+(b[1]-a[1])*t]; }],
+    [p=>p[1]>=s, (a,b)=>{ const t = (s-a[1])/(b[1]-a[1]); return [a[0]+(b[0]-a[0])*t, s]; }],
+    [p=>p[1]<=n, (a,b)=>{ const t = (n-a[1])/(b[1]-a[1]); return [a[0]+(b[0]-a[0])*t, n]; }]];
+  let out = ring;
+  for(const [drin, schnitt] of kanten){ const inp = out; out = []; if(!inp.length) break;
+    for(let i=0;i<inp.length;i++){ const a = inp[(i+inp.length-1)%inp.length], b = inp[i];
+      if(drin(b)){ if(!drin(a)) out.push(schnitt(a,b)); out.push(b); } else if(drin(a)) out.push(schnitt(a,b)); } }
+  return out;
+}
+function gvInRing(p, r){ let c = false; for(let i=0,j=r.length-1;i<r.length;j=i++){ const a = r[i], b = r[j];
+  if((a[1]>p[1]) !== (b[1]>p[1]) && p[0] < (b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; }
+const gvInPolys = (p, polys)=>polys.some(pl=>gvInRing(p, pl[0]) && !pl.slice(1).some(h=>gvInRing(p, h)));
+
+async function exportGainVideo(map, f, o = {}){
+  const fmt = VIDEO_SIZES[o.format] ? o.format : "16:9", [W, H] = VIDEO_SIZES[fmt], u = Math.min(W, H)/1080, FPS = 30, T = 12;
+  const codec = await avcCodec(W, H);
+  if(codec && !window.Mp4Muxer){ try{ await loadScript(MUX_URL); }catch(e){} }
+  if(!(codec && window.Mp4Muxer) && !o.frames) throw Object.assign(new Error("kein Video"), {code:"nomedia"});
+  const say = (p, msg)=>o.onProgress && o.onProgress(p, msg);
+  const clamp = (v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease = x=>x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2, smooth = x=>x*x*(3-2*x);
+  const ph = (t, a, b)=>smooth(clamp((t-a)/(b-a)));
+  const p = f.properties, ua = p.richtung === "ua", FARBE = ua ? [47,127,224] : [255,48,64], rgba = (c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const F_D = `"Plyus Sans Display", Arial, sans-serif`, F_T = `"Plyus Sans", Arial, sans-serif`;
+  const nf = new Intl.NumberFormat("de-DE",{minimumFractionDigits:1, maximumFractionDigits:1});
+  const gain = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+  const gb = changeBounds(f), km2 = changeArea(f), lat0 = (gb[0][1]+gb[1][1])/2, kx = Math.cos(lat0*Math.PI/180);
+  const pts = gain.flatMap(q=>q[0]), C = [pts.reduce((s,q)=>s+q[0],0)/pts.length, pts.reduce((s,q)=>s+q[1],0)/pts.length];
+
+  /* ---------- 1. Karte: nur Satellit bzw. Grundkarte, Ortsnamen erst unsichtbar (zum Auslesen), alles Eigene ausgeblendet ---------- */
+  const cw = W/2, ch = H/2, orte = [];
+  say(0, "Karte wird geladen …");
+  const style = map.getStyle(), hatRaster = style.layers.some(l=>l.type==="raster"), ortL = [];
+  const off = offMap({w:cw, h:ch, map:{style, center:C, zoom:10, maxPitch:70, maxTileCacheSize:3000},
+    onLoad: m=>{ m.getStyle().layers.forEach(l=>{ try{
+      if(l.type==="raster"){ m.setPaintProperty(l.id, "raster-fade-duration", 0); return; }
+      if(l.type==="background" || l.type==="hillshade") return;
+      const ort = l.type==="symbol" && /place|town|village|city|settlement|hamlet/i.test(l.id + " " + (l["source-layer"]||""));
+      if(GV_OVERLAY.test(l.source||"") || (!ort && (l.type==="symbol" || hatRaster))) m.setLayoutProperty(l.id, "visibility", "none");
+      else if(ort){ ortL.push(l.id); m.setPaintProperty(l.id, "text-opacity", 0); m.setPaintProperty(l.id, "icon-opacity", 0); }
+    }catch(e){} }); }});
+  const m = off.m;
+  const settle = (max = 20000)=>new Promise(res=>{ let fertig = false; const fin = ()=>{ if(!fertig){ fertig = true; res(); } };
+    m.once("idle", fin); try{ m.triggerRepaint(); }catch(e){} setTimeout(fin, max); });
+  try{
+  await off.ready;
+  let zG = 13; try{ const c0 = m.cameraForBounds(gb, {padding:{top:ch*.34, bottom:ch*.34, left:cw*.36, right:cw*.36}, maxZoom:14.5}); if(c0 && c0.zoom != null) zG = c0.zoom; }catch(e){}
+  zG = clamp(zG, 9.5, 14.5);
+  /* Kamera: senkrecht von oben, dann kippen und langsam drehen */
+  const K0 = {z:zG-0.95, pitch:0, b:-8}, K1 = {z:zG-0.75, pitch:0, b:-4}, K2 = {z:zG+0.1, pitch:58, b:14}, K3 = {z:zG+0.42, pitch:61, b:24};
+  const mix = (a, b, x)=>({z:a.z+(b.z-a.z)*x, pitch:a.pitch+(b.pitch-a.pitch)*x, b:a.b+(b.b-a.b)*x});
+  const camAt = t=>{ const k = t < 2.3 ? mix(K0, K1, t/2.3) : t < 5 ? mix(K1, K2, ease((t-2.3)/2.7)) : mix(K2, K3, (t-5)/(T-5));
+    return {center:C, zoom:k.z, pitch:k.pitch, bearing:k.b}; };
+  /* Ortsnamen in der Nähe auslesen, dann die Kartenschrift ganz ausblenden */
+  m.jumpTo(camAt(2.3)); await settle(8000);
+  try{ const seen = new Set();
+    m.queryRenderedFeatures({layers:ortL}).forEach(q=>{ const n = q.properties["name:de"] || q.properties["name:latin"] || q.properties.name; if(!n || seen.has(n) || q.geometry.type!=="Point") return;
+      seen.add(n); orte.push({n:n.toUpperCase(), ll:q.geometry.coordinates, d:Math.hypot((q.geometry.coordinates[0]-C[0])*kx, q.geometry.coordinates[1]-C[1])}); }); }catch(e){}
+  orte.sort((a,b)=>a.d-b.d); orte.length = Math.min(orte.length, 7);
+  ortL.forEach(id=>{ try{ m.setLayoutProperty(id, "visibility", "none"); }catch(e){} });
+  const ort = p.name || (orte[0] && orte[0].d < 0.06 ? orte[0].n.charAt(0) + orte[0].n.slice(1).toLowerCase() : "") || p.direktion || "";
+
+  /* ---------- 2. Geometrie im Ausschnitt: besetztes Gebiet (ohne diese Änderung), Frontwand, Raster ---------- */
+  const vw = cw*360/(512*Math.pow(2, zG)), R = [C[0]-vw*1.7, C[1]-vw*1.7*kx, C[0]+vw*1.7, C[1]+vw*1.7*kx];
+  const besetzt = (importData ? importData.features : []).filter(x=>x !== f && x.geometry && /Polygon$/.test(x.geometry.type) && x.properties &&
+    ((x.properties.ebene==="russian-terr" && x.properties.art==="flaeche" && gvIsRed(x.properties.fuellung)) || (x.properties.art==="aenderung" && x.properties.richtung==="ru")))
+    .flatMap(x=>x.geometry.type==="Polygon" ? [x.geometry.coordinates] : x.geometry.coordinates);
+  const besetztR = besetzt.map(pl=>pl.map(r=>gvClip(r, R)).filter(r=>r.length > 2)).filter(pl=>pl.length);
+  /* Wand entlang der Front: Ränder des besetzten Gebiets nach dem Gewinn, ohne die Kanten des Ausschnitts */
+  const nachher = ua ? besetzt : besetzt.concat(gain), wand = [];
+  const amRand = q=>Math.abs(q[0]-R[0])<1e-9 || Math.abs(q[0]-R[2])<1e-9 || Math.abs(q[1]-R[1])<1e-9 || Math.abs(q[1]-R[3])<1e-9;
+  nachher.forEach(pl=>pl.forEach(r=>{ const c = gvClip(r, R); let zug = [];
+    for(let i=0;i<=c.length;i++){ const a = c[i % c.length], b = c[(i+1) % c.length];
+      if(i < c.length && !(amRand(a) && amRand(b))){ if(!zug.length) zug.push(a); zug.push(b); } else if(zug.length){ wand.push(zug); zug = []; } } }));
+  const gstep = (()=>{ const roh = vw/7; const e = Math.pow(10, Math.floor(Math.log10(roh))); return [1,2,2.5,5,10].map(k=>k*e).find(k=>k >= roh); })();
+  /* Vorstoßrichtung: Seite, auf der das Gebiet vorher dem Angreifer gehörte */
+  const rad = Math.max(gb[1][0]-gb[0][0], (gb[1][1]-gb[0][1])/kx)*0.75 + vw*0.05;
+  let best = null;
+  for(let a=0;a<360;a+=15){ const d = [Math.cos(a*Math.PI/180), Math.sin(a*Math.PI/180)]; let hits = 0;
+    for(const k of [1, 1.4, 1.9]){ const q = [C[0] + d[0]*rad*k, C[1] + d[1]*rad*k*kx]; if(gvInPolys(q, gain)) continue; const rot = gvInPolys(q, besetzt); if(ua ? !rot : rot) hits++; }
+    if(!best || hits > best.hits) best = {d, hits}; }
+  const dir = best && best.hits ? best.d : (ua ? [0, 1] : [0, -1]);
+  const A0 = [C[0] + dir[0]*rad*2.1, C[1] + dir[1]*rad*2.1*kx], A1 = [C[0] + dir[0]*rad*0.18, C[1] + dir[1]*rad*0.18*kx];
+  const ctl = [(A0[0]+A1[0])/2 - dir[1]*rad*0.55, (A0[1]+A1[1])/2 + dir[0]*rad*0.55*kx];
+  const bahn = Array.from({length:41}, (_, i)=>{ const s = i/40; return [(1-s)*(1-s)*A0[0] + 2*(1-s)*s*ctl[0] + s*s*A1[0], (1-s)*(1-s)*A0[1] + 2*(1-s)*s*ctl[1] + s*s*A1[1]]; });
+  const RICHT = ["Osten","Nordosten","Norden","Nordwesten","Westen","Südwesten","Süden","Südosten"];
+  const herkunft = RICHT[Math.round(((Math.atan2(dir[1], dir[0])*180/Math.PI) + 360) % 360 / 45) % 8];
+  const datum = p.datum ? new Date(p.datum + "T12:00:00").toLocaleDateString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric"}) : "";
+  const TEXTE = [[0.4, 4.5, ort ? `Lage bei ${ort}${datum ? " · " + datum : ""}` : (datum ? `Lage am ${datum}` : "Lage")],
+    [4.8, 8.4, ua ? `Ukrainische Truppen greifen von ${herkunft} an` : `Russische Truppen stoßen von ${herkunft} vor`],
+    [8.7, T, `${nf.format(km2)} km² ${ua ? "befreit" : "neu besetzt"}`]];
+
+  /* ---------- 3. Ein Bild zeichnen ---------- */
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d", {alpha:false});
+  const tcv = document.createElement("canvas"); tcv.width = W; tcv.height = H; const tg = tcv.getContext("2d");
+  try{ if(document.fonts) await Promise.all([document.fonts.load(`700 20px "Plyus Sans Display"`), document.fonts.load(`500 20px "Plyus Sans"`)]); }catch(e){}
+  const P = ll=>{ const q = m.project(ll); return [q.x*2, q.y*2]; };
+  /* Bildpunkte pro Meter am Ort (für Wandhöhe und Pfeilbreite mit Perspektive) */
+  const PM = (ll, a)=>{ const d = 40/(111320*kx), b = P([ll[0]+d, ll[1]]); return Math.hypot(b[0]-a[0], b[1]-a[1])/40; };
+  const pfad = (ctx, polys)=>{ ctx.beginPath(); polys.forEach(pl=>pl.forEach(r=>r.forEach((q,i)=>{ const s = P(q); i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]); }))); };
+  const raster = (ctx, B, step, col, lw)=>{ ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+    for(let x = Math.ceil(B[0]/step)*step; x <= B[2]; x += step){ const a = P([x, B[1]]), b = P([x, B[3]]); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+    for(let y = Math.ceil(B[1]/(step*kx))*step*kx; y <= B[3]; y += step*kx){ const a = P([B[0], y]), b = P([B[2], y]); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+    ctx.stroke(); };
+  const mpp = 78271.517*kx/Math.pow(2, zG), wandH = mpp*cw*0.03;
+  let lastKey = "";
+  async function draw(t){
+    const cam = camAt(t), key = [cam.zoom.toFixed(4), cam.pitch.toFixed(3), cam.bearing.toFixed(3)].join();
+    if(key !== lastKey){ m.jumpTo(cam); await settle(8000); lastKey = key; }
+    const sinP = Math.sin(cam.pitch*Math.PI/180), auf = ph(t, 2.5, 4.2), pfeil = ph(t, 5.1, 7.2), fuell = ph(t, 8.3, 9.6);
+    /* nur zeichnen, was vor der Kamera liegt: Punkte dahinter würden beim Projizieren umklappen */
+    const sb = m.getBounds(), mx = (sb.getEast()-sb.getWest())*0.06, my = (sb.getNorth()-sb.getSouth())*0.06;
+    const B = [Math.max(R[0], sb.getWest()-mx), Math.max(R[1], sb.getSouth()-my), Math.min(R[2], sb.getEast()+mx), Math.min(R[3], sb.getNorth()+my)];
+    const drin = q=>q[0]>=B[0] && q[0]<=B[2] && q[1]>=B[1] && q[1]<=B[3];
+    const sichtbar = besetztR.map(pl=>pl.map(r=>gvClip(r, B)).filter(r=>r.length > 2)).filter(pl=>pl.length);
+    const wandB = []; wand.forEach(z=>{ let zug = []; z.forEach(q=>{ if(drin(q)) zug.push(q); else { if(zug.length > 1) wandB.push(zug); zug = []; } }); if(zug.length > 1) wandB.push(zug); });
+    /* Grund: Satellit grau und dunkel */
+    g.globalCompositeOperation = "source-over"; g.fillStyle = "#050506"; g.fillRect(0, 0, W, H);
+    g.filter = "grayscale(1) brightness(.6) contrast(1.3)"; g.drawImage(m.getCanvas(), 0, 0, W, H); g.filter = "none";
+    /* besetztes Gebiet: rote Tönung mit eigenem Raster (vor dem Gewinn ohne bzw. mit dieser Fläche) */
+    tg.globalCompositeOperation = "source-over"; tg.clearRect(0, 0, W, H); tg.fillStyle = "#fff";
+    sichtbar.forEach(pl=>{ pfad(tg, [pl]); tg.fill("evenodd"); });
+    if(ua){ tg.globalAlpha = 1 - fuell; pfad(tg, gain); tg.fill(); tg.globalAlpha = 1; }
+    tg.globalCompositeOperation = "source-in"; tg.fillStyle = "rgb(200,24,36)"; tg.fillRect(0, 0, W, H);
+    tg.globalCompositeOperation = "source-atop"; raster(tg, B, gstep, "rgba(255,90,100,.55)", 1.2*u);
+    g.globalCompositeOperation = "multiply"; g.drawImage(tcv, 0, 0);
+    g.globalCompositeOperation = "screen"; g.globalAlpha = .32; g.drawImage(tcv, 0, 0); g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-over";
+    /* Raster über allem: fein und grob, von oben gesehen deutlicher */
+    raster(g, B, gstep, `rgba(255,255,255,${.05 + .03*(1-sinP)})`, 1*u); raster(g, B, gstep*4, `rgba(255,255,255,${.1 + .12*(1-sinP)})`, 1.4*u);
+    /* Frontwand: helle, halb durchsichtige Fläche mit leuchtender Oberkante */
+    if(auf > 0){ const oben = []; g.beginPath();
+      wandB.forEach(z=>{ const fuss = z.map(P), kopf = z.map((q,i)=>{ const s = fuss[i], h = wandH*PM(q, s)*sinP*auf; return [s[0], s[1] - h]; }); oben.push(kopf);
+        for(let i=1;i<z.length;i++){ g.moveTo(fuss[i-1][0], fuss[i-1][1]); g.lineTo(fuss[i][0], fuss[i][1]); g.lineTo(kopf[i][0], kopf[i][1]); g.lineTo(kopf[i-1][0], kopf[i-1][1]); g.closePath(); } });
+      g.fillStyle = `rgba(205,212,222,${.2*auf})`; g.fill();
+      g.save(); g.shadowColor = "rgba(255,255,255,.9)"; g.shadowBlur = 10*u; g.strokeStyle = `rgba(255,255,255,${.92*auf})`; g.lineWidth = 2.2*u; g.lineJoin = "round";
+      g.beginPath(); oben.forEach(z=>z.forEach((s,i)=>i ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1]))); g.stroke(); g.restore();
+      g.strokeStyle = `rgba(255,255,255,${.35*auf})`; g.lineWidth = 1.2*u; g.beginPath(); wandB.forEach(z=>z.forEach((q,i)=>{ const s = P(q); i ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1]); })); g.stroke(); }
+    /* das neue Gebiet füllt sich von der Pfeilspitze aus */
+    if(fuell > 0){ const sp = P(A1), rmax = Math.hypot(W, H)*0.5;
+      g.save(); g.beginPath(); g.arc(sp[0], sp[1], rmax*ease(fuell), 0, Math.PI*2); g.clip();
+      pfad(g, gain); g.globalCompositeOperation = "screen"; g.fillStyle = rgba(FARBE, .5 + .12*Math.sin(t*3.2)); g.fill();
+      g.globalCompositeOperation = "source-over"; g.shadowColor = rgba(FARBE, 1); g.shadowBlur = 22*u; g.strokeStyle = rgba(FARBE.map(v=>Math.min(255, v+70)), .95); g.lineWidth = 2.4*u; g.stroke();
+      g.restore(); }
+    /* Vorstoßpfeil: wächst entlang der Bahn, wird zur Spitze hin breiter */
+    if(pfeil > 0){ const n = Math.max(2, Math.round(40*pfeil)), zug = bahn.slice(0, n + 1).map(P), sc = PM(C, P(C)), breit = rad*111320*kx*0.22*sc;
+      const L = [], Rr = [];
+      zug.forEach((s,i)=>{ const a = zug[Math.max(0,i-1)], b = zug[Math.min(zug.length-1,i+1)], nx = -(b[1]-a[1]), ny = b[0]-a[0], l = Math.hypot(nx, ny)||1, w = breit*(0.25 + 0.75*i/(zug.length-1))*0.5;
+        L.push([s[0]+nx/l*w, s[1]+ny/l*w]); Rr.push([s[0]-nx/l*w, s[1]-ny/l*w]); });
+      const e = zug[zug.length-1], v = zug[zug.length-2], dx = e[0]-v[0], dy = e[1]-v[1], dl = Math.hypot(dx, dy)||1, hx = dx/dl, hy = dy/dl, kl = breit*1.25;
+      const grad = g.createLinearGradient(zug[0][0], zug[0][1], e[0], e[1]); grad.addColorStop(0, rgba(FARBE, 0)); grad.addColorStop(.45, rgba(FARBE, .55)); grad.addColorStop(1, rgba(FARBE, .95));
+      g.save(); g.shadowColor = rgba(FARBE, .9); g.shadowBlur = 24*u; g.fillStyle = grad; g.beginPath();
+      L.forEach((s,i)=>i ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1]));
+      g.lineTo(e[0] - hy*breit*0.95, e[1] + hx*breit*0.95); g.lineTo(e[0] + hx*kl, e[1] + hy*kl); g.lineTo(e[0] + hy*breit*0.95, e[1] - hx*breit*0.95);
+      Rr.slice().reverse().forEach(s=>g.lineTo(s[0], s[1])); g.closePath(); g.fill(); g.restore(); }
+    /* Orte: roter Punkt mit Ring, Name in Großbuchstaben */
+    const oa = ph(t, 2.9, 3.8);
+    if(oa > 0){ g.font = `700 ${14*u}px ${F_D}`; g.letterSpacing = `${2.2*u}px`; g.textBaseline = "alphabetic";
+      orte.forEach(q=>{ const s = P(q.ll); if(s[0] < -50 || s[0] > W+50 || s[1] < H*0.12 || s[1] > H+50) return;
+        g.globalAlpha = oa; g.fillStyle = "rgba(255,60,72,.95)"; g.beginPath(); g.arc(s[0], s[1], 4*u, 0, Math.PI*2); g.fill();
+        g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 1.3*u; g.beginPath(); g.arc(s[0], s[1], 8.5*u, 0, Math.PI*2); g.stroke();
+        g.fillStyle = "rgba(235,238,242,.92)"; g.shadowColor = "rgba(0,0,0,.8)"; g.shadowBlur = 6*u; g.fillText(q.n, s[0] + 12*u, s[1] - 10*u); g.shadowBlur = 0; });
+      g.globalAlpha = 1; g.letterSpacing = "0px"; }
+    /* Bildrand: oben ins Schwarze, Ecken dunkel, unten Platz für den Text */
+    let v = g.createLinearGradient(0, 0, 0, H); v.addColorStop(0, `rgba(0,0,0,${.55 + .4*sinP})`); v.addColorStop(.3, "rgba(0,0,0,0)"); v.addColorStop(.78, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.75)");
+    g.fillStyle = v; g.fillRect(0, 0, W, H);
+    v = g.createRadialGradient(W/2, H*0.55, Math.min(W,H)*0.35, W/2, H*0.55, Math.hypot(W,H)*0.62); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.7)");
+    g.fillStyle = v; g.fillRect(0, 0, W, H);
+    /* Logo oben links */
+    g.globalAlpha = .92; drawLogo(g, 46*u, 42*u, 34*u, "#ffffff"); g.fillStyle = "#fff"; g.font = `700 ${24*u}px ${F_D}`; g.textBaseline = "middle"; g.fillText("PLYUS", 92*u, 60*u); g.globalAlpha = 1;
+    /* Untertitel */
+    g.font = `500 ${28*u}px ${F_T}`; g.textAlign = "center"; g.textBaseline = "alphabetic";
+    TEXTE.forEach(([a, b, txt])=>{ const al = Math.min(ph(t, a, a + .45), 1 - ph(t, b - .35, b)); if(al <= 0) return;
+      g.globalAlpha = al; g.fillStyle = "#fff"; g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 10*u; g.fillText(txt, W/2, H - 74*u); g.shadowBlur = 0; });
+    g.globalAlpha = 1; g.textAlign = "left";
+    /* Ein- und Ausblenden */
+    const schwarz = Math.max(1 - ph(t, 0, .5), ph(t, T - .5, T)); if(schwarz > 0){ g.fillStyle = `rgba(0,0,0,${schwarz})`; g.fillRect(0, 0, W, H); }
+  }
+  if(o.frames){ const out = []; for(const tf of o.frames){ await draw(tf); out.push(cv.toDataURL("image/jpeg", 0.85)); } return {total:T, frames:out}; }
+
+  /* ---------- 4. Kacheln vorladen, dann kodieren ---------- */
+  const VOR = 0.15;
+  for(let k=0, nPre = Math.ceil(T/0.4); k<=nPre; k++){ m.jumpTo(camAt(Math.min(T, k*0.4))); await settle(8000); if(k % 2 === 0) say(VOR*k/nPre, "Karte wird vorgeladen"); }
+  lastKey = "";
+  const blob = await encodeMp4({W, H, FPS, seconds:T, codec, cv, draw, say, ab:VOR});
+  return {blob, type:"video/mp4", ext:"mp4", width:W, height:H, seconds:T};
+  } finally { off.done(); }
 }
 
 async function exportImage(map, o){
@@ -1637,6 +1838,6 @@ async function exportImage(map, o){
 function emptyData(){ return {version:1, aktualisiert:null, elemente:[]}; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-window.Karte = {istNeu, changeCutoff, snapInsert, introRings, markerScale, BILDER, medienHTML, exportWeekVideo, weekChanges, videoMime, canVideo, setRefDate, standSummary, SEITE, changes, gruppen, ensureCids, changeArea, changeBounds, STYLES, START, SIDES, UNITS, ECHELONS, sidcOf, symbolSVG, describe, lineKm, areaKm2, toFeatures,
+window.Karte = {istNeu, changeCutoff, snapInsert, introRings, markerScale, BILDER, medienHTML, exportWeekVideo, exportGainVideo, weekChanges, videoMime, canVideo, setRefDate, standSummary, SEITE, changes, gruppen, ensureCids, changeArea, changeBounds, STYLES, START, SIDES, UNITS, ECHELONS, sidcOf, symbolSVG, describe, lineKm, areaKm2, toFeatures,
   addDataLayers, DATA_LAYERS, createMap, symbolMarker, emptyData, esc, applyTheme, exportImage, exportLayout, farbe, loadImport, replaceFront, nearestEdge, applyFrontEdit, undoFrontEdit, setImportData, refreshImport, importData: ()=>importData, importMeta: ()=>importData && importData.meta};
 })();

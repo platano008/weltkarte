@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612051452">
-<link rel="stylesheet" href="verwaltung.css?v=202612051452">
+<link rel="stylesheet" href="style.css?v=202612051847">
+<link rel="stylesheet" href="verwaltung.css?v=202612051847">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612051452"></script>
-<script src="karte.js?v=202612051452"></script>
+<script defer src="glas.js?v=202612051847"></script>
+<script src="karte.js?v=202612051847"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -812,6 +812,15 @@ function shotOpts(o){
       <div class="hint" id="vCount"></div>
       <div class="row"><button class="btn volt" id="vGo">Video erstellen</button></div>
       <div class="vprog" id="vProg" hidden><div class="vbar"><i id="vBar"></i></div><div class="vtxt"><span id="vMsg">Wird vorbereitet …</span><span id="vEta"></span></div></div>
+    </div>
+    <div class="vidbox">
+      <div class="eyebrow"><span>Gewinn-Video</span></div>
+      <div class="hint">Kurzer Film zu einem Gewinn, etwa 12 Sekunden: Satellitenbild von oben, dann kippt die Kamera, die Front steht als Wand, ein Pfeil zeigt den Vorstoß und das Gebiet füllt sich.</div>
+      <div><label class="lbl" for="gSel">Gewinn</label><select class="f" id="gSel">${gvListe().map((f,i)=>{ const p = f.properties;
+        return `<option value="${i}" ${i===gv.idx?"selected":""}>${esc([p.datum || "–", p.richtung==="ua" ? "UA" : p.richtung==="ru" ? "RU" : "Grau", p.name || p.direktion || "ohne Namen", K.changeArea(f).toFixed(1).replace(".",",") + " km²"].join(" · "))}</option>`; }).join("")}</select></div>
+      <div><span class="lbl">Format</span>${seg("gfmt", {"16:9":"16:9 quer", "9:16":"9:16 hoch"}, gv.format)}</div>
+      <div class="row"><button class="btn volt" id="gGo">Gewinn-Video erstellen</button></div>
+      <div class="vprog" id="gProg" hidden><div class="vbar"><i id="gBar"></i></div><div class="vtxt"><span id="gMsg">Wird vorbereitet …</span><span id="gEta"></span></div></div>
     </div>`;
   o.querySelectorAll("[data-lay]").forEach(b=>b.onclick=()=>{ shot.layout=b.dataset.lay; saveShot(); shotOpts(o); placeFrame(); });
   o.querySelectorAll("[data-ratio]").forEach(b=>b.onclick=()=>{ shot.ratio=b.dataset.ratio; saveShot(); shotOpts(o); placeFrame(); });
@@ -828,35 +837,49 @@ function shotOpts(o){
   $("vBis").onchange = e=>{ vid.bis = e.target.value || vid.bis; cnt(); };
   $("vTitle").oninput = e=>{ vid.title = e.target.value; };
   $("vGo").onclick = makeVideo;
-  if(!K.canVideo()){ $("vCount").textContent = "Dieser Browser kann das Video nicht erstellen. Bitte Chrome oder Edge am PC nutzen."; $("vGo").disabled = true; } else cnt();
+  $("gSel").onchange = e=>{ gv.idx = +e.target.value; };
+  o.querySelectorAll("[data-gfmt]").forEach(b=>b.onclick=()=>{ gv.format = b.dataset.gfmt; shotOpts(o); });
+  $("gGo").onclick = makeGainVideo; $("gGo").disabled = busyVid || !gvListe().length;
+  if(!K.canVideo()){ $("vCount").textContent = "Dieser Browser kann das Video nicht erstellen. Bitte Chrome oder Edge am PC nutzen."; $("vGo").disabled = true; $("gGo").disabled = true; } else cnt();
 }
 /* Wochenvideo */
 const vidIso = d=>new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const vid = {von: vidIso(new Date(Date.now() - 6*864e5)), bis: vidIso(new Date()), format:"16:9", title:"Wochenrückblick"};
 let busyVid = false;
-async function makeVideo(){
+const fmtT = sec=>sec < 90 ? `${Math.max(1, Math.round(sec))} s` : `${Math.round(sec/60)} min`;
+/* gemeinsamer Ablauf für beide Videoarten: Fortschrittsbalken mit Restzeit, Ergebnis anzeigen, Fehler melden */
+async function videoErstellen(btnId, prefix, label, dateiname, erstellen){
   if(busyVid) return; busyVid = true;
-  const btn = $("vGo"); btn.disabled = true; btn.textContent = "Video wird erstellt …";
+  const btn = $(btnId); btn.disabled = true; btn.textContent = "Video wird erstellt …";
   const t0 = performance.now(); let tFrames = 0;
-  const fmtT = sec=>sec < 90 ? `${Math.max(1, Math.round(sec))} s` : `${Math.round(sec/60)} min`;
-  const prog = (p, msg)=>{ const box = $("vProg"); if(!box) return; box.hidden = false;
-    $("vBar").style.width = (Math.max(0.01, p)*100).toFixed(1) + "%"; $("vMsg").textContent = msg + (p > 0 && p < 1 ? ` · ${Math.round(p*100)} %` : "");
+  const prog = (p, msg)=>{ const box = $(prefix + "Prog"); if(!box) return; box.hidden = false;
+    $(prefix + "Bar").style.width = (Math.max(0.01, p)*100).toFixed(1) + "%"; $(prefix + "Msg").textContent = msg + (p > 0 && p < 1 ? ` · ${Math.round(p*100)} %` : "");
     if(p > 0 && !tFrames) tFrames = performance.now();
-    $("vEta").textContent = p > 0.03 && p < 1 ? "noch etwa " + fmtT((performance.now() - tFrames)/1000*(1-p)/p) : ""; };
+    $(prefix + "Eta").textContent = p > 0.03 && p < 1 ? "noch etwa " + fmtT((performance.now() - tFrames)/1000*(1-p)/p) : ""; };
   prog(0, "Karte wird geladen …");
   try{
-    const r = await K.exportWeekVideo(map, {von:vid.von, bis:vid.bis, format:"16:9", title:(vid.title||"").trim() || "Wochenrückblick", elements:DATA.elemente, credit:(shot.credit||"").trim() || "Plyus", onProgress:prog});
+    const r = await erstellen(prog);
     if(shotUrl) URL.revokeObjectURL(shotUrl);
     shotUrl = URL.createObjectURL(r.blob);
     $("shotImg").hidden = true; const v = $("shotVid"); v.hidden = false; v.src = shotUrl; v.play().catch(()=>{});
-    $("shotDl").href = shotUrl; $("shotDl").download = `wochenrueckblick-${vid.von}_${vid.bis}.${r.ext}`;
+    $("shotDl").href = shotUrl; $("shotDl").download = `${dateiname}.${r.ext}`;
     $("shotInfo").textContent = `${r.width} × ${r.height} · ${Math.round(r.seconds)} s · ${r.ext.toUpperCase()} · ${(r.blob.size/1048576).toFixed(1).replace(".",",")} MB · erstellt in ${fmtT((performance.now()-t0)/1000)}`;
     $("shot").hidden = false;
   }catch(e){
     toast(e && e.code==="empty" ? "Keine Änderungen in diesem Zeitraum." : e && e.code==="nomedia" ? "Dieser Browser kann das Video nicht erstellen. Bitte Chrome oder Edge am PC nutzen." : e && e.code==="stuck" ? "Der Video-Encoder deines Browsers reagiert nicht. Bitte Seite neu laden und nochmal versuchen, am besten in Chrome." : e && e.name==="SecurityError" ? "Ein Kartendienst erlaubt keinen Export. Probier eine andere Kartenart." : "Video konnte nicht erstellt werden.");
     console.warn(e);
   }
-  busyVid = false; btn.disabled = false; btn.textContent = "Video erstellen"; const pb = $("vProg"); if(pb) pb.hidden = true;
+  busyVid = false; btn.disabled = false; btn.textContent = label; const pb = $(prefix + "Prog"); if(pb) pb.hidden = true;
+}
+const makeVideo = ()=>videoErstellen("vGo", "v", "Video erstellen", `wochenrueckblick-${vid.von}_${vid.bis}`,
+  prog=>K.exportWeekVideo(map, {von:vid.von, bis:vid.bis, format:"16:9", title:(vid.title||"").trim() || "Wochenrückblick", elements:DATA.elemente, credit:(shot.credit||"").trim() || "Plyus", onProgress:prog}));
+/* Gewinn-Video: eine einzelne Änderung als kurzer Film */
+const gv = {idx:0, format:"16:9"};
+const gvListe = ()=>K.changes(K.importData()).slice().sort((a,b)=>(b.properties.datum||"").localeCompare(a.properties.datum||"")).slice(0, 60);
+function makeGainVideo(){
+  const f = gvListe()[gv.idx]; if(!f) return;
+  const p = f.properties, name = (p.name || p.direktion || "gewinn").toLowerCase().replace(/[^a-z0-9äöüß]+/g, "-").replace(/^-|-$/g, "");
+  return videoErstellen("gGo", "g", "Gewinn-Video erstellen", `gewinn-${p.datum || "ohne-datum"}-${name}`, prog=>K.exportGainVideo(map, f, {format:gv.format, onProgress:prog}));
 }
 let shotUrl = null;
 async function makeShot(){
