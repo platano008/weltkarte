@@ -7,17 +7,20 @@ html,body{height:auto;overflow:auto;overflow-x:hidden;background:#000}
 .kopf .logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--fg)}
 .kopf .logo img{height:30px}
 .kopf .szug-k{display:block;height:20px;width:auto}
-.burger{width:46px;height:46px;display:grid;align-content:center;justify-content:center;gap:2px;padding:0;border:0;background:none;cursor:pointer}
-.burger i{display:block;width:25px;height:6px;background:var(--fg);border-radius:calc(1px * var(--ecke,1))!important}
-/* drei Balken im Stil des PLYUS-Schriftzugs: gleich breite Schlitze, gemeinsam geneigt wie das Logo, große Rundung oben links und unten rechts */
-.burger i:nth-child(1){transform:translateX(2px) skewX(-13.7deg);border-top-left-radius:calc(4px * var(--ecke,1))!important}
+.burger{width:46px;height:46px;display:grid;align-content:center;justify-content:center;gap:3px;padding:0;border:0;background:none;cursor:pointer}
+.burger i{display:block;width:26px;height:5px;background:var(--fg)}
+/* drei Balken im Stil des PLYUS-Schriftzugs: schräge Blöcke mit gleich breiten Schlitzen, nach unten versetzt wie das Logo */
+.burger i:nth-child(1){transform:translateX(2px) skewX(-13.7deg)}
 .burger i:nth-child(2){transform:skewX(-13.7deg)}
-.burger i:nth-child(3){transform:translateX(-2px) skewX(-13.7deg);border-bottom-right-radius:calc(4px * var(--ecke,1))!important}
+.burger i:nth-child(3){transform:translateX(-2px) skewX(-13.7deg)}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 .menu{position:fixed;inset:0;z-index:60;background:#000;overflow-y:auto;animation:fadeIn .25s both}
 .menu-x{border:0;background:none;color:var(--fg);position:fixed;z-index:61;right:max(16px,calc((100vw - 1200px)/2 + 16px));top:max(18px,env(safe-area-inset-top));width:46px;height:46px;display:grid;place-items:center;cursor:pointer}
-.menu-x svg{width:28px;height:28px;stroke:currentColor;stroke-width:2.3;stroke-linecap:butt;fill:none;overflow:visible}
+.menu-x::before,.menu-x::after{content:"";position:absolute;left:50%;top:50%;width:32px;height:5px;margin:-2.5px 0 0 -16px;background:var(--fg);clip-path:polygon(1.2px 0,100% 0,calc(100% - 1.2px) 100%,0 100%)}
+/* Kreuz im selben Stil: zwei schräg geschnittene Balken, der zweite an der Kreuzung mit einem Schlitz getrennt */
+.menu-x::before{transform:rotate(45deg)}
+.menu-x::after{transform:rotate(-45deg);-webkit-mask:linear-gradient(90deg,#000 calc(50% - 5.5px),#0000 0 calc(50% + 5.5px),#000 0);mask:linear-gradient(90deg,#000 calc(50% - 5.5px),#0000 0 calc(50% + 5.5px),#000 0)}
 .menu-logo{display:flex;flex-direction:column;align-items:center;gap:22px;padding:clamp(40px,8vh,80px) 16px 60px;animation:rise .6s .3s cubic-bezier(.2,.7,.2,1) both}
 .menu-heim{display:block;color:var(--fg);transition:opacity .2s}
 .menu-heim:hover{opacity:.75}
