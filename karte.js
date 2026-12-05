@@ -1481,13 +1481,22 @@ async function exportGainVideo(map, f, o = {}){
   const besetzt = (importData ? importData.features : []).filter(x=>x !== f && x.geometry && /Polygon$/.test(x.geometry.type) && x.properties &&
     ((x.properties.ebene==="russian-terr" && x.properties.art==="flaeche" && gvIsRed(x.properties.fuellung)) || (x.properties.art==="aenderung" && x.properties.richtung==="ru")))
     .flatMap(x=>x.geometry.type==="Polygon" ? [x.geometry.coordinates] : x.geometry.coordinates);
-  const besetztR = besetzt.map(pl=>pl.map(r=>gvClip(r, R)).filter(r=>r.length > 2)).filter(pl=>pl.length);
+  const imRahmen = polys=>polys.map(pl=>pl.map(r=>gvClip(r, R)).filter(r=>r.length > 2)).filter(pl=>pl.length);
+  const flaechen = test=>(importData ? importData.features : []).filter(x=>x.geometry && /Polygon$/.test(x.geometry.type) && x.properties && x.properties.art==="flaeche" && test(x.properties))
+    .flatMap(x=>x.geometry.type==="Polygon" ? [x.geometry.coordinates] : x.geometry.coordinates);
+  const gvIsBlau = c=>{ const v = parseInt(String(c||"").slice(1),16); return !isNaN(v) && (v&255) > (v>>16&255) + 40; };
+  const besetztR = imRahmen(besetzt), grau = flaechen(q=>q.ebene==="gray-zone"), grauR = imRahmen(grau), blauR = imRahmen(flaechen(q=>gvIsBlau(q.fuellung)));
   /* Wand entlang der Front: Ränder des besetzten Gebiets nach dem Gewinn, ohne die Kanten des Ausschnitts */
   const nachher = ua ? besetzt : besetzt.concat(gain), wand = [];
   const amRand = q=>Math.abs(q[0]-R[0])<1e-9 || Math.abs(q[0]-R[2])<1e-9 || Math.abs(q[1]-R[1])<1e-9 || Math.abs(q[1]-R[3])<1e-9;
   nachher.forEach(pl=>pl.forEach(r=>{ const c = gvClip(r, R); let zug = [];
     for(let i=0;i<=c.length;i++){ const a = c[i % c.length], b = c[(i+1) % c.length];
       if(i < c.length && !(amRand(a) && amRand(b))){ if(!zug.length) zug.push(a); zug.push(b); } else if(zug.length){ wand.push(zug); zug = []; } } }));
+  /* ukrainische Front: Rand der ukrainisch gehaltenen Fläche, liegt also hinter der Grauzone */
+  const uaKante = [];
+  flaechen(q=>gvIsBlau(q.fuellung)).forEach(pl=>pl.forEach(r=>{ const c = gvClip(r, R); let zug = [];
+    for(let i=0;i<=c.length;i++){ const a = c[i % c.length], b = c[(i+1) % c.length];
+      if(i < c.length && !(amRand(a) && amRand(b))){ if(!zug.length) zug.push(a); zug.push(b); } else if(zug.length){ uaKante.push(zug); zug = []; } } }));
   const gstep = (()=>{ const roh = vw/7; const e = Math.pow(10, Math.floor(Math.log10(roh))); return [1,2,2.5,5,10].map(k=>k*e).find(k=>k >= roh); })();
   /* Vorstoßrichtung: Seite, auf der das Gebiet vorher dem Angreifer gehörte */
   const rad = Math.max(gb[1][0]-gb[0][0], (gb[1][1]-gb[0][1])/kx)*0.75 + vw*0.05;
@@ -1529,24 +1538,28 @@ async function exportGainVideo(map, f, o = {}){
     const B = [Math.max(R[0], sb.getWest()-mx), Math.max(R[1], sb.getSouth()-my), Math.min(R[2], sb.getEast()+mx), Math.min(R[3], sb.getNorth()+my)];
     const drin = q=>q[0]>=B[0] && q[0]<=B[2] && q[1]>=B[1] && q[1]<=B[3];
     const sichtbar = besetztR.map(pl=>pl.map(r=>gvClip(r, B)).filter(r=>r.length > 2)).filter(pl=>pl.length);
+    const imBild = linien=>{ const out = []; linien.forEach(z=>{ let zug = []; z.forEach(q=>{ if(drin(q)) zug.push(q); else { if(zug.length > 1) out.push(zug); zug = []; } }); if(zug.length > 1) out.push(zug); }); return out; };
+    const grauB = grauR.map(pl=>pl.map(r=>gvClip(r, B)).filter(r=>r.length > 2)).filter(pl=>pl.length), blauB = blauR.map(pl=>pl.map(r=>gvClip(r, B)).filter(r=>r.length > 2)).filter(pl=>pl.length);
     const wandB = []; wand.forEach(z=>{ let zug = []; z.forEach(q=>{ if(drin(q)) zug.push(q); else { if(zug.length > 1) wandB.push(zug); zug = []; } }); if(zug.length > 1) wandB.push(zug); });
     /* Grund: Satellit grau und dunkel */
     g.globalCompositeOperation = "source-over"; g.fillStyle = "#050506"; g.fillRect(0, 0, W, H);
     g.filter = "grayscale(1) brightness(.62) contrast(1.4)"; g.drawImage(m.getCanvas(), 0, 0, W, H); g.filter = "none";
-    /* besetztes Gebiet: rote Tönung mit eigenem Raster (vor dem Gewinn ohne bzw. mit dieser Fläche) */
-    tg.globalCompositeOperation = "source-over"; tg.clearRect(0, 0, W, H); tg.fillStyle = "#fff";
-    sichtbar.forEach(pl=>{ pfad(tg, [pl]); tg.fill("evenodd"); });
-    if(ua){ tg.globalAlpha = 1 - fuell; pfad(tg, gain); tg.fill(); tg.globalAlpha = 1; }
-    tg.globalCompositeOperation = "source-in"; tg.fillStyle = "rgb(200,24,36)"; tg.fillRect(0, 0, W, H);
-    tg.globalCompositeOperation = "source-atop"; raster(tg, B, gstep, "rgba(255,90,100,.55)", 1.2*u);
-    g.globalCompositeOperation = "multiply"; g.drawImage(tcv, 0, 0);
-    g.globalCompositeOperation = "screen"; g.globalAlpha = .32; g.drawImage(tcv, 0, 0); g.globalAlpha = 1;
-    g.globalCompositeOperation = "source-over";
-    /* ukrainische Front: blauer Streifen entlang der Linie, nur auf der ukrainischen Seite (das besetzte Gebiet schneidet ihn ab) */
+    /* Gebiete tönen: Farbe multipliziert aufs Satellitenbild (Struktur bleibt sichtbar), dazu ein eigenes Raster */
+    const toenen = (zeichne, farbe, linie, hell)=>{ tg.globalCompositeOperation = "source-over"; tg.clearRect(0, 0, W, H); tg.fillStyle = "#fff"; zeichne();
+      tg.globalCompositeOperation = "source-in"; tg.fillStyle = farbe; tg.fillRect(0, 0, W, H);
+      tg.globalCompositeOperation = "source-atop"; raster(tg, B, gstep, linie, 1.2*u);
+      g.globalCompositeOperation = "multiply"; g.drawImage(tcv, 0, 0);
+      g.globalCompositeOperation = "screen"; g.globalAlpha = hell; g.drawImage(tcv, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; };
+    /* ukrainisch gehaltene Flächen blau, Grauzone hell, besetztes Gebiet rot (vor dem Gewinn ohne bzw. mit dieser Fläche) */
+    if(blauB.length) toenen(()=>blauB.forEach(pl=>{ pfad(tg, [pl]); tg.fill("evenodd"); }), "rgb(125,165,235)", "rgba(120,175,255,.35)", .12);
+    if(grauB.length){ g.save(); pfad(g, grauB); g.fillStyle = "rgba(225,228,232,.16)"; g.fill("evenodd"); g.clip("evenodd"); g.strokeStyle = "rgba(235,238,242,.22)"; g.lineWidth = 1.4*u; g.beginPath();
+      for(let k = -H; k < W; k += 16*u){ g.moveTo(k, H); g.lineTo(k + H, 0); } g.stroke(); g.restore(); }
+    toenen(()=>{ sichtbar.forEach(pl=>{ pfad(tg, [pl]); tg.fill("evenodd"); }); if(ua){ tg.globalAlpha = 1 - fuell; pfad(tg, gain); tg.fill(); tg.globalAlpha = 1; } },
+      "rgb(200,24,36)", "rgba(255,90,100,.55)", .32);
+    /* ukrainische Front: blauer Streifen am Rand der ukrainischen Fläche, nur auf ihrer Innenseite */
     tg.globalCompositeOperation = "source-over"; tg.clearRect(0, 0, W, H);
-    tg.strokeStyle = "rgb(60,140,255)"; tg.lineJoin = "round"; tg.lineWidth = 14*u; tg.beginPath(); wandB.forEach(z=>z.forEach((q,i)=>{ const s = P(q); i ? tg.lineTo(s[0], s[1]) : tg.moveTo(s[0], s[1]); })); tg.stroke();
-    tg.globalCompositeOperation = "destination-out"; tg.fillStyle = "#000";
-    sichtbar.forEach(pl=>{ pfad(tg, [pl]); tg.fill("evenodd"); }); if(!ua){ pfad(tg, gain); tg.fill(); }
+    tg.strokeStyle = "rgb(60,140,255)"; tg.lineJoin = "round"; tg.lineWidth = 14*u; tg.beginPath(); imBild(uaKante).forEach(z=>z.forEach((q,i)=>{ const s = P(q); i ? tg.lineTo(s[0], s[1]) : tg.moveTo(s[0], s[1]); })); tg.stroke();
+    tg.globalCompositeOperation = "destination-in"; tg.fillStyle = "#000"; pfad(tg, blauB); tg.fill("evenodd");
     g.save(); g.shadowColor = "rgba(60,140,255,.8)"; g.shadowBlur = 14*u; g.globalAlpha = .85; g.drawImage(tcv, 0, 0); g.restore();
     /* Raster über allem: fein und grob, von oben gesehen deutlicher */
     raster(g, B, gstep, `rgba(255,255,255,${.05 + .03*(1-sinP)})`, 1*u); raster(g, B, gstep*4, `rgba(255,255,255,${.1 + .12*(1-sinP)})`, 1.4*u);
