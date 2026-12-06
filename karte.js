@@ -1512,8 +1512,8 @@ async function exportGainVideo(map, f, o = {}){
   const herkunft = RICHT[Math.round(((Math.atan2(dir[1], dir[0])*180/Math.PI) + 360) % 360 / 45) % 8];
   const datum = p.datum ? new Date(p.datum + "T12:00:00").toLocaleDateString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric"}) : "";
   const TEXTE = [[0.4, 4.5, ort ? `Lage bei ${ort}${datum ? " · " + datum : ""}` : (datum ? `Lage am ${datum}` : "Lage")],
-    [4.8, 8.4, ua ? `Ukrainische Truppen greifen von ${herkunft} an` : `Russische Truppen stoßen von ${herkunft} vor`],
-    [8.7, T, `${nf.format(km2)} km² ${ua ? "befreit" : "neu besetzt"}`]];
+    [4.8, 7.6, ua ? `Ukrainische Truppen greifen von ${herkunft} an` : `Russische Truppen stoßen von ${herkunft} vor`],
+    [7.9, T, `${nf.format(km2)} km² ${ua ? "befreit" : "neu besetzt"}`]];
 
   /* ---------- 3. Ein Bild zeichnen ---------- */
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d", {alpha:false});
@@ -1532,7 +1532,7 @@ async function exportGainVideo(map, f, o = {}){
   async function film(t, ohneLogo){
     const cam = camAt(t), key = [cam.zoom.toFixed(4), cam.pitch.toFixed(3), cam.bearing.toFixed(3)].join();
     if(key !== lastKey){ m.jumpTo(cam); await settle(8000); lastKey = key; }
-    const sinP = Math.sin(cam.pitch*Math.PI/180), auf = ph(t, 2.5, 4.2), pfeil = ph(t, 5.1, 7.2), fuell = ph(t, 8.3, 9.6);
+    const sinP = Math.sin(cam.pitch*Math.PI/180), auf = ph(t, 2.5, 4.2), pfeil = ph(t, 5.1, 7.2), fuell = ph(t, 6.7, 8.1);
     /* nur zeichnen, was vor der Kamera liegt: Punkte dahinter würden beim Projizieren umklappen */
     const sb = m.getBounds(), mx = (sb.getEast()-sb.getWest())*0.06, my = (sb.getNorth()-sb.getSouth())*0.06;
     const B = [Math.max(R[0], sb.getWest()-mx), Math.max(R[1], sb.getSouth()-my), Math.min(R[2], sb.getEast()+mx), Math.min(R[3], sb.getNorth()+my)];
@@ -1554,7 +1554,10 @@ async function exportGainVideo(map, f, o = {}){
     if(blauB.length) toenen(()=>blauB.forEach(pl=>{ pfad(tg, [pl]); tg.fill("evenodd"); }), "rgb(125,165,235)", "rgba(120,175,255,.35)", .12);
     if(grauB.length){ g.save(); pfad(g, grauB); g.fillStyle = "rgba(225,228,232,.16)"; g.fill("evenodd"); g.clip("evenodd"); g.strokeStyle = "rgba(235,238,242,.22)"; g.lineWidth = 1.4*u; g.beginPath();
       for(let k = -H; k < W; k += 16*u){ g.moveTo(k, H); g.lineTo(k + H, 0); } g.stroke(); g.restore(); }
-    toenen(()=>{ sichtbar.forEach(pl=>{ pfad(tg, [pl]); tg.fill("evenodd"); }); if(ua){ tg.globalAlpha = 1 - fuell; pfad(tg, gain); tg.fill(); tg.globalAlpha = 1; } },
+    toenen(()=>{ sichtbar.forEach(pl=>{ pfad(tg, [pl]); tg.fill("evenodd"); });
+      /* das neue Gebiet gehört erst nach dem Pfeil der neuen Seite: vorher bei russischem Gewinn ausgespart, bei ukrainischem noch rot */
+      if(ua){ tg.globalAlpha = 1 - fuell; pfad(tg, gain); tg.fill(); tg.globalAlpha = 1; }
+      else { tg.globalCompositeOperation = "destination-out"; tg.globalAlpha = 1 - fuell; pfad(tg, gain); tg.fill(); tg.globalAlpha = 1; tg.globalCompositeOperation = "source-over"; } },
       "rgb(200,24,36)", "rgba(255,90,100,.55)", .32);
     /* ukrainische Front: blauer Streifen am Rand der ukrainischen Fläche, nur auf ihrer Innenseite */
     tg.globalCompositeOperation = "source-over"; tg.clearRect(0, 0, W, H);
@@ -1613,38 +1616,62 @@ async function exportGainVideo(map, f, o = {}){
     const schwarz = ph(t, T - .5, T); if(schwarz > 0){ g.fillStyle = `rgba(0,0,0,${schwarz})`; g.fillRect(0, 0, W, H); }
   }
   /* ---------- Vorspann: Globus dreht sich zur Ukraine, am Ort des Gewinns öffnet sich ein Fenster, darin läuft der Film ---------- */
-  const GI = 3.4, OPEN = 1.7, TT = GI + T, D2R = Math.PI/180;
+  const GI = 4.6, OPEN = 1.7, TT = GI + T, D2R = Math.PI/180;
   let land = null; try{ land = await fetch("daten/land.json").then(r=>r.ok ? r.json() : null); }catch(e){}
   const landR = land ? land.ringe.map(fl=>{ const r = []; for(let i=0;i<fl.length;i+=2) r.push([fl[i], fl[i+1]]); return r; }) : [];
   const ukr = flaechen(q=>/ukraine-terr|russian-terr/.test(q.ebene||"")).map(pl=>pl[0]), ukrRot = besetzt.map(pl=>pl[0]);
   const kv = document.createElement("canvas"); kv.width = W; kv.height = H; const kg = kv.getContext("2d", {alpha:false});
-  const R0 = Math.min(W, H)*0.34, R1 = Math.min(W, H)*0.58, START = [C[0] - 85, 16];
+  /* Globus als Punktraster: Land aus Punkten, Ukraine feiner, besetztes Gebiet rot. Masken einmal gerastert, dann nur noch Punkte projiziert. */
+  const maske = (rs, [w, so, e, n], k)=>{ const c = document.createElement("canvas"); c.width = Math.round((e-w)*k); c.height = Math.round((n-so)*k); const x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.beginPath(); rs.forEach(r=>r.forEach(([lg, la], i)=>i ? x.lineTo((lg-w)*k, (n-la)*k) : x.moveTo((lg-w)*k, (n-la)*k))); x.fill("evenodd");
+    const d = x.getImageData(0, 0, c.width, c.height).data; return (lg, la)=>{ const px = Math.floor((lg-w)*k), py = Math.floor((n-la)*k); return px >= 0 && py >= 0 && px < c.width && py < c.height && d[(py*c.width + px)*4 + 3] > 127; }; };
+  const punkte = (bb, step, test)=>{ const out = []; for(let la = bb[1]; la <= bb[3]; la += step){ const st = step/Math.max(0.2, Math.cos(la*D2R)); for(let lg = bb[0]; lg < bb[2]; lg += st){ const v = test(lg, la); if(v) out.push([lg*D2R, Math.sin(la*D2R), Math.cos(la*D2R), v]); } } return out; };
+  const aufLand = maske(landR, [-180, -90, 180, 90], 4), UB = [20, 43.5, 42, 53];
+  const inUkr = maske(ukr, UB, 30), inRot = maske(ukrRot, UB, 30);
+  const landP = punkte([-180, -80, 180, 83], 1.15, (lg, la)=>aufLand(lg, la) && !(lg > UB[0] && lg < UB[2] && la > UB[1] && la < UB[3] && inUkr(lg, la)) ? 1 : 0);
+  const ukrP = punkte(UB, 0.2, (lg, la)=>inRot(lg, la) ? 2 : inUkr(lg, la) ? 1 : 0);
+  const zielP = punkte([C[0]-1.6, C[1]-1.1, C[0]+1.6, C[1]+1.1], 0.09, (lg, la)=>Math.hypot((lg-C[0])*kx, la-C[1]) < 0.7 ? 1 : 0);
+  const strahlen = Array.from({length:26}, (_, i)=>({a:(i*137.5) % 360, r:0.15 + ((i*53) % 100)/100*0.55, l:0.4 + ((i*71) % 100)/100*0.6, ph:(i*0.37) % 1}));
+  const R0 = Math.min(W, H)*0.36, RE = W*2.6, START = [C[0] - 95, 12], ORANGE = [255,154,46];
   function globus(tt){
-    const e = ease(clamp(tt/GI)), zu = ph(tt, GI, GI + OPEN);
-    const lon = START[0] + (C[0] - START[0])*e, lat = START[1] + (C[1] - START[1])*e, R = (R0 + (R1 - R0)*e)*(1 + 0.35*zu);
+    const e = ease(clamp(tt/GI)), zoom = smooth(clamp((tt/GI - 0.3)/0.7)), zu = ph(tt, GI, GI + OPEN);
+    /* je näher die Drehung der Ukraine kommt, desto näher geht die Kamera heran */
+    const lon = START[0] + (C[0] - START[0])*e, lat = START[1] + (C[1] - START[1])*e, R = R0*Math.exp(Math.log(RE/R0)*zoom)*(1 + 0.5*zu);
     const l0 = lon*D2R, sp0 = Math.sin(lat*D2R), cp0 = Math.cos(lat*D2R), cx = W/2, cy = H/2;
-    /* orthografische Projektion; Punkte hinter dem Horizont auf den Rand legen */
-    const pr = ([lg, la])=>{ const l = lg*D2R - l0, p = la*D2R, cp = Math.cos(p), sp = Math.sin(p), cl = Math.cos(l);
-      let x = cp*Math.sin(l), y = cp0*sp - sp0*cp*cl; const c = sp0*sp + cp0*cp*cl; if(c < 0){ const n = Math.hypot(x, y) || 1e-9; x /= n; y /= n; } return [cx + x*R, cy - y*R, c]; };
-    const ringe = rs=>{ kg.beginPath(); rs.forEach(r=>{ let vis = false; const q = r.map(pt=>{ const v = pr(pt); if(v[2] > 0) vis = true; return v; }); if(!vis) return; q.forEach((v,i)=>i ? kg.lineTo(v[0], v[1]) : kg.moveTo(v[0], v[1])); kg.closePath(); }); };
-    kg.globalAlpha = 1; kg.globalCompositeOperation = "source-over"; kg.fillStyle = "#050506"; kg.fillRect(0, 0, W, H);
-    let gr = kg.createRadialGradient(cx, cy, R*0.97, cx, cy, R*1.18); gr.addColorStop(0, "rgba(150,170,200,.22)"); gr.addColorStop(1, "rgba(150,170,200,0)");
-    kg.fillStyle = gr; kg.beginPath(); kg.arc(cx, cy, R*1.18, 0, Math.PI*2); kg.fill();
-    kg.save(); kg.beginPath(); kg.arc(cx, cy, R, 0, Math.PI*2); kg.clip();
-    gr = kg.createRadialGradient(cx - R*0.35, cy - R*0.4, R*0.05, cx, cy, R); gr.addColorStop(0, "#1b1d21"); gr.addColorStop(1, "#0a0b0d"); kg.fillStyle = gr; kg.fillRect(0, 0, W, H);
-    kg.strokeStyle = "rgba(255,255,255,.06)"; kg.lineWidth = 1*u;
-    for(let lg=-180; lg<180; lg+=15){ kg.beginPath(); let an = false; for(let la=-90; la<=90; la+=3){ const v = pr([lg, la]); if(v[2] > 0){ an ? kg.lineTo(v[0], v[1]) : kg.moveTo(v[0], v[1]); an = true; } else an = false; } kg.stroke(); }
-    for(let la=-75; la<=75; la+=15){ kg.beginPath(); let an = false; for(let lg=-180; lg<=180; lg+=3){ const v = pr([lg, la]); if(v[2] > 0){ an ? kg.lineTo(v[0], v[1]) : kg.moveTo(v[0], v[1]); an = true; } else an = false; } kg.stroke(); }
-    ringe(landR); kg.fillStyle = "#2b2e33"; kg.fill();
-    const ha = ph(tt, GI*0.45, GI*0.9);
-    if(ha > 0){ kg.globalAlpha = ha; ringe(ukr); kg.fillStyle = "#4a4f57"; kg.fill(); kg.strokeStyle = "#e9ebee"; kg.lineWidth = 1.6*u; kg.stroke();
-      ringe(ukrRot); kg.fillStyle = "#8e1f2c"; kg.fill(); kg.strokeStyle = "#ff4b5e"; kg.lineWidth = 1.4*u; kg.stroke(); kg.globalAlpha = 1; }
-    gr = kg.createRadialGradient(cx, cy, R*0.55, cx, cy, R); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.55)"); kg.fillStyle = gr; kg.fillRect(0, 0, W, H);
-    kg.restore();
-    /* Markierung am Gewinn, pulsierend */
-    const ma = ph(tt, GI - 1.2, GI - 0.6), v = pr(C);
-    if(ma > 0 && v[2] > 0){ const pp = ((tt - (GI - 1.2)) % 1.1)/1.1; kg.globalAlpha = ma*(1 - pp); kg.strokeStyle = rgba(FARBE, 1); kg.lineWidth = 2*u; kg.beginPath(); kg.arc(v[0], v[1], (8 + 34*pp)*u, 0, Math.PI*2); kg.stroke();
-      kg.globalAlpha = ma; kg.fillStyle = rgba(FARBE, 1); kg.beginPath(); kg.arc(v[0], v[1], 6*u, 0, Math.PI*2); kg.fill(); kg.strokeStyle = "#fff"; kg.lineWidth = 2*u; kg.stroke(); kg.globalAlpha = 1; }
+    const pr = (l, sp, cp)=>{ const dl = l - l0, cl = Math.cos(dl); return [cx + cp*Math.sin(dl)*R, cy - (cp0*sp - sp0*cp*cl)*R, sp0*sp + cp0*cp*cl]; };
+    const prLL = ([lg, la])=>pr(lg*D2R, Math.sin(la*D2R), Math.cos(la*D2R));
+    kg.globalAlpha = 1; kg.globalCompositeOperation = "source-over"; kg.fillStyle = "#020203"; kg.fillRect(0, 0, W, H);
+    /* Kugel: schwarz mit hellem Rand */
+    let gr = kg.createRadialGradient(cx, cy, R*0.9, cx, cy, R*1.08); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, "rgba(220,226,235,.12)"); gr.addColorStop(1, "rgba(220,226,235,0)");
+    kg.fillStyle = gr; kg.beginPath(); kg.arc(cx, cy, R*1.08, 0, Math.PI*2); kg.fill();
+    kg.fillStyle = "#000"; kg.beginPath(); kg.arc(cx, cy, R, 0, Math.PI*2); kg.fill(); kg.strokeStyle = "rgba(255,255,255,.45)"; kg.lineWidth = 1.4*u; kg.stroke();
+    /* Umlaufbahnen aus Punkten, verschwinden beim Heranfahren */
+    const fern = 1 - zoom;
+    if(fern > 0.02){ kg.save(); kg.translate(cx, cy); kg.setLineDash([2*u, 7*u]); kg.lineDashOffset = -tt*30*u;
+      [[1.16, .3, -18, .4], [1.3, .22, 12, .25]].forEach(([rx, ry, rot, al])=>{ kg.save(); kg.rotate(rot*D2R); kg.strokeStyle = `rgba(255,255,255,${al*fern})`; kg.lineWidth = 1.6*u; kg.beginPath(); kg.ellipse(0, 0, R*rx, R*rx*ry, 0, 0, Math.PI*2); kg.stroke(); kg.restore(); });
+      kg.restore(); kg.setLineDash([]); }
+    /* Gradnetz */
+    kg.strokeStyle = "rgba(255,255,255,.28)"; kg.lineWidth = 1.1*u;
+    for(let lg=-180; lg<180; lg+=20){ kg.beginPath(); let an = false; for(let la=-88; la<=88; la+=2){ const v = prLL([lg, la]); if(v[2] > 0){ an ? kg.lineTo(v[0], v[1]) : kg.moveTo(v[0], v[1]); an = true; } else an = false; } kg.stroke(); }
+    for(let la=-80; la<=80; la+=20){ kg.beginPath(); let an = false; for(let lg=-180; lg<=180; lg+=2){ const v = prLL([lg, la]); if(v[2] > 0){ an ? kg.lineTo(v[0], v[1]) : kg.moveTo(v[0], v[1]); an = true; } else an = false; } kg.stroke(); }
+    /* Landpunkte: zum Rand hin kleiner und dunkler */
+    const gl = Math.min(4.5, 1.7*Math.sqrt(R/R0))*u, gu = Math.min(5, 1.1*Math.sqrt(R/R0))*u;
+    const ha = ph(tt, GI*0.35, GI*0.8);
+    const malen = (liste, groesse, farbe)=>{ for(const q of liste){ const v = pr(q[0], q[1], q[2]); if(v[2] <= 0.02 || v[0] < -10 || v[0] > W+10 || v[1] < -10 || v[1] > H+10) continue;
+      const k = groesse*(0.45 + 0.55*v[2]); kg.fillStyle = farbe(q[3], v[2]); kg.fillRect(v[0] - k/2, v[1] - k/2, k, k); } };
+    malen(landP, gl, (_, c)=>`rgba(255,255,255,${0.25 + 0.6*c})`);
+    malen(ukrP, gu, (art, c)=>art === 2 ? `rgba(255,${70 - 30*ha},${80 - 30*ha},${(0.3 + 0.7*c)*(0.55 + 0.45*ha)})` : `rgba(255,255,255,${(0.3 + 0.7*c)*(0.6 + 0.4*ha)})`);
+    /* Ziel: oranger Punkthaufen mit Lichtstrahlen nach außen */
+    const za = ph(tt, GI*0.55, GI*0.85), v = prLL(C);
+    if(za > 0 && v[2] > 0){ kg.globalCompositeOperation = "lighter";
+      malen(zielP, gu*1.1, ()=>rgba(ORANGE, 0.55*za));
+      const nx = (v[0] - cx)/R, ny = (v[1] - cy)/R, nl = Math.hypot(nx, ny) || 1, len = Math.min(W, H)*0.22*(1 - 0.6*zoom);
+      strahlen.forEach(s=>{ const fl = 0.55 + 0.45*Math.sin((tt*2.4 + s.ph)*Math.PI*2), ox = Math.cos(s.a*D2R)*s.r*14*u, oy = Math.sin(s.a*D2R)*s.r*14*u;
+        const x0 = v[0] + ox, y0 = v[1] + oy, dx = nx/nl*0.6 + 0.25, dy = ny/nl*0.6 - 0.75, dl = Math.hypot(dx, dy), x1 = x0 + dx/dl*len*s.l, y1 = y0 + dy/dl*len*s.l;
+        const lg = kg.createLinearGradient(x0, y0, x1, y1); lg.addColorStop(0, rgba(ORANGE, 0.9*za*fl)); lg.addColorStop(1, rgba(ORANGE, 0));
+        kg.strokeStyle = lg; kg.lineWidth = 1.6*u; kg.beginPath(); kg.moveTo(x0, y0); kg.lineTo(x1, y1); kg.stroke(); });
+      gr = kg.createRadialGradient(v[0], v[1], 0, v[0], v[1], 60*u); gr.addColorStop(0, rgba(ORANGE, .45*za)); gr.addColorStop(1, rgba(ORANGE, 0)); kg.fillStyle = gr; kg.fillRect(v[0] - 60*u, v[1] - 60*u, 120*u, 120*u);
+      kg.globalCompositeOperation = "source-over"; }
     return v;
   }
   /* Gesamtbild: erst Globus, dann wächst aus der Markierung ein Fenster, in dem der Film schon läuft */
