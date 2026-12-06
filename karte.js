@@ -1505,7 +1505,7 @@ async function exportGainVideo(map, f, o = {}){
     for(const k of [1, 1.4, 1.9]){ const q = [C[0] + d[0]*rad*k, C[1] + d[1]*rad*k*kx]; if(gvInPolys(q, gain)) continue; const rot = gvInPolys(q, besetzt); if(ua ? !rot : rot) hits++; }
     if(!best || hits > best.hits) best = {d, hits}; }
   const dir = best && best.hits ? best.d : (ua ? [0, 1] : [0, -1]);
-  const A0 = [C[0] + dir[0]*rad*2.1, C[1] + dir[1]*rad*2.1*kx], A1 = [C[0] + dir[0]*rad*0.18, C[1] + dir[1]*rad*0.18*kx];
+  const A0 = [C[0] + dir[0]*rad*1.75, C[1] + dir[1]*rad*1.75*kx], A1 = [C[0] + dir[0]*rad*0.18, C[1] + dir[1]*rad*0.18*kx];
   const ctl = [(A0[0]+A1[0])/2 - dir[1]*rad*0.55, (A0[1]+A1[1])/2 + dir[0]*rad*0.55*kx];
   const bahn = Array.from({length:41}, (_, i)=>{ const s = i/40; return [(1-s)*(1-s)*A0[0] + 2*(1-s)*s*ctl[0] + s*s*A1[0], (1-s)*(1-s)*A0[1] + 2*(1-s)*s*ctl[1] + s*s*A1[1]]; });
   const RICHT = ["Osten","Nordosten","Norden","Nordwesten","Westen","Südwesten","Süden","Südosten"];
@@ -1579,16 +1579,16 @@ async function exportGainVideo(map, f, o = {}){
       g.restore(); }
     /* Vorstoßpfeil: liegt flach auf der Karte. Umriss in Metern auf dem Boden gebaut und erst dann projiziert,
        so wird er mit der Kamera perspektivisch verkürzt wie die Karte selbst. Wächst entlang der Bahn, zur Spitze hin breiter. */
-    if(pfeil > 0){ const n = Math.max(2, Math.round(40*pfeil)), zug = bahn.slice(0, n + 1).map(q=>[q[0]*kx, q[1]]), breit = rad*0.22, L = [], Rr = [];
+    if(pfeil > 0){ const n = Math.max(2, Math.round(40*pfeil)), zug = bahn.slice(0, n + 1).map(q=>[q[0]*kx, q[1]]), breit = rad*0.12, L = [], Rr = [];
       zug.forEach((q,i)=>{ const a = zug[Math.max(0,i-1)], b = zug[Math.min(zug.length-1,i+1)], nx = -(b[1]-a[1]), ny = b[0]-a[0], l = Math.hypot(nx, ny)||1, w = breit*(0.25 + 0.75*i/(zug.length-1))*0.5;
         L.push([q[0]+nx/l*w, q[1]+ny/l*w]); Rr.push([q[0]-nx/l*w, q[1]-ny/l*w]); });
       const e = zug[zug.length-1], v = zug[zug.length-2], dl = Math.hypot(e[0]-v[0], e[1]-v[1])||1, hx = (e[0]-v[0])/dl, hy = (e[1]-v[1])/dl, kl = breit*1.25;
       const umriss = [...L, [e[0] - hy*breit*0.95, e[1] + hx*breit*0.95], [e[0] + hx*kl, e[1] + hy*kl], [e[0] + hy*breit*0.95, e[1] - hx*breit*0.95], ...Rr.reverse()].map(q=>P([q[0]/kx, q[1]]));
       const s0 = P([zug[0][0]/kx, zug[0][1]]), s1 = P([e[0]/kx, e[1]]);
-      const grad = g.createLinearGradient(s0[0], s0[1], s1[0], s1[1]); grad.addColorStop(0, rgba(FARBE, 0)); grad.addColorStop(.45, rgba(FARBE, .55)); grad.addColorStop(1, rgba(FARBE, .95));
+      const grad = g.createLinearGradient(s0[0], s0[1], s1[0], s1[1]); grad.addColorStop(0, rgba(FARBE, 0)); grad.addColorStop(.45, rgba(FARBE, .3)); grad.addColorStop(1, rgba(FARBE, .62));
       g.save(); g.beginPath(); umriss.forEach((q,i)=>i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath();
-      g.shadowColor = rgba(FARBE, .9); g.shadowBlur = 20*u; g.fillStyle = grad; g.fill();
-      g.shadowBlur = 0; g.strokeStyle = rgba(FARBE.map(c=>Math.min(255, c+80)), .5*pfeil); g.lineWidth = 1.2*u; g.stroke(); g.restore(); }
+      g.shadowColor = rgba(FARBE, .6); g.shadowBlur = 14*u; g.fillStyle = grad; g.fill();
+      g.shadowBlur = 0; g.strokeStyle = rgba(FARBE.map(c=>Math.min(255, c+80)), .55*pfeil); g.lineWidth = 1.2*u; g.stroke(); g.restore(); }
     /* Orte: roter Punkt mit Ring, Name in Großbuchstaben */
     const oa = ph(t, 2.9, 3.8);
     if(oa > 0){ g.font = `700 ${14*u}px ${F_D}`; g.letterSpacing = `${2.2*u}px`; g.textBaseline = "alphabetic";
