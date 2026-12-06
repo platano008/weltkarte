@@ -1529,7 +1529,7 @@ async function exportGainVideo(map, f, o = {}){
     ctx.stroke(); };
   const mpp = 78271.517*kx/Math.pow(2, zG), wandH = mpp*cw*0.03;
   let lastKey = "";
-  async function draw(t){
+  async function film(t, ohneLogo){
     const cam = camAt(t), key = [cam.zoom.toFixed(4), cam.pitch.toFixed(3), cam.bearing.toFixed(3)].join();
     if(key !== lastKey){ m.jumpTo(cam); await settle(8000); lastKey = key; }
     const sinP = Math.sin(cam.pitch*Math.PI/180), auf = ph(t, 2.5, 4.2), pfeil = ph(t, 5.1, 7.2), fuell = ph(t, 8.3, 9.6);
@@ -1603,23 +1603,75 @@ async function exportGainVideo(map, f, o = {}){
     v = g.createRadialGradient(W/2, H*0.55, Math.min(W,H)*0.35, W/2, H*0.55, Math.hypot(W,H)*0.62); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.7)");
     g.fillStyle = v; g.fillRect(0, 0, W, H);
     /* Logo oben links */
-    g.globalAlpha = .92; drawLogo(g, 46*u, 42*u, 34*u, "#ffffff"); g.fillStyle = "#fff"; g.font = `700 ${24*u}px ${F_D}`; g.textBaseline = "middle"; g.fillText("PLYUS", 92*u, 60*u); g.globalAlpha = 1;
+    if(!ohneLogo){ g.globalAlpha = .92; drawLogo(g, 46*u, 42*u, 34*u, "#ffffff"); g.fillStyle = "#fff"; g.font = `700 ${24*u}px ${F_D}`; g.textBaseline = "middle"; g.fillText("PLYUS", 92*u, 60*u); g.globalAlpha = 1; }
     /* Untertitel */
     g.font = `500 ${28*u}px ${F_T}`; g.textAlign = "center"; g.textBaseline = "alphabetic";
     TEXTE.forEach(([a, b, txt])=>{ const al = Math.min(ph(t, a, a + .45), 1 - ph(t, b - .35, b)); if(al <= 0) return;
       g.globalAlpha = al; g.fillStyle = "#fff"; g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 10*u; g.fillText(txt, W/2, H - 74*u); g.shadowBlur = 0; });
     g.globalAlpha = 1; g.textAlign = "left";
     /* Ein- und Ausblenden */
-    const schwarz = Math.max(1 - ph(t, 0, .5), ph(t, T - .5, T)); if(schwarz > 0){ g.fillStyle = `rgba(0,0,0,${schwarz})`; g.fillRect(0, 0, W, H); }
+    const schwarz = ph(t, T - .5, T); if(schwarz > 0){ g.fillStyle = `rgba(0,0,0,${schwarz})`; g.fillRect(0, 0, W, H); }
   }
-  if(o.frames){ const out = []; for(const tf of o.frames){ await draw(tf); out.push(cv.toDataURL("image/jpeg", 0.85)); } return {total:T, frames:out}; }
+  /* ---------- Vorspann: Globus dreht sich zur Ukraine, am Ort des Gewinns öffnet sich ein Fenster, darin läuft der Film ---------- */
+  const GI = 3.4, OPEN = 1.7, TT = GI + T, D2R = Math.PI/180;
+  let land = null; try{ land = await fetch("daten/land.json").then(r=>r.ok ? r.json() : null); }catch(e){}
+  const landR = land ? land.ringe.map(fl=>{ const r = []; for(let i=0;i<fl.length;i+=2) r.push([fl[i], fl[i+1]]); return r; }) : [];
+  const ukr = flaechen(q=>/ukraine-terr|russian-terr/.test(q.ebene||"")).map(pl=>pl[0]), ukrRot = besetzt.map(pl=>pl[0]);
+  const kv = document.createElement("canvas"); kv.width = W; kv.height = H; const kg = kv.getContext("2d", {alpha:false});
+  const R0 = Math.min(W, H)*0.34, R1 = Math.min(W, H)*0.58, START = [C[0] - 85, 16];
+  function globus(tt){
+    const e = ease(clamp(tt/GI)), zu = ph(tt, GI, GI + OPEN);
+    const lon = START[0] + (C[0] - START[0])*e, lat = START[1] + (C[1] - START[1])*e, R = (R0 + (R1 - R0)*e)*(1 + 0.35*zu);
+    const l0 = lon*D2R, sp0 = Math.sin(lat*D2R), cp0 = Math.cos(lat*D2R), cx = W/2, cy = H/2;
+    /* orthografische Projektion; Punkte hinter dem Horizont auf den Rand legen */
+    const pr = ([lg, la])=>{ const l = lg*D2R - l0, p = la*D2R, cp = Math.cos(p), sp = Math.sin(p), cl = Math.cos(l);
+      let x = cp*Math.sin(l), y = cp0*sp - sp0*cp*cl; const c = sp0*sp + cp0*cp*cl; if(c < 0){ const n = Math.hypot(x, y) || 1e-9; x /= n; y /= n; } return [cx + x*R, cy - y*R, c]; };
+    const ringe = rs=>{ kg.beginPath(); rs.forEach(r=>{ let vis = false; const q = r.map(pt=>{ const v = pr(pt); if(v[2] > 0) vis = true; return v; }); if(!vis) return; q.forEach((v,i)=>i ? kg.lineTo(v[0], v[1]) : kg.moveTo(v[0], v[1])); kg.closePath(); }); };
+    kg.globalAlpha = 1; kg.globalCompositeOperation = "source-over"; kg.fillStyle = "#050506"; kg.fillRect(0, 0, W, H);
+    let gr = kg.createRadialGradient(cx, cy, R*0.97, cx, cy, R*1.18); gr.addColorStop(0, "rgba(150,170,200,.22)"); gr.addColorStop(1, "rgba(150,170,200,0)");
+    kg.fillStyle = gr; kg.beginPath(); kg.arc(cx, cy, R*1.18, 0, Math.PI*2); kg.fill();
+    kg.save(); kg.beginPath(); kg.arc(cx, cy, R, 0, Math.PI*2); kg.clip();
+    gr = kg.createRadialGradient(cx - R*0.35, cy - R*0.4, R*0.05, cx, cy, R); gr.addColorStop(0, "#1b1d21"); gr.addColorStop(1, "#0a0b0d"); kg.fillStyle = gr; kg.fillRect(0, 0, W, H);
+    kg.strokeStyle = "rgba(255,255,255,.06)"; kg.lineWidth = 1*u;
+    for(let lg=-180; lg<180; lg+=15){ kg.beginPath(); let an = false; for(let la=-90; la<=90; la+=3){ const v = pr([lg, la]); if(v[2] > 0){ an ? kg.lineTo(v[0], v[1]) : kg.moveTo(v[0], v[1]); an = true; } else an = false; } kg.stroke(); }
+    for(let la=-75; la<=75; la+=15){ kg.beginPath(); let an = false; for(let lg=-180; lg<=180; lg+=3){ const v = pr([lg, la]); if(v[2] > 0){ an ? kg.lineTo(v[0], v[1]) : kg.moveTo(v[0], v[1]); an = true; } else an = false; } kg.stroke(); }
+    ringe(landR); kg.fillStyle = "#2b2e33"; kg.fill();
+    const ha = ph(tt, GI*0.45, GI*0.9);
+    if(ha > 0){ kg.globalAlpha = ha; ringe(ukr); kg.fillStyle = "#4a4f57"; kg.fill(); kg.strokeStyle = "#e9ebee"; kg.lineWidth = 1.6*u; kg.stroke();
+      ringe(ukrRot); kg.fillStyle = "#8e1f2c"; kg.fill(); kg.strokeStyle = "#ff4b5e"; kg.lineWidth = 1.4*u; kg.stroke(); kg.globalAlpha = 1; }
+    gr = kg.createRadialGradient(cx, cy, R*0.55, cx, cy, R); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.55)"); kg.fillStyle = gr; kg.fillRect(0, 0, W, H);
+    kg.restore();
+    /* Markierung am Gewinn, pulsierend */
+    const ma = ph(tt, GI - 1.2, GI - 0.6), v = pr(C);
+    if(ma > 0 && v[2] > 0){ const pp = ((tt - (GI - 1.2)) % 1.1)/1.1; kg.globalAlpha = ma*(1 - pp); kg.strokeStyle = rgba(FARBE, 1); kg.lineWidth = 2*u; kg.beginPath(); kg.arc(v[0], v[1], (8 + 34*pp)*u, 0, Math.PI*2); kg.stroke();
+      kg.globalAlpha = ma; kg.fillStyle = rgba(FARBE, 1); kg.beginPath(); kg.arc(v[0], v[1], 6*u, 0, Math.PI*2); kg.fill(); kg.strokeStyle = "#fff"; kg.lineWidth = 2*u; kg.stroke(); kg.globalAlpha = 1; }
+    return v;
+  }
+  /* Gesamtbild: erst Globus, dann wächst aus der Markierung ein Fenster, in dem der Film schon läuft */
+  async function draw(tt){
+    if(tt >= GI + OPEN){ await film(tt - GI); kg.drawImage(cv, 0, 0); return; }
+    const v = globus(tt), auf = ph(tt, GI, GI + OPEN);
+    if(tt >= GI){ await film(tt - GI, true);
+      const e = ease(auf), w0 = 0.07*W, h0 = 0.07*W*H/W, x = v[0] - w0/2 + (0 - (v[0] - w0/2))*e, y = v[1] - h0/2 + (0 - (v[1] - h0/2))*e, w = w0 + (W - w0)*e, h = h0 + (H - h0)*e;
+      kg.save(); kg.shadowColor = "rgba(0,0,0,.8)"; kg.shadowBlur = 40*u; kg.fillStyle = "#000"; kg.fillRect(x, y, w, h); kg.restore();
+      kg.drawImage(cv, x, y, w, h);
+      /* Rahmen mit Eckwinkeln, verschwindet zum Schluss */
+      const ra = 1 - ph(auf, .8, 1), ek = Math.min(w, h)*0.08;
+      kg.globalAlpha = ra; kg.strokeStyle = "rgba(255,255,255,.55)"; kg.lineWidth = 1.2*u; kg.strokeRect(x, y, w, h);
+      kg.strokeStyle = "#fff"; kg.lineWidth = 3*u; kg.beginPath();
+      [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(([a, b, sx, sy])=>{ kg.moveTo(a, b + sy*ek); kg.lineTo(a, b); kg.lineTo(a + sx*ek, b); }); kg.stroke(); kg.globalAlpha = 1; }
+    /* Logo und Einblenden */
+    kg.globalAlpha = .92; drawLogo(kg, 46*u, 42*u, 34*u, "#ffffff"); kg.fillStyle = "#fff"; kg.font = `700 ${24*u}px ${F_D}`; kg.textBaseline = "middle"; kg.fillText("PLYUS", 92*u, 60*u); kg.globalAlpha = 1;
+    const sw = 1 - ph(tt, 0, .5); if(sw > 0){ kg.fillStyle = `rgba(0,0,0,${sw})`; kg.fillRect(0, 0, W, H); }
+  }
+  if(o.frames){ const out = []; for(const tf of o.frames){ await draw(tf); out.push(kv.toDataURL("image/jpeg", 0.85)); } return {total:TT, frames:out}; }
 
   /* ---------- 4. Kacheln vorladen, dann kodieren ---------- */
   const VOR = 0.15;
   for(let k=0, nPre = Math.ceil(T/0.4); k<=nPre; k++){ m.jumpTo(camAt(Math.min(T, k*0.4))); await settle(8000); if(k % 2 === 0) say(VOR*k/nPre, "Karte wird vorgeladen"); }
   lastKey = "";
-  const blob = await encodeMp4({W, H, FPS, seconds:T, codec, cv, draw, say, ab:VOR});
-  return {blob, type:"video/mp4", ext:"mp4", width:W, height:H, seconds:T};
+  const blob = await encodeMp4({W, H, FPS, seconds:TT, codec, cv:kv, draw, say, ab:VOR});
+  return {blob, type:"video/mp4", ext:"mp4", width:W, height:H, seconds:TT};
   } finally { off.done(); }
 }
 
