@@ -12,16 +12,15 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612071847">
-<link rel="stylesheet" href="verwaltung.css?v=202612071847">
+<link rel="stylesheet" href="style.css?v=202612071900">
+<link rel="stylesheet" href="verwaltung.css?v=202612071900">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612071847"></script>
-<script src="karte.js?v=202612071847"></script>
+<script defer src="glas.js?v=202612071900"></script>
+<script src="karte.js?v=202612071900"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
-.panel{width:360px;overflow-y:auto;overscroll-behavior:contain}
 .panel>*{flex:none}
 .panel .list{overflow:visible;min-height:auto}
 .status{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--muted)}
@@ -94,12 +93,10 @@ details.gh[open] summary{color:var(--fg)}
 .drawing #map canvas{cursor:crosshair!important}
 .toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:50;background:var(--fg);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;transition:.2s;pointer-events:none;box-shadow:inset 3px 0 0 var(--volt);max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-@media (max-width:720px){ .panel{max-height:58%;width:auto} }
 .imp{display:flex;flex-direction:column;gap:6px}
 .imp .eyebrow{display:flex;justify-content:space-between}
 .chip i{width:10px;height:10px;display:inline-block;border:1px solid rgba(0,0,0,.5)}
 /* ----- neue Aufteilung: Werkzeuge oben links (schmal), Speichern unten links, Zurück/Vor oben rechts ----- */
-.panel{width:300px;max-height:calc(100% - 250px)}
 .opts:empty{display:none}
 .mehr{border-top:1px solid var(--line-2)}
 .mehr summary{padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
@@ -109,9 +106,7 @@ details.gh[open] summary{color:var(--fg)}
 .hist button{width:42px;height:42px;display:grid;place-items:center;background:rgba(0,0,0,.92);border:1px solid var(--line-2);color:var(--fg)}
 .hist button:disabled{opacity:.35}
 .hist svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:square}
-.switches{top:calc(max(16px,env(safe-area-inset-top)) + 52px)}
 .mt-logo{left:auto!important;right:max(16px,env(safe-area-inset-right))}
-.maplibregl-ctrl-top-right{top:150px}
 .bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .bgrid button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border:1px solid var(--line-2);font-size:9.5px;color:var(--muted)}
 .bgrid button.on{border-color:var(--fg);color:var(--fg)}
@@ -122,7 +117,6 @@ details.gh[open] summary{color:var(--fg)}
 .medl button{width:28px;height:28px;border:1px solid var(--line-2);flex:none}
 @media (max-width:720px){
   .panel{max-height:44%;width:auto;bottom:calc(112px + env(safe-area-inset-bottom))}
-  .switches{top:calc(max(12px,env(safe-area-inset-top)) + 50px)}
 }
 /* ----- Menü nur mit Werkzeug, Speichern-Menüs, Punkte bearbeiten ----- */
 .panel .opts,.panel .mehr{display:none}
@@ -163,10 +157,9 @@ body.ed-liste .panel .mehr{display:block}
 .log-n small{display:block;font-family:var(--mono);font-size:10px;color:#8d8d8d;letter-spacing:.06em}
 .log-row.alt .log-n{color:#9a9a9a}
 /* ===== Glas-Stil (wie die Tools auf der Karte): runde, leicht durchsichtige Leisten und Fenster ===== */
-.panel,.pop,.ptbar,.card,.shot-in{border:1px solid transparent!important;border-radius:calc(var(--rund) * var(--ecke,1))!important;corner-shape:squircle;background:var(--glanz,linear-gradient(#0000,#0000)) padding-box,var(--glas-fl)!important;-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter);box-shadow:var(--glas-licht),0 18px 44px -22px rgba(0,0,0,.9)}
-.panel{overflow:hidden auto}
+.pop,.ptbar,.card,.shot-in{border:0!important;border-radius:16px!important;background:#09090a!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 18px 44px -22px rgba(0,0,0,.9)}
 .card{border-top:1px solid var(--rand)!important}
-.hist button,.pop-x{border:1px solid transparent!important;border-radius:999px!important;background:var(--glas-fl)!important;-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter)}
+.pop-x{border:0!important;border-radius:50%!important;background:#1c1c1f!important}
 .hist button{width:44px;height:44px}
 .sides,.seg2{border-color:var(--rand)!important;border-radius:999px!important;overflow:hidden}
 .sides button,.seg2 button{border-right-color:rgba(255,255,255,.08)!important}
@@ -175,72 +168,84 @@ body.ed-liste .panel .mehr{display:block}
 .chg-row,.preview,.confirm,.bgrid button,.ptbar button,.medl img,.medl button{border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle}
 .chg-row,.ptbar button,.bgrid button{border-color:var(--rand)!important}
 .mehr{border-top-color:rgba(255,255,255,.08)!important}
-.maplibregl-ctrl-group{border:1px solid transparent!important;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas-fl)!important;-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter);overflow:hidden}
-.maplibregl-ctrl-group button+button{border-top-color:rgba(255,255,255,.08)!important}
-/* ===== Werkzeugleiste: eine schwarze Lasche am linken Rand mit weichen Übergängen oben und unten, darin alle Knöpfe.
-   Beim Drüberfahren wird der Knopf größer und die Lasche beult sich an dieser Stelle nach rechts aus.
-   Nur Hintergründe und Verläufe, keine SVG-Filter – sieht in Safari, Chrome und Firefox gleich aus. ===== */
-@property --p{syntax:"<percentage>";inherits:true;initial-value:0%}
-.leiste{--lb:78px;--ring:46px;--sw:#09090a;position:relative;width:var(--lb);display:flex;flex-direction:column;align-items:center;padding:12px 0;background:var(--sw);border-radius:0 30px 30px 0!important;box-shadow:12px 0 40px -18px rgba(0,0,0,.7)}
-.leiste::before,.leiste::after{content:"";position:absolute;left:0;width:26px;height:26px;pointer-events:none}
-.leiste::before{top:-26px;background:radial-gradient(circle at 100% 0,transparent 25.5px,var(--sw) 26px)}
-.leiste::after{bottom:-26px;background:radial-gradient(circle at 100% 100%,transparent 25.5px,var(--sw) 26px)}
-.l-tools{display:flex;flex-direction:column}
-.l-tools button{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:var(--lb);padding:6px 0;border:0;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
-/* die Ausbeulung: ein schwarzes Stück hinter dem Knopf, das beim Drüberfahren rechts aus der Lasche herausfährt */
-.l-tools button::before{content:"";position:absolute;z-index:-1;left:0;top:1px;bottom:1px;right:0;background:var(--sw);border-radius:0 24px 24px 0!important;transition:right .45s cubic-bezier(.3,1.5,.5,1)}
-.l-tools button:hover::before,.l-tools button:focus-visible::before{right:-14px}
-.l-tools button.on::before{right:-6px}
-.l-ring{--p:16%;position:relative;display:grid;place-items:center;width:var(--ring);height:var(--ring);border-radius:50%!important;background:#1b1b1e;transition:transform .5s cubic-bezier(.3,1.5,.5,1),--p .7s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .3s}
-.l-ring::before{content:"";position:absolute;inset:0;border-radius:50%!important;padding:3px;background:conic-gradient(var(--f) var(--p),rgba(255,255,255,.13) 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.l-ring svg{width:19px;height:19px}
-.l-name{font:500 9.5px/1 var(--mono);letter-spacing:.06em;color:rgba(255,255,255,.5);transition:color .2s,transform .5s cubic-bezier(.3,1.5,.5,1)}
-.l-tools button:hover .l-ring,.l-tools button:focus-visible .l-ring{transform:scale(1.17) translateX(5px);--p:42%}
-.l-tools button:hover .l-name,.l-tools button.on .l-name{color:#fff}
-.l-tools button:hover .l-name{transform:translateX(5px)}
-.l-tools button.on .l-ring{--p:100%;background:#2a2a2f;box-shadow:0 0 18px -4px var(--f)}
-.leiste :focus-visible{outline:2px solid #fff;outline-offset:2px}
-.panel{left:110px}
-@media (max-height:780px) and (min-width:721px){.leiste{--ring:40px}.l-tools button{padding:4px 0;gap:4px}.l-name{font-size:9px}}
-body:not(.ed-auf):not(.ed-liste) .panel{display:none}
-@media (max-width:720px){
-  .leiste{--lb:58px;--ring:38px;gap:14px}
-  .l-name{display:none}
-  .l-tools button{padding:4px 0}
-  .panel{left:calc(58px + 10px);right:8px}
-}
-/* ===== Spalte am linken Rand: Zurück oben, Speichern unten, dazwischen Auswahl, Lasche und Ebenen ===== */
-.spalte{--k:46px;position:fixed;z-index:7;left:0;top:0;bottom:0;width:96px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:max(16px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom)) 16px;pointer-events:none}
+/* ===== Linke Spalte: kleine schwarze Rundknöpfe; Zurück oben, Speichern unten, dazwischen Auswahl, Werkzeuglasche, Ebenen.
+   Nach der Werkzeugwahl fährt die Lasche nach links weg, Auswahl, gewähltes Werkzeug und Ebenen rücken zusammen;
+   mit der Maus am linken Rand (am Handy: Tipp aufs Werkzeug) kommt alles zurück. ===== */
+.spalte{--k:34px;--sw:#09090a;position:fixed;z-index:7;left:0;top:0;bottom:0;width:64px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) 0 max(14px,env(safe-area-inset-bottom)) 12px;pointer-events:none}
 .spalte > *,.l-mitte > *{pointer-events:auto}
-.l-mitte{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-left:-16px}
-.l-mitte > .k-rund{margin-left:16px}
-.k-rund{position:relative;display:grid;place-items:center;width:var(--k,46px);height:var(--k,46px);padding:0;border:0;border-radius:50%!important;background:#09090a;color:#fff;cursor:pointer;box-shadow:0 6px 20px -8px rgba(0,0,0,.8);transition:transform .4s cubic-bezier(.3,1.5,.5,1),background .2s,color .2s;-webkit-tap-highlight-color:transparent}
-.k-rund svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.k-rund:hover{transform:scale(1.1)}
+.l-mitte{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-left:-12px}
+.l-mitte > .k-rund{margin-left:12px}
+.k-rund{position:relative;display:grid;place-items:center;width:var(--k,34px);height:var(--k,34px);padding:0;border:0;border-radius:50%!important;background:#09090a;color:#fff;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.8);transition:transform .3s cubic-bezier(.25,.8,.25,1),background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+.k-rund svg,.l-tools svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.k-rund:hover{transform:scale(1.08)}
 .k-rund.on,body.ed-liste #ebenenBtn,.k-karte[aria-expanded="true"]{background:#fff;color:#09090a}
-#lAktiv{box-shadow:0 0 0 2px var(--f),0 0 18px -4px var(--f)}
-#saveBtn .pkt{position:absolute;top:4px;right:4px;margin:0}
-.k-rund:focus-visible{outline:2px solid #fff;outline-offset:3px}
-/* zusammengeklappt: Lasche fährt nach links weg, die übrigen Knöpfe rücken zusammen; mit der Maus am Rand kommt alles zurück */
-.leiste{max-height:640px;transition:transform .45s cubic-bezier(.3,1.2,.4,1),max-height .45s cubic-bezier(.3,1.2,.4,1),opacity .3s,margin .45s}
-.spalte.zu:not(:hover):not(.offen) .leiste{transform:translateX(-110%);max-height:0;opacity:0;margin:-7px 0}
+#saveBtn .pkt{position:absolute;top:3px;right:3px;margin:0}
+.k-rund:focus-visible,.l-tools button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* Lasche: Ecken oben und unten weich in den Rand übergehen lassen */
+.leiste{position:relative;width:50px;padding:8px 0;background:var(--sw);border-radius:0 18px 18px 0!important;box-shadow:10px 0 30px -18px rgba(0,0,0,.7);max-height:420px;transition:transform .4s cubic-bezier(.25,.8,.25,1),max-height .4s cubic-bezier(.25,.8,.25,1),opacity .25s,margin .4s}
+.leiste::before,.leiste::after{content:"";position:absolute;left:0;width:16px;height:16px;pointer-events:none}
+.leiste::before{top:-16px;background:radial-gradient(circle at 100% 0,transparent 15.5px,var(--sw) 16px)}
+.leiste::after{bottom:-16px;background:radial-gradient(circle at 100% 100%,transparent 15.5px,var(--sw) 16px)}
+.l-tools{display:flex;flex-direction:column}
+.l-tools button{position:relative;display:grid;place-items:center;width:50px;height:40px;padding:0;border:0;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* Ausbeulung: ein schwarzes Stück hinter dem Knopf schiebt sich ruhig ein Stück aus der Lasche */
+.l-tools button::before{content:"";position:absolute;z-index:-1;left:0;top:3px;bottom:3px;right:0;background:var(--sw);border-radius:0 999px 999px 0!important;transition:right .3s cubic-bezier(.25,.8,.25,1)}
+.l-tools button:hover::before,.l-tools button.on::before{right:-7px}
+.l-ring{display:grid;place-items:center;width:30px;height:30px;border-radius:50%!important;background:#1c1c1f;transition:transform .3s cubic-bezier(.25,.8,.25,1),background .2s,color .2s}
+.l-tools button:hover .l-ring{transform:translateX(3px)}
+.l-tools button.on .l-ring{background:#fff;color:#09090a;transform:translateX(3px)}
+.l-name{display:none}
+.spalte.zu:not(:hover):not(.offen) .leiste{transform:translateX(-110%);max-height:0;opacity:0;margin:-6px 0}
 .spalte:not(.zu) #lAktiv,.spalte.zu:hover #lAktiv,.spalte.offen #lAktiv{display:none}
-.k-karte{position:fixed;z-index:7;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top))}
-.hist{right:calc(max(16px,env(safe-area-inset-right)) + 56px)}
-.switches{position:fixed;z-index:8;left:auto;right:max(16px,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 56px);display:grid;gap:8px;justify-items:end}
+#lAktiv{background:#fff;color:#09090a}
+/* ===== Oben rechts: Rückgängig, Wiederholen, Kartenansicht – alles schwarz ===== */
+.k-karte{position:fixed;z-index:7;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top))}
+.hist{right:calc(max(14px,env(safe-area-inset-right)) + 42px);top:max(14px,env(safe-area-inset-top));gap:8px}
+.hist button{width:34px!important;height:34px!important;border:0!important;border-radius:50%!important;background:#09090a!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hist svg{width:16px;height:16px}
+.switches{position:fixed;z-index:8;left:auto;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 44px);display:grid;gap:6px;justify-items:end}
 .switches[hidden]{display:none}
+.switches .seg{background:#09090a!important;border:0!important;border-radius:999px!important;overflow:hidden;-webkit-backdrop-filter:none;backdrop-filter:none}
+.switches .seg button{border:0!important}
+.switches .seg button.on{background:#fff!important;color:#09090a!important}
+.maplibregl-ctrl-top-right{top:calc(max(14px,env(safe-area-inset-top)) + 44px)}
+.maplibregl-ctrl-group{border:0!important;border-radius:17px!important;background:#09090a!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none!important}
+.maplibregl-ctrl-group button{width:34px;height:34px}
+.maplibregl-ctrl-group button+button{border-top:0!important}
+.maplibregl-ctrl-group .maplibregl-ctrl-icon{filter:invert(1)}
+/* ===== Menü unten rechts: fährt bei Werkzeugwahl aus, oben ein Knopf zum Einfahren ===== */
+.panel{position:fixed;z-index:6;left:auto;top:auto;right:max(14px,env(safe-area-inset-right));bottom:0;width:300px;max-height:min(60vh,540px);display:flex;flex-direction:column;padding:0;gap:0;
+  background:#09090a!important;border:0!important;border-radius:16px 16px 0 0!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -10px 40px -18px rgba(0,0,0,.9);overflow:hidden;transition:transform .4s cubic-bezier(.25,.8,.25,1)}
+.p-kopf{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 14px;cursor:pointer;color:#fff}
+.p-kopf svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.p-zu{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%!important;background:#1c1c1f;color:#fff;cursor:pointer}
+.p-zu svg{transition:transform .3s}
+body.p-ein .p-zu svg{transform:rotate(180deg)}
+.p-inhalt{overflow-y:auto;overscroll-behavior:contain;padding:0 14px 14px}
+.p-inhalt .opts{gap:10px}
+body.p-ein .panel{transform:translateY(calc(100% - 40px))}
 body.pop-auf .panel{display:none}
-.pop{left:calc(max(16px,env(safe-area-inset-left)) + 62px);bottom:max(16px,env(safe-area-inset-bottom))}
+.panel .mehr > summary{display:none}
+body:not(.ed-auf) .panel .mehr{display:block}
+/* Symbolknöpfe in den Menüs */
+.ibs{display:flex;flex-wrap:wrap;gap:6px}
+.ib{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%!important;background:#1c1c1f;color:#fff;cursor:pointer}
+.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ib.on{background:#fff;color:#09090a}
+.ib.rot{color:#ff5a6e}
+.ib:disabled{opacity:.3;cursor:default}
+.pop{left:calc(max(14px,env(safe-area-inset-left)) + 50px);bottom:max(14px,env(safe-area-inset-bottom))}
 .pop .status{font-size:12px;color:var(--muted)}
 @media (max-width:720px){
-  .spalte{--k:40px;width:64px;padding-left:10px}
+  .spalte{width:54px;padding-left:10px}
   .l-mitte{margin-left:-10px;gap:10px}.l-mitte > .k-rund{margin-left:10px}
-  .pop{left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom))}
+  .panel{left:58px;right:8px;width:auto;max-height:52vh}
+  .pop{left:8px;right:8px;bottom:calc(54px + env(safe-area-inset-bottom))}
 }
-@media (prefers-reduced-motion:reduce){.l-tools button::before,.l-ring,.l-name,.leiste,.k-rund{transition:none}}
+@media (prefers-reduced-motion:reduce){.l-tools button::before,.l-ring,.leiste,.k-rund,.panel{transition:none}}
 </style>
 </head>
-<body>
+<body class="p-ein">
 <div id="map"></div>
 <a class="mt-logo" id="mtLogo" href="https://www.maptiler.com" target="_blank" rel="noopener"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler logo"></a>
 
@@ -273,14 +278,16 @@ body.pop-auf .panel{display:none}
   <button class="k-rund" id="saveBtn" title="Speichern" aria-label="Speichern"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg><i class="pkt" id="savePkt" hidden></i></button>
 </nav>
 
-<section class="panel" id="panel">
+<section class="panel" id="panel" aria-label="Werkzeugmenü">
+  <div class="p-kopf" id="pKopf"><span id="pIco"></span><button class="p-zu" id="pZu" aria-label="Menü ein- oder ausfahren"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div class="p-inhalt">
   <div class="opts" id="opts"></div>
-  <details class="mehr" id="mehr">
+  <details class="mehr" id="mehr" open>
     <summary>Ebenen und Elemente</summary>
     <div class="imp" id="imp" hidden><div class="eyebrow"><span>Lagedaten</span><span id="impSrc"></span></div><div class="chips" id="impChips"></div></div>
     <div class="list" id="list"></div>
   </details>
-
+  </div>
 </section>
 
 <div class="card" id="card" hidden></div>
@@ -720,7 +727,7 @@ function updateDraft(){
   src.setData({type:"FeatureCollection", features:f});
 }
 
-$("ebenenBtn").onclick = ()=>{ const an = !(tool === "select" && listeAuf); if(tool !== "select") setTool("select"); listeAuf = an; if(an) $("mehr").open = true; panelZustand(); };
+$("ebenenBtn").onclick = ()=>{ menuAuf(); const an = !(tool === "select" && listeAuf); if(tool !== "select") setTool("select"); listeAuf = an; if(an) $("mehr").open = true; panelZustand(); };
 
 /* ---------- tools ---------- */
 function setTool(t, opt){
@@ -729,7 +736,7 @@ function setTool(t, opt){
   front = t==="front" ? {start:null, pts:[]} : null; ensureFrontEdge();
   document.body.classList.toggle("drawing", DRAW.includes(t) || t==="symbol" || t==="front");
   $("frame").hidden = t!=="bild"; if(t==="bild") placeFrame();
-  toolsMarkieren(); spalteZu();
+  toolsMarkieren(); spalteZu(); if(t !== "select") menuAuf();
   if(t!=="select"){ vx = null; chgE = null; chgMarkieren(); select(null, false, true); }
   updateDraft(); renderOpts(); renderList();
 }
@@ -766,11 +773,17 @@ function placeSymbol(ll){
 }
 
 /* ---------- options panel ---------- */
+/* Symbole statt Text in den Menüs */
+const IC = {ok:'<path d="M5 12l5 5 9-10"/>', zurueck:'<path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-3" transform="translate(0 -3)"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  stift:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>', muell:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', bild:'<path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15 9h.01"/>',
+  video:'<path d="M3 6h13v12H3zM16 10l5-3v10l-5-3"/>', plus:'<path d="M12 5v14M5 12h14"/>', voll:'<path d="M4 12h16"/>', strich:'<path d="M3 12h4M10 12h4M17 12h4"/>'};
+const ic = (k, title, attrs = "")=>`<button ${/class=/.test(attrs) ? "" : 'class="ib"'} ${attrs} title="${title}" aria-label="${title}"><svg viewBox="0 0 24 24">${IC[k]}</svg></button>`;
+const stilWahl = cur=>`<div class="ibs">${ic("voll", "Durchgezogen", `data-st="durchgezogen" class="ib ${cur!=="gestrichelt"?"on":""}"`)}${ic("strich", "Gestrichelt", `data-st="gestrichelt" class="ib ${cur==="gestrichelt"?"on":""}"`)}</div>`;
 function swatches(cur){ return `<div class="swatches">${COLORS.map(([c,n])=>`<button data-c="${c}" class="${c===cur?"on":""}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join("")}</div>`; }
 function symbolFields(s){
   const an = "background:var(--volt);color:var(--ink)";
-  return `<div><span class="lbl">Art</span><div class="sides" style="grid-template-columns:1fr 1fr"><button data-art="nato" style="${s.bild?"":an}">NATO-Zeichen</button><button data-art="bild" style="${s.bild?an:""}">Bildsymbol</button></div></div>
-  <div><span class="lbl">Seite</span><div class="sides">${Object.entries(K.SIDES).map(([k,v])=>`<button data-side="${k}" class="${s.seite===k?"on":""}" style="${s.seite===k?`background:${v.color}`:""}">${v.short}</button>`).join("")}</div></div>
+  return `<div><div class="sides" style="grid-template-columns:1fr 1fr"><button data-art="nato" style="${s.bild?"":an}">NATO-Zeichen</button><button data-art="bild" style="${s.bild?an:""}">Bildsymbol</button></div></div>
+  <div><div class="sides">${Object.entries(K.SIDES).map(([k,v])=>`<button data-side="${k}" class="${s.seite===k?"on":""}" style="${s.seite===k?`background:${v.color}`:""}">${v.short}</button>`).join("")}</div></div>
   ${s.bild ? `<div class="bgrid">${Object.entries(K.BILDER).map(([k,v])=>`<button data-bild="${k}" class="${s.bild===k?"on":""}">${K.symbolSVG({bild:k,seite:s.seite},26).svg}${v.name}</button>`).join("")}</div>
   <div class="row"><label class="check"><input type="checkbox" id="fPlan" ${s.geplant?"checked":""}> Vermutet</label></div>` : `<div class="grid2">
     <div><label class="lbl" for="fUnit">Truppengattung</label><select class="f" id="fUnit">${Object.entries(K.UNITS).map(([k,v])=>`<option value="${k}" ${s.einheit===k?"selected":""}>${v.name}</option>`).join("")}</select></div>
@@ -814,8 +827,7 @@ window.addEventListener("resize", ()=>{ if(tool==="bild") placeFrame(); });
 try{ new ResizeObserver(()=>{ if(tool==="bild") placeFrame(); }).observe($("panel")); }catch(e){}
 function shotOpts(o){
   const seg = (name, map, cur)=>`<div class="sides" style="grid-template-columns:repeat(${Object.keys(map).length},1fr)">${Object.entries(map).map(([k,v])=>`<button data-${name}="${k}" style="${String(cur)===String(k)?"background:var(--volt);color:var(--ink)":""}">${v}</button>`).join("")}</div>`;
-  o.innerHTML = `<div class="hint"><b>Verschiebe und zoome die Karte,</b> bis der gewünschte Ausschnitt im gelben Rahmen liegt.</div>
-    <div><span class="lbl">Aufbau</span>${seg("lay", {overlay:"Overlay", leiste:"Seitenleiste"}, shot.layout)}</div>
+  o.innerHTML = `    <div><span class="lbl">Aufbau</span>${seg("lay", {overlay:"Overlay", leiste:"Seitenleiste"}, shot.layout)}</div>
     <div><span class="lbl">Format</span>${seg("ratio", Object.fromEntries(Object.keys(RATIOS).map(k=>[k,k])), shot.ratio)}</div>
     <div><span class="lbl">Auflösung</span>${seg("scale", SCALES, shot.scale)}</div>
     <div class="grid2"><div><label class="lbl" for="sTitle">Titel</label><input class="f" id="sTitle" value="${esc(shot.title)}" placeholder="z. B. Raum Pokrowsk" maxlength="60"></div>
@@ -826,7 +838,6 @@ function shotOpts(o){
     <div class="row"><button class="btn volt" id="sGo">Bild erstellen</button></div>
     <div class="vidbox">
       <div class="eyebrow"><span>Wochenvideo</span></div>
-      <div class="hint">Format 16:9 für Twitter. Vorspann mit Globus, dann fliegt die Kamera schräg und nah an jedes Gebiet: erst die Pfeile, dann das neue Gebiet. Jedes Bild wird einzeln gerendert, das dauert mehrere Minuten. Tab solange offen lassen.</div>
       <div class="grid2"><div><label class="lbl" for="vVon">Von</label><input class="f" type="date" id="vVon" value="${esc(vid.von)}"></div>
         <div><label class="lbl" for="vBis">Bis</label><input class="f" type="date" id="vBis" value="${esc(vid.bis)}"></div></div>
       <div><label class="lbl" for="vTitle">Titel</label><input class="f" id="vTitle" value="${esc(vid.title)}" maxlength="40"></div>
@@ -836,7 +847,6 @@ function shotOpts(o){
     </div>
     <div class="vidbox">
       <div class="eyebrow"><span>Gewinn-Video</span></div>
-      <div class="hint">Kurzer Film zu einem Gewinn mit Ton, etwa 12 Sekunden: Sturzflug aus großer Höhe mit Zielanzeige, dann kippt die Kamera, die Fronten leuchten rot und blau, ein Pfeil zeigt den Vorstoß, das Gebiet färbt sich, zum Schluss der PLYUS-Schriftzug.</div>
       <div><label class="lbl" for="gSel">Gewinn</label><select class="f" id="gSel">${gvListe().map((f,i)=>{ const p = f.properties;
         return `<option value="${i}" ${i===gv.idx?"selected":""}>${esc([p.datum || "–", p.richtung==="ua" ? "UA" : p.richtung==="ru" ? "RU" : "Grau", p.name || p.direktion || "ohne Namen", K.changeArea(f).toFixed(1).replace(".",",") + " km²"].join(" · "))}</option>`; }).join("")}</select></div>
       <div><span class="lbl">Format</span>${seg("gfmt", {"16:9":"16:9 quer", "9:16":"9:16 hoch"}, gv.format)}</div>
@@ -984,7 +994,6 @@ function frontOpts(o){
   if(frontMeta.gruppe && !grp.some(g=>g.id===frontMeta.gruppe)) frontMeta.gruppe = "";
   o.innerHTML = `<div class="eyebrow" style="margin-bottom:2px"><span>Neue Änderung</span></div>
     <div class="seg2"><button data-fm="vor" class="${frontMode==="vor"?"on":""}">Front vorschieben</button><button data-fm="zurueck" class="${frontMode==="zurueck"?"on":""}">Front zurücknehmen</button></div>
-    <div class="hint">${frontMode==="vor" ? "Der neue Verlauf liegt <b>außerhalb</b> der gewählten Fläche, sie wird größer." : "Der neue Verlauf liegt <b>innerhalb</b> der gewählten Fläche, sie wird kleiner (Gebiet zurückgewonnen)."}</div>
     <div><label class="lbl" for="fNm">Name</label><input class="f" id="fNm" maxlength="60" placeholder="z. B. Vorstoß bei Myrnohrad" value="${esc(frontMeta.name)}"></div>
     <div class="grid2">
       <div><label class="lbl" for="fDir">Richtung</label><input class="f" id="fDir" list="dirList" maxlength="40" placeholder="z. B. Pokrowsk" value="${esc(frontMeta.direktion)}"><datalist id="dirList">${dirs.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></div>
@@ -995,8 +1004,7 @@ function frontOpts(o){
     <div class="hint">${step}</div>
     <div class="row"><button class="btn sm volt" id="frGo" ${front.start && front.pts.length ? "" : "disabled"}>Übernehmen</button><button class="btn sm" id="frUndoPt" ${front.start ? "" : "disabled"}>Letzten Punkt weg</button><button class="btn sm" id="frReset" ${front.start ? "" : "disabled"}>Neu anfangen</button></div>
     ${last ? `<div class="confirm" style="border-color:var(--line-2)"><div class="hint">Letzte Änderung: <b>${RICHTUNG[last.change.properties.richtung]}</b>, ${esc(last.change.properties.datum)}</div>
-      <div class="row"><button class="btn sm" id="frFlip">Richtung umkehren</button><button class="btn sm danger" id="frUndo">Rückgängig</button></div></div>` : ""}
-    <div class="hint">Neue Flächen werden ${14} Tage lang kräftig angezeigt, danach wie das übrige Gebiet. Speichern nicht vergessen.</div>`;
+      <div class="row"><button class="btn sm" id="frFlip">Richtung umkehren</button><button class="btn sm danger" id="frUndo">Rückgängig</button></div></div>` : ""}`;
   o.querySelectorAll("[data-fm]").forEach(b=>b.onclick = ()=>{ frontMode = b.dataset.fm; renderOpts(); });
   $("fEb").onchange = e=>{ frontEbene = e.target.value; front = {start:null, pts:[]}; ensureFrontEdge(); updateDraft(); renderOpts(); };
   $("fDt").onchange = e=>{ frontDatum = e.target.value || frontDatum; };
@@ -1013,22 +1021,26 @@ function frontOpts(o){
   }
 }
 
-function panelZustand(){ document.body.classList.toggle("ed-auf", tool !== "select" || !!sel || !!vx || !!chgE); document.body.classList.toggle("ed-liste", tool === "select" && listeAuf); }
+function panelZustand(){ document.body.classList.toggle("ed-auf", tool !== "select" || !!sel || !!vx || !!chgE); document.body.classList.toggle("ed-liste", tool === "select" && listeAuf);
+  /* Kopf des Menüs zeigt, worum es gerade geht: Werkzeug, Auswahl oder Ebenen */
+  const akt = document.querySelector("#tools [data-t].on"), ed = document.body.classList.contains("ed-auf") && !document.body.classList.contains("ed-liste");
+  $("pIco").innerHTML = (akt ? akt : ed ? document.querySelector('#spalte [data-t="select"]') : $("ebenenBtn")).querySelector("svg").outerHTML; }
+const menuAuf = ()=>document.body.classList.remove("p-ein");
+$("pKopf").onclick = ()=>document.body.classList.toggle("p-ein");
 function renderOpts(){
   const o = $("opts"); setTimeout(panelZustand, 0);
   if(tool==="front"){ frontOpts(o); return; }
   if(tool==="bild"){ shotOpts(o); return; }
   if(tool==="symbol"){
-    o.innerHTML = symbolFields(prefs) + `<div class="hint"><b>Tippe auf die Karte</b>, um das Symbol zu setzen.</div>`;
+    o.innerHTML = symbolFields(prefs);
     wireSymbolFields(prefs, full=>{ savePrefs(); if(full) renderOpts(); else $("pv").innerHTML = K.symbolSVG(prefs,34).svg; });
     return;
   }
   if(DRAW.includes(tool)){
     const n = draft ? draft.pts.length : 0, what = {linie:"Linie", pfeil:"Pfeil", flaeche:"Fläche"}[tool];
-    o.innerHTML = `${draft&&draft.replaceId?"":`<div><span class="lbl">Farbe</span>${swatches(prefs.farbe)}</div>`}
-      ${tool!=="flaeche" && !(draft&&draft.replaceId) ? `<div><span class="lbl">Stil</span><div class="sides" style="grid-template-columns:1fr 1fr"><button data-st="durchgezogen" class="${prefs.stil!=="gestrichelt"?"on":""}" style="${prefs.stil!=="gestrichelt"?"background:var(--volt)":""}">Durchgezogen</button><button data-st="gestrichelt" class="${prefs.stil==="gestrichelt"?"on":""}" style="${prefs.stil==="gestrichelt"?"background:var(--volt)":""}">Gestrichelt</button></div></div>`:""}
-      <div class="hint"><b>Tippe Punkte auf die Karte.</b> ${tool==="pfeil"?"Der letzte Punkt wird die Pfeilspitze. ":""}Fertig mit Doppeltipp, Enter oder „Fertig“. ${n} Punkt${n===1?"":"e"} gesetzt.</div>
-      <div class="row"><button class="btn sm volt" id="dDone" ${n<(tool==="flaeche"?3:2)?"disabled":""}>${what} fertig</button><button class="btn sm" id="dUndo" ${n?"":"disabled"}>Letzten Punkt weg</button><button class="btn sm" id="dCancel">Abbrechen</button></div>`;
+    o.innerHTML = `${draft&&draft.replaceId?"":swatches(prefs.farbe)}
+      ${tool!=="flaeche" && !(draft&&draft.replaceId) ? stilWahl(prefs.stil) : ""}
+      <div class="ibs">${ic("ok", what + " fertig", `id="dDone" ${n<(tool==="flaeche"?3:2)?"disabled":""}`)}${ic("zurueck", "Letzten Punkt weg", `id="dUndo" ${n?"":"disabled"}`)}${ic("x", "Abbrechen", 'id="dCancel"')}</div>`;
     o.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ prefs.farbe=b.dataset.c; savePrefs(); renderOpts(); });
     o.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ prefs.stil=b.dataset.st; savePrefs(); renderOpts(); });
     $("dDone").onclick = finishDraft;
@@ -1040,15 +1052,15 @@ function renderOpts(){
   if(!sel && chgE){ chgOpts(o); return; }
   if(!sel){ o.innerHTML = vxFelder(); vxFelderVerbinden(); return; }
   const el = sel;
-  o.innerHTML = vxFelder() + `<div><label class="lbl" for="fName">Name</label><input class="f" id="fName" value="${esc(el.name)}" placeholder="${esc(K.describe(el))}" maxlength="80"></div>
-    ${el.typ==="symbol" ? `<div><label class="lbl" for="fZus">Bezeichnung am Symbol</label><input class="f" id="fZus" value="${esc(el.zusatz)}" placeholder="z. B. 93" maxlength="20"></div>` + symbolFields(el) : `<div><span class="lbl">Farbe</span>${swatches(K.farbe(el.farbe))}</div>`}
-    ${el.typ==="linie"||el.typ==="pfeil" ? `<div><span class="lbl">Stil</span><div class="sides" style="grid-template-columns:1fr 1fr"><button data-st="durchgezogen" style="${el.stil!=="gestrichelt"?"background:var(--volt);color:var(--ink)":""}">Durchgezogen</button><button data-st="gestrichelt" style="${el.stil==="gestrichelt"?"background:var(--volt);color:var(--ink)":""}">Gestrichelt</button></div></div>`:""}
-    <div><label class="lbl" for="fText">Beschreibung</label><textarea class="f" id="fText" maxlength="2000">${esc(el.text)}</textarea></div>
-    <div><span class="lbl">Bilder und Videos</span><div class="medl" id="medList"></div>
-      <div class="row"><label class="btn sm">+ Bild<input type="file" id="medImg" accept="image/*" hidden></label><label class="btn sm">+ Videodatei<input type="file" id="medVid" accept="video/mp4,video/webm,video/quicktime" hidden></label></div>
-      <div class="row" style="margin-top:6px;flex-wrap:nowrap"><input class="f" id="medUrl" type="url" placeholder="Video-Link (YouTube oder MP4)"><button class="btn sm" id="medAdd">Dazu</button></div></div>
-    <div><label class="lbl" for="fDate">Datum</label><input class="f" id="fDate" type="date" value="${esc(el.datum||"")}"></div>
-    <div class="row">${el.typ!=="symbol"?`<button class="btn sm" id="fRedraw">Form neu zeichnen</button>`:""}<button class="btn sm danger" id="fDel">Löschen</button></div>
+  o.innerHTML = vxFelder() + `<input class="f" id="fName" value="${esc(el.name)}" placeholder="${esc(K.describe(el))}" aria-label="Name" maxlength="80">
+    ${el.typ==="symbol" ? `<input class="f" id="fZus" value="${esc(el.zusatz)}" placeholder="Bezeichnung am Symbol" aria-label="Bezeichnung am Symbol" maxlength="20">` + symbolFields(el) : swatches(K.farbe(el.farbe))}
+    ${el.typ==="linie"||el.typ==="pfeil" ? stilWahl(el.stil) : ""}
+    <textarea class="f" id="fText" maxlength="2000" placeholder="Beschreibung" aria-label="Beschreibung">${esc(el.text)}</textarea>
+    <div><div class="medl" id="medList"></div>
+      <div class="ibs"><label class="ib" title="Bild hinzufügen"><svg viewBox="0 0 24 24">${IC.bild}</svg><input type="file" id="medImg" accept="image/*" hidden></label><label class="ib" title="Videodatei hinzufügen"><svg viewBox="0 0 24 24">${IC.video}</svg><input type="file" id="medVid" accept="video/mp4,video/webm,video/quicktime" hidden></label></div>
+      <div class="row" style="margin-top:6px;flex-wrap:nowrap"><input class="f" id="medUrl" type="url" placeholder="Video-Link (YouTube oder MP4)">${ic("plus", "Link hinzufügen", 'id="medAdd"')}</div></div>
+    <input class="f" id="fDate" type="date" aria-label="Datum" value="${esc(el.datum||"")}">
+    <div class="ibs">${el.typ!=="symbol"?ic("stift", "Form neu zeichnen", 'id="fRedraw"'):""}${ic("muell", "Löschen", 'id="fDel" class="ib rot"')}</div>
     <div id="delBox"></div>`;
   wireMedien(el); vxFelderVerbinden();
   $("fName").oninput = e=>{ el.name = e.target.value; changeQuiet(); };
@@ -1076,7 +1088,7 @@ function changeQuiet(redrawMarkers){
 }
 
 function select(el, fly, quiet){
-  sel = el || null; if(sel){ chgE = null; chgMarkieren(); }
+  sel = el || null; if(sel){ chgE = null; chgMarkieren(); if(!quiet) menuAuf(); }
   if(sel && tool === "select" && ["linie","pfeil","flaeche"].includes(sel.typ)){ if(!vx || vx.el !== sel) vx = {kind:"el", el:sel, i:null, add:null}; }
   else if(!(vx && vx.kind === "front" && !sel)) vx = null;
   if(!sel && vx && vx.kind === "el") vx = null;
