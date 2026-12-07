@@ -1523,13 +1523,14 @@ async function exportGainVideo(map, f, o = {}){
   let zG = 13; try{ const c0 = m.cameraForBounds(gb, {padding:{top:ch*.34, bottom:ch*.34, left:cw*.36, right:cw*.36}, maxZoom:14.5}); if(c0 && c0.zoom != null) zG = c0.zoom; }catch(e){}
   zG = clamp(zG, 9.5, 14.5);
   /* Kamera: senkrecht von oben, dann kippen und langsam drehen */
-  const K0 = {z:zG-0.95, pitch:0, b:-8}, K1 = {z:zG-0.75, pitch:0, b:-4}, K2 = {z:zG+0.1, pitch:58, b:14}, K3 = {z:zG+0.42, pitch:61, b:24};
+  const K2 = {z:zG+0.1, pitch:58, b:14}, K3 = {z:zG+0.42, pitch:61, b:24};
   const mix = (a, b, x)=>({z:a.z+(b.z-a.z)*x, pitch:a.pitch+(b.pitch-a.pitch)*x, b:a.b+(b.b-a.b)*x});
   /* Sturzflug davor (t < 0): senkrecht von oben aus großer Höhe hinunter, dabei eine Vierteldrehung */
   const D = 3.4, KD = {z:zG-7.2, pitch:0, b:-95};
-  const camAt = t=>{ if(t < 0){ const e = ease(clamp((t + D)/D)); return {center:C, zoom:KD.z + (K0.z - KD.z)*e, pitch:0, bearing:KD.b + (K0.b - KD.b)*e}; }
-    const k = t < 2.3 ? mix(K0, K1, t/2.3) : t < 5 ? mix(K1, K2, ease((t-2.3)/2.7)) : mix(K2, K3, (t-5)/(T-5));
-    return {center:C, zoom:k.z, pitch:k.pitch, bearing:k.b}; };
+  /* Sturzflug und Kippen in einem Zug: Höhe und Drehung über die ganze Strecke weich, das Kippen setzt schon vor dem Abfangen ein */
+  const camAt = t=>{ if(t < 5){ const e = ease(clamp((t + D)/(D + 5))), pe = smooth(clamp((t + 0.9)/5.9));
+      return {center:C, zoom:KD.z + (K2.z - KD.z)*e, pitch:K2.pitch*pe, bearing:KD.b + (K2.b - KD.b)*e}; }
+    const k = mix(K2, K3, (t-5)/(T-5)); return {center:C, zoom:k.z, pitch:k.pitch, bearing:k.b}; };
   /* Ortsnamen in der Nähe auslesen, dann die Kartenschrift ganz ausblenden */
   m.jumpTo(camAt(2.3)); await settle(8000);
   try{ const seen = new Set();
@@ -1575,7 +1576,7 @@ async function exportGainVideo(map, f, o = {}){
   const dir = best && best.hits ? best.d : (ua ? [0, 1] : [0, -1]);
   const A0 = [C[0] + dir[0]*rad*1.75, C[1] + dir[1]*rad*1.75*kx], A1 = [C[0] + dir[0]*rad*0.18, C[1] + dir[1]*rad*0.18*kx];
   const ctl = [(A0[0]+A1[0])/2 - dir[1]*rad*0.55, (A0[1]+A1[1])/2 + dir[0]*rad*0.55*kx];
-  const bahn = Array.from({length:41}, (_, i)=>{ const s = i/40; return [(1-s)*(1-s)*A0[0] + 2*(1-s)*s*ctl[0] + s*s*A1[0], (1-s)*(1-s)*A0[1] + 2*(1-s)*s*ctl[1] + s*s*A1[1]]; });
+  const bahn = Array.from({length:81}, (_, i)=>{ const s = i/80; return [(1-s)*(1-s)*A0[0] + 2*(1-s)*s*ctl[0] + s*s*A1[0], (1-s)*(1-s)*A0[1] + 2*(1-s)*s*ctl[1] + s*s*A1[1]]; });
   const RICHT = ["Osten","Nordosten","Norden","Nordwesten","Westen","Südwesten","Süden","Südosten"];
   const herkunft = RICHT[Math.round(((Math.atan2(dir[1], dir[0])*180/Math.PI) + 360) % 360 / 45) % 8];
   const datum = p.datum ? new Date(p.datum + "T12:00:00").toLocaleDateString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric"}) : "";
@@ -1590,7 +1591,33 @@ async function exportGainVideo(map, f, o = {}){
   try{ if(document.fonts) await Promise.all([document.fonts.load(`700 20px "Plyus Sans Display"`), document.fonts.load(`500 20px "Plyus Sans"`)]); }catch(e){}
   const P = ll=>{ const q = m.project(ll); return [q.x*2, q.y*2]; };
   /* kleine Ukraine-Karte für die Ecke, einmal gezeichnet */
-  const KB = [22, 44.2, 40.4, 52.5], KW = Math.round((fmt === "9:16" ? 200 : 250)*u), kks = KW/((KB[2]-KB[0])*Math.cos(48.3*Math.PI/180));
+  const KB = [22, 44.2, 40.4, 52.5], KW = Math.round((fmt === "9:16" ? 300 : 380)*u), kks = KW/((KB[2]-KB[0])*Math.cos(48.3*Math.PI/180));
+  /* Wappen (vereinfacht) als Bild vorzeichnen: Ukraine blauer Schild mit goldenem Dreizack, Russland roter Schild mit goldenem Doppeladler */
+  const wappenBild = art=>{ const c = document.createElement("canvas"); c.width = 200; c.height = 240; const x = c.getContext("2d");
+    const schild = new Path2D("M10 10H190V120Q190 200 100 232Q10 200 10 120Z");
+    x.fillStyle = art === "ua" ? "#0b5cc4" : "#c8202f"; x.fill(schild); x.lineWidth = 10; x.strokeStyle = "#f2c230"; x.stroke(schild);
+    x.fillStyle = "#f2c230";
+    if(art === "ua"){ x.translate(100, 118); x.beginPath();
+      x.moveTo(0, -88); x.lineTo(9, -66); x.lineTo(9, 52); x.lineTo(-9, 52); x.lineTo(-9, -66); x.closePath();                                  // Mittelspitze
+      [-1, 1].forEach(sg=>{ x.moveTo(sg*52, -64); x.lineTo(sg*62, -44); x.lineTo(sg*62, 40); x.lineTo(sg*44, 52); x.lineTo(sg*44, -44); x.closePath(); });  // Seitenzinken
+      x.rect(-62, 52, 124, 16); x.moveTo(-9, 68); x.lineTo(0, 92); x.lineTo(9, 68); x.closePath(); x.fill(); }
+    else { x.translate(100, 120); x.beginPath();
+      x.ellipse(0, 6, 22, 40, 0, 0, Math.PI*2);                                                                                                 // Rumpf
+      [-1, 1].forEach(sg=>{ x.moveTo(sg*14, -14); x.lineTo(sg*80, -70); x.lineTo(sg*72, -40); x.lineTo(sg*84, -36); x.lineTo(sg*70, -10); x.lineTo(sg*80, 0); x.lineTo(sg*56, 18); x.lineTo(sg*18, 14); x.closePath();  // Flügel
+        x.moveTo(sg*8, -30); x.lineTo(sg*30, -62); x.lineTo(sg*44, -60); x.lineTo(sg*38, -50); x.lineTo(sg*20, -36); x.closePath(); });           // Köpfe
+      x.moveTo(-6, -72); x.lineTo(0, -88); x.lineTo(6, -72); x.closePath(); x.rect(-14, -72, 28, 8);                                                // Krone
+      x.moveTo(-20, 40); x.lineTo(0, 86); x.lineTo(20, 40); x.closePath(); x.fill();                                                              // Schwanz
+      x.fillStyle = "#c8202f"; x.beginPath(); x.ellipse(0, 6, 11, 18, 0, 0, Math.PI*2); x.fill(); }
+    return c; };
+  const WAPPEN = {ua:wappenBild("ua"), ru:wappenBild("ru")};
+  /* Standort im Bild suchen: bei der Kamera nach dem Kippen gut sichtbar, nicht am Rand */
+  m.jumpTo(camAt(6)); await settle(8000);
+  const imBildBereich = q=>{ const p = P(q); return p[0] > W*0.12 && p[0] < W*0.7 && p[1] > H*0.3 && p[1] < H*0.85; };
+  const findeOrt = (test, winkel)=>{ for(const kk of [1.8, 2.4, 3, 3.8]) for(let dw = 0; dw <= 180; dw += 15) for(const sg of dw ? [1, -1] : [1]){
+      const a = (winkel + sg*dw)*Math.PI/180, q = [C[0] + Math.cos(a)*rad*kk, C[1] + Math.sin(a)*rad*kk*kx]; if(test(q) && imBildBereich(q)) return q; } return null; };
+  const blauPolys = flaechen(q=>gvIsBlau(q.fuellung)), dirW = Math.atan2(dir[1], dir[0])*180/Math.PI;
+  const ruSeite = ua ? dirW + 180 : dirW, uaSeite = ruSeite + 180;
+  const wappenOrte = [["ru", findeOrt(q=>gvInPolys(q, besetzt) && !gvInPolys(q, gain), ruSeite + 50)], ["ua", findeOrt(q=>gvInPolys(q, blauPolys) && !gvInPolys(q, besetzt), uaSeite - 30)]].filter(w=>w[1]);
   const kleinPunkt = ([lg, la])=>[(lg - KB[0])*Math.cos(48.3*Math.PI/180)*kks + 10*u, (KB[3] - la)*kks + 10*u];
   const karteKlein = document.createElement("canvas"); karteKlein.width = KW + 20*u; karteKlein.height = Math.round((KB[3]-KB[1])*kks + 20*u);
   { const k = karteKlein.getContext("2d"), zug = polys=>{ k.beginPath(); polys.forEach(pl=>pl.forEach(r=>{ let l = null; r.forEach((q, i)=>{ if(i && l && Math.abs(q[0]-l[0]) + Math.abs(q[1]-l[1]) < 0.03) return; const s = kleinPunkt(q); l = q; i ? k.lineTo(s[0], s[1]) : k.moveTo(s[0], s[1]); }); k.closePath(); })); };
@@ -1609,7 +1636,7 @@ async function exportGainVideo(map, f, o = {}){
   async function film(t){
     const cam = camAt(t), key = [cam.zoom.toFixed(4), cam.pitch.toFixed(3), cam.bearing.toFixed(3)].join();
     if(key !== lastKey){ m.jumpTo(cam); await settle(8000); lastKey = key; }
-    const sinP = Math.sin(cam.pitch*Math.PI/180), auf = ph(t, 2.5, 4.2), pfeil = ph(t, 5.1, 7.2), fuell = ph(t, 6.7, 8.1);
+    const sinP = Math.sin(cam.pitch*Math.PI/180), auf = ph(t, 2.5, 4.2), pfeil = ease(clamp((t - 4.9)/2.8)), fuell = ph(t, 7.1, 8.5);
     /* nur zeichnen, was vor der Kamera liegt: Punkte dahinter würden beim Projizieren umklappen */
     const sb = m.getBounds(), mx = (sb.getEast()-sb.getWest())*0.06, my = (sb.getNorth()-sb.getSouth())*0.06;
     const B = [Math.max(R[0], sb.getWest()-mx), Math.max(R[1], sb.getSouth()-my), Math.min(R[2], sb.getEast()+mx), Math.min(R[3], sb.getNorth()+my)];
@@ -1622,7 +1649,7 @@ async function exportGainVideo(map, f, o = {}){
     g.globalCompositeOperation = "source-over"; g.fillStyle = "#050506"; g.fillRect(0, 0, W, H);
     g.filter = "grayscale(1) brightness(.62) contrast(1.4)"; g.drawImage(m.getCanvas(), 0, 0, W, H); g.filter = "none";
     /* Gebiete tönen: Farbe multipliziert aufs Satellitenbild (Struktur bleibt sichtbar), dazu ein eigenes Raster */
-    const da = t < 0 ? ph(t, -1.5, -0.2) : 1;   // Lagefarben, Raster und Front erst kurz vor dem Ende des Sturzflugs
+    const da = smooth(clamp((cam.zoom - (zG - 1.7))/0.9));   // Lagefarben, Raster und Front erst, wenn die Kamera nah genug ist
     const toenen = (zeichne, farbe, linie, hell)=>{ if(da <= 0) return; tg.globalCompositeOperation = "source-over"; tg.clearRect(0, 0, W, H); tg.fillStyle = "#fff"; zeichne();
       tg.globalCompositeOperation = "source-in"; tg.fillStyle = farbe; tg.fillRect(0, 0, W, H);
       tg.globalCompositeOperation = "source-atop"; raster(tg, B, gstep, linie, 1.2*u);
@@ -1649,6 +1676,16 @@ async function exportGainVideo(map, f, o = {}){
       g.save(); g.lineJoin = "round"; g.shadowColor = rgba(farbe, 1); g.shadowBlur = 16*u; g.strokeStyle = rgba(farbe.map(c=>Math.min(255, c + 90)), .95*auf); g.lineWidth = 2.2*u;
       g.beginPath(); zuege.forEach(({fuss})=>fuss.forEach((s,i)=>i ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1]))); g.stroke(); g.restore(); };
     leuchtwand(imBild(uaKante), [50,130,255]); leuchtwand(wandB, [255,45,60]);
+    /* Wappen stehen aufrecht im Gelände: wachsen aus dem Boden, mit Pfosten, Bodenschein und etwas Tiefe */
+    const wa = ph(t, 3.0, 4.0);
+    if(wa > 0) wappenOrte.slice().sort((a, b)=>P(a[1])[1] - P(b[1])[1]).forEach(([art, q])=>{ const s0 = P(q); if(s0[0] < -200*u || s0[0] > W + 200*u || s0[1] < H*0.1 || s0[1] > H*1.1) return;
+      const pm = PM(q, s0), hh = Math.min(H*0.24, Math.max(H*0.09, wandH*3.6*pm*(0.5 + 0.5*sinP))), bw = hh*200/240, pf = hh*0.45, col = art === "ua" ? [50,130,255] : [255,45,60];
+      const hoch = smooth(wa), y0 = s0[1] - (pf + hh)*hoch;
+      g.save(); g.globalAlpha = wa; const gr = g.createRadialGradient(s0[0], s0[1], 0, s0[0], s0[1], bw*0.9); gr.addColorStop(0, rgba(col, .55)); gr.addColorStop(1, rgba(col, 0));
+      g.fillStyle = gr; g.beginPath(); g.ellipse(s0[0], s0[1], bw*0.9, bw*0.9*Math.max(0.25, Math.cos(cam.pitch*Math.PI/180)), 0, 0, Math.PI*2); g.fill();
+      g.fillStyle = "rgba(220,225,232,.85)"; g.fillRect(s0[0] - 1.5*u, y0 + hh*0.9, 3*u, s0[1] - (y0 + hh*0.9));
+      g.globalAlpha = wa*0.6; g.filter = "brightness(.35)"; g.drawImage(WAPPEN[art], s0[0] - bw/2 + bw*0.05, y0 + hh*0.03, bw, hh*hoch);   // Tiefe
+      g.filter = "none"; g.globalAlpha = wa; g.shadowColor = rgba(col, .8); g.shadowBlur = 18*u; g.drawImage(WAPPEN[art], s0[0] - bw/2, y0, bw, hh*hoch); g.restore(); });
     /* das neue Gebiet: erst weiß markiert, dann breitet sich die Farbe weich von der Pfeilspitze aus */
     const weiss = ph(t, 2.8, 3.8);
     if(weiss > 0){ const sp = P(A1), r = Math.hypot(W, H)*0.55*ease(fuell), rand = Math.max(40*u, r*0.35);
@@ -1666,7 +1703,10 @@ async function exportGainVideo(map, f, o = {}){
       g.save(); pfad(g, gain); g.filter = `blur(${1.2*u}px)`; g.shadowColor = rgba(fuell > 0.6 ? FARBE : [255,255,255], .9); g.shadowBlur = 14*u; g.strokeStyle = rgba(rf, .85*weiss); g.lineWidth = 2*u; g.stroke(); g.restore(); }
     /* Vorstoßpfeil: liegt flach auf der Karte. Umriss in Metern auf dem Boden gebaut und erst dann projiziert,
        so wird er mit der Kamera perspektivisch verkürzt wie die Karte selbst. Wächst entlang der Bahn, zur Spitze hin breiter. */
-    if(pfeil > 0){ const n = Math.max(2, Math.round(40*pfeil)), zug = bahn.slice(0, n + 1).map(q=>[q[0]*kx, q[1]]), breit = rad*0.12, L = [], Rr = [];
+    if(pfeil > 0.01){ const mz = pfeil*80, n = Math.floor(mz), fr = mz - n, ende = bahn[Math.min(80, n + 1)];
+      const zug = bahn.slice(0, n + 1).concat(fr > 0 && n < 80 ? [[bahn[n][0] + (ende[0] - bahn[n][0])*fr, bahn[n][1] + (ende[1] - bahn[n][1])*fr]] : []).map(q=>[q[0]*kx, q[1]]);
+      if(zug.length < 2) zug.push([zug[0][0] + 1e-7, zug[0][1]]);
+      const breit = rad*0.12, L = [], Rr = [];
       zug.forEach((q,i)=>{ const a = zug[Math.max(0,i-1)], b = zug[Math.min(zug.length-1,i+1)], nx = -(b[1]-a[1]), ny = b[0]-a[0], l = Math.hypot(nx, ny)||1, w = breit*(0.25 + 0.75*i/(zug.length-1))*0.5;
         L.push([q[0]+nx/l*w, q[1]+ny/l*w]); Rr.push([q[0]-nx/l*w, q[1]-ny/l*w]); });
       const e = zug[zug.length-1], v = zug[zug.length-2], dl = Math.hypot(e[0]-v[0], e[1]-v[1])||1, hx = (e[0]-v[0])/dl, hy = (e[1]-v[1])/dl, kl = breit*1.25;
@@ -1675,7 +1715,7 @@ async function exportGainVideo(map, f, o = {}){
       const grad = g.createLinearGradient(s0[0], s0[1], s1[0], s1[1]); grad.addColorStop(0, rgba(FARBE, 0)); grad.addColorStop(.45, rgba(FARBE, .3)); grad.addColorStop(1, rgba(FARBE, .62));
       g.save(); g.beginPath(); umriss.forEach((q,i)=>i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath();
       g.filter = `blur(${3.5*u}px)`; g.fillStyle = grad; g.fill();
-      g.filter = `blur(${0.8*u}px)`; g.strokeStyle = rgba(FARBE.map(c=>Math.min(255, c+110)), .7*pfeil); g.lineWidth = 1.6*u; g.lineJoin = "round"; g.stroke(); g.restore(); }
+      g.filter = `blur(${0.8*u}px)`; g.strokeStyle = rgba(FARBE.map(c=>Math.min(255, c+110)), .35*pfeil); g.lineWidth = 1.1*u; g.lineJoin = "round"; g.stroke(); g.restore(); }
     /* Orte: roter Punkt mit Ring, Name in Großbuchstaben */
     const oa = ph(t, 2.9, 3.8);
     if(oa > 0){ g.font = `700 ${14*u}px ${F_D}`; g.letterSpacing = `${2.2*u}px`; g.textBaseline = "alphabetic";
@@ -1706,41 +1746,27 @@ async function exportGainVideo(map, f, o = {}){
       g.globalAlpha = al; g.fillStyle = "#fff"; g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 10*u; g.fillText(txt, W/2, H - 74*u); g.shadowBlur = 0; });
     g.globalAlpha = 1; g.textAlign = "left";
     /* Ein- und Ausblenden */
-    /* Anflug-Anzeige: Fadenkreuz, Zielkoordinaten und fallende Höhe, blendet beim Abfangen aus */
+    /* Anflug-Anzeige: nur vier Eckwinkel um das Ziel, blenden beim Abfangen aus */
     const hud = t < 0.4 ? 1 - ph(t, -0.4, 0.4) : 0;
-    if(hud > 0){ const hoehe = 78271.517*kx/Math.pow(2, cam.zoom)*ch*1.5/1000, mx2 = W/2, my2 = H/2, r = 46*u, ek = Math.min(W, H)*0.16;
-      g.globalAlpha = hud*Math.min(1, (t + D)/0.6); g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.5*u;
-      g.beginPath(); g.arc(mx2, my2, r, 0, Math.PI*2); g.stroke();
-      g.beginPath(); [[0,-1],[0,1],[-1,0],[1,0]].forEach(([a, b])=>{ g.moveTo(mx2 + a*r*0.55, my2 + b*r*0.55); g.lineTo(mx2 + a*r*1.6, my2 + b*r*1.6); }); g.stroke();
-      g.fillStyle = rgba(FARBE, 1); g.beginPath(); g.arc(mx2, my2, 3.5*u, 0, Math.PI*2); g.fill();
-      g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 2*u; g.beginPath();
+    if(hud > 0){ const mx2 = W/2, my2 = H/2, ek = Math.min(W, H)*0.16;
+      g.globalAlpha = hud*Math.min(1, (t + D)/0.6); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 2*u; g.beginPath();
       [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a, b])=>{ const x = mx2 + a*ek*1.6, y = my2 + b*ek; g.moveTo(x, y - b*ek*0.25); g.lineTo(x, y); g.lineTo(x - a*ek*0.25, y); }); g.stroke();
-      g.font = `600 ${15*u}px ${F_T}`; g.letterSpacing = `${2*u}px`; g.fillStyle = "#fff"; g.textBaseline = "alphabetic"; g.shadowColor = "rgba(0,0,0,.8)"; g.shadowBlur = 6*u;
-      const fx = n=>n.toFixed(4).replace(".", ","), zl = mx2 + ek*1.6 + 18*u;
-      g.textAlign = "left"; g.fillText("ZIEL", zl, my2 - ek + 14*u); g.fillText(`${fx(C[1])}° N`, zl, my2 - ek + 38*u); g.fillText(`${fx(C[0])}° O`, zl, my2 - ek + 60*u);
-      g.textAlign = "right"; const zr = mx2 - ek*1.6 - 18*u;
-      g.fillText("HÖHE", zr, my2 + ek - 36*u); g.fillText(hoehe >= 10 ? `${Math.round(hoehe)} km` : `${hoehe.toFixed(1).replace(".", ",")} km`, zr, my2 + ek - 12*u);
-      g.textAlign = "left"; g.shadowBlur = 0; g.letterSpacing = "0px"; g.globalAlpha = 1; }
+      g.globalAlpha = 1; }
     const schwarz = Math.max(t < 0 ? 1 - ph(t, -D, -D + 0.5) : 0, ph(t, T - .5, T)); if(schwarz > 0){ g.fillStyle = `rgba(0,0,0,${schwarz})`; g.fillRect(0, 0, W, H); }
   }
   /* Gesamtbild: erst der Sturzflug (Filmzeit negativ), dann der eigentliche Film */
   /* Abspann: auf Schwarz schieben sich die Buchstaben des PLYUS-Schriftzugs nacheinander herein */
   const OUT = 2.6, TT = D + T + OUT, TEMPO = 1.5, D2R = Math.PI/180;
-  /* Grenzlinien für den Abspann: Länder, Oblaste und Front, die sich wie auf der Startseite einzeichnen */
-  let nb = null; try{ nb = await fetch("daten/nachbarn.json").then(r=>r.ok ? r.json() : null); }catch(e){}
-  const AB = [22, 44.2, 40.4, 52.5], aks = Math.min(W*1.05/((AB[2]-AB[0])*Math.cos(48.3*D2R)), H*1.15/(AB[3]-AB[1]));
+  /* Umriss der Ukraine für den Abspann, zeichnet sich wie auf der Startseite ein */
+  let laender = null; try{ laender = await fetch("daten/laender.json").then(r=>r.ok ? r.json() : null); }catch(e){}
+  const AB = [22, 44.2, 40.4, 52.5], aks = Math.min(W*0.95/((AB[2]-AB[0])*Math.cos(48.3*D2R)), H*1.05/(AB[3]-AB[1]));
   const aP = ([lg, la])=>[W/2 + (lg - 31.2)*Math.cos(48.3*D2R)*aks, H/2 - (la - 48.35)*aks];
-  const linienPfad = rs=>{ const p = new Path2D(); rs.forEach(r=>{ let l = null; r.forEach((q, i)=>{ if(i && Math.abs(q[0]-l[0]) + Math.abs(q[1]-l[1]) < 0.02 && i < r.length - 1) return; const s = aP(q); l = q; i ? p.lineTo(s[0], s[1]) : p.moveTo(s[0], s[1]); }); }); return p; };
-  const flachL = l=>{ const r = []; for(let i=0;i<l.length;i+=2) r.push([l[i], l[i+1]]); return r; };
-  const AB_PROV = linienPfad(nb ? nb.provinzen.map(flachL) : []), AB_LAND = linienPfad(nb ? nb.linien.map(flachL) : []);
-  const AB_UA = linienPfad(flaechen(q=>/ukraine-terr|russian-terr|gray-zone/.test(q.ebene||"")).flatMap(pl=>pl)), AB_ROT = linienPfad(besetzt.flatMap(pl=>pl));
+  const AB_UA = new Path2D(); (laender ? laender.ua : []).forEach(l=>{ for(let i=0;i<l.length;i+=2){ const s = aP([l[i], l[i+1]]); i ? AB_UA.lineTo(s[0], s[1]) : AB_UA.moveTo(s[0], s[1]); } AB_UA.closePath(); });
   function abspann(t){ g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.filter = "none"; g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
     /* Linien zeichnen sich ein, leicht heranfahrend, zur Mitte hin abgedunkelt */
     const zeichnen = ph(t, 0, 1.6), lauf = 9000*u;
     g.save(); g.translate(W/2, H/2); g.scale(1 + 0.05*t/OUT, 1 + 0.05*t/OUT); g.translate(-W/2, -H/2); g.lineJoin = "round"; g.setLineDash([lauf, lauf]); g.lineDashOffset = lauf*(1 - zeichnen);
-    g.strokeStyle = "rgba(255,255,255,.2)"; g.lineWidth = 1*u; g.stroke(AB_PROV);
-    g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 1.4*u; g.stroke(AB_LAND); g.stroke(AB_UA);
-    g.strokeStyle = "rgba(255,59,82,.85)"; g.lineWidth = 1.6*u; g.shadowColor = "rgba(255,59,82,.7)"; g.shadowBlur = 8*u; g.stroke(AB_ROT); g.restore();
+    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1.6*u; g.shadowColor = "rgba(255,255,255,.5)"; g.shadowBlur = 10*u; g.stroke(AB_UA); g.restore();
     let vg = g.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W, H)*0.5); vg.addColorStop(0, "rgba(0,0,0,.8)"); vg.addColorStop(.3, "rgba(0,0,0,.25)"); vg.addColorStop(.75, "rgba(0,0,0,.15)"); vg.addColorStop(1, "rgba(0,0,0,.8)");
     g.fillStyle = vg; g.fillRect(0, 0, W, H);
     const h = Math.min(W*0.5/WORT_W*100, H*0.14), x = W/2 - WORT_W*h/100/2, y = H/2 - h/2;
@@ -1757,8 +1783,8 @@ async function exportGainVideo(map, f, o = {}){
     k.steigen(zt(2.5), 1.7/TEMPO, .09);
     for(let i=0;i<4;i++) k.klick(zt(2.9) + i*0.05, .18);
     TEXTE.forEach(([a])=>k.klick(zt(a), .12));
-    k.zug(zt(5.1), 2.1/TEMPO, 350, 1900, .3);
-    k.schlag(zt(6.8), .75); k.klingen(zt(6.8), ua ? 784 : 659, .12);
+    k.zug(zt(4.9), 2.8/TEMPO, 350, 1900, .26);
+    k.schlag(zt(7.2), .75); k.klingen(zt(7.2), ua ? 784 : 659, .12);
     k.zug(zt(T - 0.7), 0.7/TEMPO + 0.2, 1800, 200, .25);
     k.schlag(zt(T + 0.2), .8); for(let i=0;i<5;i++) k.klick(zt(T + 0.15 + i*0.09), .2); k.klingen(zt(T + 0.6), 523, .1); });
   if(o.frames){ const out = []; for(const tf of o.frames){ await draw(tf); out.push(cv.toDataURL("image/jpeg", 0.85)); } return {total:TT, frames:out}; }
