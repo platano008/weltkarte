@@ -1046,9 +1046,26 @@ const withTimeout = (p, ms)=>Promise.race([p.then(()=>true), new Promise(r=>setT
 function canVideo(){ return !!(window.VideoEncoder && window.VideoFrame); }
 /* Bild für Bild kodieren und als MP4 verpacken. draw(t) zeichnet das Bild zur Zeit t (Sekunden) auf cv;
    der Fortschritt läuft von ab bis 1. */
-async function encodeMp4({W, H, FPS, seconds, codec, cv, draw, say, ab = 0}){
+async function encodeMp4({W, H, FPS, seconds, codec, cv, draw, say, ab = 0, ton = null}){
   const N = Math.ceil(seconds*FPS);
-  const muxer = new Mp4Muxer.Muxer({target: new Mp4Muxer.ArrayBufferTarget(), video:{codec:"avc", width:W, height:H, frameRate:FPS}, fastStart:"in-memory"});
+  /* Tonspur (falls vorhanden): AAC, sonst Opus, sonst ohne Ton */
+  let acfg = null;
+  if(ton && window.AudioEncoder) for(const [mc, c] of [["aac", "mp4a.40.2"], ["opus", "opus"]]){
+    const cfg = {codec:c, sampleRate:ton.sampleRate, numberOfChannels:ton.numberOfChannels, bitrate:160000};
+    try{ if((await AudioEncoder.isConfigSupported(cfg)).supported){ acfg = {mc, cfg}; break; } }catch(e){} }
+  /* Ton zuerst komplett kodieren; klappt das nicht, wird das Video eben ohne Ton gespeichert */
+  let tonTeile = null;
+  if(acfg) try{ const teile = []; let afail = null;
+    const ae = new AudioEncoder({output:(c, m)=>teile.push([c, m]), error:e=>{ afail = e; }}); ae.configure(acfg.cfg);
+    const n = ton.length, kn = ton.numberOfChannels, step = 4800;
+    for(let i=0;i<n;i+=step){ const len = Math.min(step, n - i), buf = new Float32Array(len*kn);
+      for(let c=0;c<kn;c++) buf.set(ton.getChannelData(c).subarray(i, i + len), c*len);
+      const ad = new AudioData({format:"f32-planar", sampleRate:ton.sampleRate, numberOfFrames:len, numberOfChannels:kn, timestamp:Math.round(i*1e6/ton.sampleRate), data:buf}); ae.encode(ad); ad.close(); }
+    await withTimeout(ae.flush(), 20000); try{ ae.close(); }catch(e){}
+    if(!afail && teile.length) tonTeile = teile; }catch(e){ console.warn("Ton:", e); }
+  const muxer = new Mp4Muxer.Muxer({target: new Mp4Muxer.ArrayBufferTarget(), video:{codec:"avc", width:W, height:H, frameRate:FPS},
+    audio: tonTeile ? {codec:acfg.mc, numberOfChannels:ton.numberOfChannels, sampleRate:ton.sampleRate} : undefined, fastStart:"in-memory"});
+  if(tonTeile) tonTeile.forEach(([c, m])=>muxer.addAudioChunk(c, m));
   let fail = null, got = 0, lastOut = performance.now();
   const enc = new VideoEncoder({output:(chunk, meta)=>{ muxer.addVideoChunk(chunk, meta); got++; lastOut = performance.now(); }, error:e=>{ fail = e; }});
   enc.configure({codec: codec.codec, hardwareAcceleration: codec.hw, width:W, height:H, bitrate: 16e6, framerate:FPS});
@@ -1067,6 +1084,36 @@ async function encodeMp4({W, H, FPS, seconds, codec, cv, draw, say, ab = 0}){
   if(!flushed && got < N*0.95) throw Object.assign(new Error("Encoder hängt"), {code:"stuck"});
   muxer.finalize();
   return new Blob([muxer.target.buffer], {type:"video/mp4"});
+}
+/* Geräusche für Videos, mit der Web-Audio-Schnittstelle erzeugt (keine fremden Tondateien).
+   plan(k) bekommt Bausteine, die jeweils zu einer Zeit in Sekunden einsetzen. */
+async function klang(dauer, plan){
+  const SR = 48000, ctx = new OfflineAudioContext(2, Math.ceil(dauer*SR), SR);
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ctx.destination);
+  const out = ctx.createGain(); out.gain.value = .85; out.connect(comp);
+  const rb = ctx.createBuffer(1, SR*2, SR), rd = rb.getChannelData(0); for(let i=0;i<rd.length;i++) rd[i] = Math.random()*2 - 1;
+  const huelle = (t0, a, peak, d)=>{ const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); g.connect(out); return g; };
+  const rauschen = (t0, d)=>{ const q = ctx.createBufferSource(); q.buffer = rb; q.loop = true; q.start(t0); q.stop(t0 + d + 0.05); return q; };
+  const ton = (typ, f0, f1, t0, d)=>{ const o = ctx.createOscillator(); o.type = typ; o.frequency.setValueAtTime(f0, t0); if(f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + d); o.start(t0); o.stop(t0 + d + 0.05); return o; };
+  const filter = (typ, f0, f1, t0, d, q = 1)=>{ const b = ctx.createBiquadFilter(); b.type = typ; b.Q.value = q; b.frequency.setValueAtTime(f0, t0); if(f1 !== f0) b.frequency.exponentialRampToValueAtTime(f1, t0 + d); return b; };
+  const k = {
+    /* tiefes Brummen als Untergrund */
+    brummen(t0, d, vol){ const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 1.2); g.gain.setValueAtTime(vol, t0 + d - 1.2); g.gain.linearRampToValueAtTime(0.0001, t0 + d); g.connect(out);
+      const lp = filter("lowpass", 170, 170, t0, d); lp.connect(g); [55, 55.7, 82.4].forEach(f=>ton("sawtooth", f, f, t0, d).connect(lp)); },
+    /* Luftzug: gefiltertes Rauschen, Tonhöhe wandert */
+    zug(t0, d, f0, f1, vol){ const g = huelle(t0, d*0.7, vol, d), bp = filter("bandpass", f0, f1, t0, d, 0.9); bp.connect(g); rauschen(t0, d).connect(bp); },
+    piep(t0, f, vol){ const g = huelle(t0, 0.005, vol, 0.09); ton("sine", f, f, t0, 0.1).connect(g); },
+    klick(t0, vol){ const g = huelle(t0, 0.002, vol, 0.035), hp = filter("highpass", 2500, 2500, t0, 0.04); hp.connect(g); rauschen(t0, 0.04).connect(hp); },
+    /* dumpfer Einschlag */
+    schlag(t0, vol){ const g = huelle(t0, 0.01, vol, 1.4); ton("sine", 78, 34, t0, 0.9).connect(g);
+      const g2 = huelle(t0, 0.005, vol*0.5, 0.4), lp = filter("lowpass", 900, 200, t0, 0.4); lp.connect(g2); rauschen(t0, 0.4).connect(lp); },
+    /* ansteigender Ton */
+    steigen(t0, d, vol){ const g = huelle(t0, d*0.9, vol, d + 0.15), lp = filter("lowpass", 300, 2200, t0, d, 2); lp.connect(g); ton("sawtooth", 110, 220, t0, d).connect(lp); ton("sawtooth", 110.8, 221, t0, d).connect(lp); },
+    /* heller Glockenton */
+    klingen(t0, f, vol){ const g = huelle(t0, 0.004, vol, 1.6); ton("triangle", f, f, t0, 1.6).connect(g); const g2 = huelle(t0, 0.004, vol*0.4, 1.1); ton("sine", f*2.01, f*2.01, t0, 1.1).connect(g2); }
+  };
+  plan(k);
+  return ctx.startRendering();
 }
 /* Web-Mercator in Pixeln (wie MapLibre, 512er Kacheln) */
 function merc(lng, lat, z){ const s = 512*Math.pow(2, z), sl = Math.sin(lat*Math.PI/180);
@@ -1678,20 +1725,51 @@ async function exportGainVideo(map, f, o = {}){
   }
   /* Gesamtbild: erst der Sturzflug (Filmzeit negativ), dann der eigentliche Film */
   /* Abspann: auf Schwarz schieben sich die Buchstaben des PLYUS-Schriftzugs nacheinander herein */
-  const OUT = 2.6, TT = D + T + OUT;
+  const OUT = 2.6, TT = D + T + OUT, TEMPO = 1.5, D2R = Math.PI/180;
+  /* Grenzlinien für den Abspann: Länder, Oblaste und Front, die sich wie auf der Startseite einzeichnen */
+  let nb = null; try{ nb = await fetch("daten/nachbarn.json").then(r=>r.ok ? r.json() : null); }catch(e){}
+  const AB = [22, 44.2, 40.4, 52.5], aks = Math.min(W*1.05/((AB[2]-AB[0])*Math.cos(48.3*D2R)), H*1.15/(AB[3]-AB[1]));
+  const aP = ([lg, la])=>[W/2 + (lg - 31.2)*Math.cos(48.3*D2R)*aks, H/2 - (la - 48.35)*aks];
+  const linienPfad = rs=>{ const p = new Path2D(); rs.forEach(r=>{ let l = null; r.forEach((q, i)=>{ if(i && Math.abs(q[0]-l[0]) + Math.abs(q[1]-l[1]) < 0.02 && i < r.length - 1) return; const s = aP(q); l = q; i ? p.lineTo(s[0], s[1]) : p.moveTo(s[0], s[1]); }); }); return p; };
+  const flachL = l=>{ const r = []; for(let i=0;i<l.length;i+=2) r.push([l[i], l[i+1]]); return r; };
+  const AB_PROV = linienPfad(nb ? nb.provinzen.map(flachL) : []), AB_LAND = linienPfad(nb ? nb.linien.map(flachL) : []);
+  const AB_UA = linienPfad(flaechen(q=>/ukraine-terr|russian-terr|gray-zone/.test(q.ebene||"")).flatMap(pl=>pl)), AB_ROT = linienPfad(besetzt.flatMap(pl=>pl));
   function abspann(t){ g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.filter = "none"; g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+    /* Linien zeichnen sich ein, leicht heranfahrend, zur Mitte hin abgedunkelt */
+    const zeichnen = ph(t, 0, 1.6), lauf = 9000*u;
+    g.save(); g.translate(W/2, H/2); g.scale(1 + 0.05*t/OUT, 1 + 0.05*t/OUT); g.translate(-W/2, -H/2); g.lineJoin = "round"; g.setLineDash([lauf, lauf]); g.lineDashOffset = lauf*(1 - zeichnen);
+    g.strokeStyle = "rgba(255,255,255,.2)"; g.lineWidth = 1*u; g.stroke(AB_PROV);
+    g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 1.4*u; g.stroke(AB_LAND); g.stroke(AB_UA);
+    g.strokeStyle = "rgba(255,59,82,.85)"; g.lineWidth = 1.6*u; g.shadowColor = "rgba(255,59,82,.7)"; g.shadowBlur = 8*u; g.stroke(AB_ROT); g.restore();
+    let vg = g.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W, H)*0.5); vg.addColorStop(0, "rgba(0,0,0,.8)"); vg.addColorStop(.3, "rgba(0,0,0,.25)"); vg.addColorStop(.75, "rgba(0,0,0,.15)"); vg.addColorStop(1, "rgba(0,0,0,.8)");
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
     const h = Math.min(W*0.5/WORT_W*100, H*0.14), x = W/2 - WORT_W*h/100/2, y = H/2 - h/2;
     drawWortmarke(g, x, y, h, "#fff", i=>{ const e = ph(t, 0.15 + i*0.09, 0.85 + i*0.09); return [(1 - e)*70, e]; });
     const raus = ph(t, OUT - 0.5, OUT); if(raus > 0){ g.fillStyle = `rgba(0,0,0,${raus})`; g.fillRect(0, 0, W, H); } }
   const draw = async tt=>{ const t = tt - D; if(t >= T){ abspann(t - T); return; } await film(t); };
+  /* Ton: Zeiten im Film (t, Sturzflug negativ) auf die Videozeit mit 1,5-fachem Tempo umrechnen */
+  const zt = t=>(t + D)/TEMPO, LANG = TT/TEMPO;
+  const tonspur = ()=>klang(LANG, k=>{
+    k.brummen(0, LANG, .16);
+    k.zug(zt(-D), D/TEMPO + 0.2, 180, 2600, .42);
+    for(let x = -D + 0.5, i = 0; x < -0.3; x += 0.32, i++) k.piep(zt(x), 1500 + i*60, .07);
+    k.schlag(zt(0), .9);
+    k.steigen(zt(2.5), 1.7/TEMPO, .09);
+    for(let i=0;i<4;i++) k.klick(zt(2.9) + i*0.05, .18);
+    TEXTE.forEach(([a])=>k.klick(zt(a), .12));
+    k.zug(zt(5.1), 2.1/TEMPO, 350, 1900, .3);
+    k.schlag(zt(6.8), .75); k.klingen(zt(6.8), ua ? 784 : 659, .12);
+    k.zug(zt(T - 0.7), 0.7/TEMPO + 0.2, 1800, 200, .25);
+    k.schlag(zt(T + 0.2), .8); for(let i=0;i<5;i++) k.klick(zt(T + 0.15 + i*0.09), .2); k.klingen(zt(T + 0.6), 523, .1); });
   if(o.frames){ const out = []; for(const tf of o.frames){ await draw(tf); out.push(cv.toDataURL("image/jpeg", 0.85)); } return {total:TT, frames:out}; }
 
   /* ---------- 4. Kacheln vorladen, dann kodieren ---------- */
   const VOR = 0.15;
   for(let k=0, nPre = Math.ceil(TT/0.4); k<=nPre; k++){ m.jumpTo(camAt(Math.min(T, k*0.4 - D))); await settle(8000); if(k % 2 === 0) say(VOR*k/nPre, "Karte wird vorgeladen"); }
   lastKey = "";
-  const blob = await encodeMp4({W, H, FPS, seconds:TT, codec, cv, draw, say, ab:VOR});
-  return {blob, type:"video/mp4", ext:"mp4", width:W, height:H, seconds:TT};
+  say(VOR, "Ton wird erzeugt"); let ton = null; try{ ton = await tonspur(); }catch(e){ console.warn("Ton:", e); }
+  const blob = await encodeMp4({W, H, FPS, seconds:LANG, codec, cv, draw:tt=>draw(tt*TEMPO), say, ab:VOR, ton});
+  return {blob, type:"video/mp4", ext:"mp4", width:W, height:H, seconds:LANG};
   } finally { off.done(); }
 }
 
