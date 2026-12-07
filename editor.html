@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612071927">
-<link rel="stylesheet" href="verwaltung.css?v=202612071927">
+<link rel="stylesheet" href="style.css?v=202612071957">
+<link rel="stylesheet" href="verwaltung.css?v=202612071957">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612071927"></script>
-<script src="karte.js?v=202612071927"></script>
+<script defer src="glas.js?v=202612071957"></script>
+<script src="karte.js?v=202612071957"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -209,13 +209,12 @@ body.ed-liste .panel .mehr{display:block}
 .hist{right:calc(max(14px,env(safe-area-inset-right)) + 42px);top:max(14px,env(safe-area-inset-top));gap:8px}
 .hist button{width:34px!important;height:34px!important;border:0!important;border-radius:50%!important;background:#09090a!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 .hist svg{width:16px;height:16px}
-.switches{position:fixed;z-index:8;left:auto;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 44px);display:grid;gap:6px;justify-items:end}
+.switches{position:fixed;z-index:8;left:auto;right:calc(max(14px,env(safe-area-inset-right)) + 46px);top:calc(max(14px,env(safe-area-inset-top)) + 44px);display:grid;gap:6px;justify-items:end}
 .switches[hidden]{display:none}
 .switches .seg{background:#09090a!important;border:0!important;border-radius:999px!important;overflow:hidden;-webkit-backdrop-filter:none;backdrop-filter:none}
 .switches .seg button{border:0!important}
 .switches .seg button.on{background:#fff!important;color:#09090a!important}
 .maplibregl-ctrl-top-right{top:calc(max(14px,env(safe-area-inset-top)) + 44px)}
-body.karten-auf .maplibregl-ctrl-top-right{top:calc(max(14px,env(safe-area-inset-top)) + 128px)}
 .maplibregl-ctrl-group{border:0!important;border-radius:17px!important;background:#09090a!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none!important}
 .maplibregl-ctrl-group button{width:34px;height:34px}
 .maplibregl-ctrl-group button+button{border-top:0!important}
@@ -228,7 +227,7 @@ body.karten-auf .maplibregl-ctrl-top-right{top:calc(max(14px,env(safe-area-inset
 .p-zu{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%!important;background:#1c1c1f;color:#fff;cursor:pointer}
 .p-zu svg{transition:transform .3s}
 body.p-ein .p-zu svg{transform:rotate(180deg)}
-.p-inhalt{overflow:hidden auto;overscroll-behavior:contain;padding:0 14px 14px;font-size:13px}
+.p-inhalt{min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:0 14px 14px;font-size:13px}
 .p-inhalt .f,.pop .f{font-size:13px;padding:7px 10px}
 .p-inhalt .btn,.pop .btn{min-height:34px;font-size:13px;padding:0 12px}
 .p-inhalt .sides button,.p-inhalt .seg2 button{font-size:11.5px;padding:7px 2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -257,6 +256,19 @@ body:not(.ed-auf) .panel .mehr{display:block}
 .fr-schritt .ibs,.fr-letzt .ibs{margin-left:auto;flex-wrap:nowrap}
 .fr-letzt{padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
 .fr-letzt i{width:10px;height:10px;border-radius:2px;flex:none}
+/* Element bearbeiten: Medien, Datum und Aktionen in einer Zeile */
+#medUrlZeile[hidden]{display:none}
+.el-leiste{display:flex;align-items:center;gap:6px}
+.el-leiste .f{flex:1;min-width:0;padding:7px 8px}
+.medl:empty{display:none}
+#fText{min-height:0;resize:vertical}
+/* Punkte bearbeiten: im Menü statt als eigenes Fenster */
+.p-inhalt .ptbar{position:static;transform:none;width:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0 10px;margin:0;background:none!important;border:0!important;box-shadow:none}
+.p-inhalt .ptbar[hidden]{display:none}
+.p-inhalt .ptbar .vb-t{flex:1 0 100%;font-size:11px;color:var(--muted)}
+.p-inhalt .ptbar button{min-height:32px;padding:0 10px;border:0!important;border-radius:999px!important;background:#1c1c1f;font-size:12px}
+.p-inhalt .ptbar #vOk{background:#fff;color:#09090a;margin-left:auto}
+.p-inhalt .ptbar .vw{padding:0 4px}
 /* Reiter im Bild-Menü */
 .reiter{display:flex;gap:4px;padding:3px;border-radius:999px;background:#1c1c1f}
 .reiter button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 4px;border:0;border-radius:999px;background:none;color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
@@ -318,6 +330,13 @@ body:not(.ed-auf) .panel .mehr{display:block}
 <section class="panel" id="panel" aria-label="Werkzeugmenü">
   <div class="p-kopf" id="pKopf"><span id="pIco"></span><button class="p-zu" id="pZu" aria-label="Menü ein- oder ausfahren"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
   <div class="p-inhalt">
+  <div class="ptbar" id="vbar" hidden>
+    <div class="vb-t" id="vbT">Punkte</div>
+    <button id="vAdd" disabled><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Punkt dazu</button>
+    <button id="vDel" disabled><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>Punkt weg</button>
+    <label class="vw" id="vWeich" hidden><input type="checkbox" id="vWeichC" checked> Weich ziehen</label>
+    <button id="vOk"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Fertig</button>
+  </div>
   <div class="opts" id="opts"></div>
   <details class="mehr" id="mehr" open>
     <summary>Ebenen und Elemente</summary>
@@ -355,13 +374,6 @@ body:not(.ed-auf) .panel .mehr{display:block}
     </div>
   </details>
 </div>
-<div class="ptbar" id="vbar" hidden>
-  <div class="vb-t" id="vbT">Punkte</div>
-  <button id="vAdd" disabled><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Punkt hinzufügen</button>
-  <button id="vDel" disabled><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>Punkt entfernen</button>
-  <label class="vw" id="vWeich" hidden><input type="checkbox" id="vWeichC" checked> Weich ziehen</label>
-  <button id="vOk"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Fertig</button>
-</div>
 <div class="frame" id="frame" hidden><i></i><i></i><i></i><i></i><span id="frameLbl"></span></div>
 <div class="shot" id="shot" hidden><div class="shot-in"><img id="shotImg" alt="Exportierter Kartenausschnitt"><video id="shotVid" controls playsinline loop muted hidden></video><div class="row"><span class="status" id="shotInfo"></span><div class="row"><button class="btn sm" id="shotClose">Schließen</button><a class="btn sm volt" id="shotDl" download style="text-decoration:none">Herunterladen</a></div></div></div></div>
 
@@ -398,7 +410,7 @@ function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("on")
 /* ---------- map ---------- */
 $("base").innerHTML = Object.entries(K.STYLES).map(([k,s])=>`<button data-b="${k}" class="${k==="sat"?"on":""}">${s.name}</button>`).join("");
 $("base").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("base").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); map.setBase(b.dataset.b); });
-$("kartenBtn").onclick = ()=>{ const auf = $("switches").hidden; $("switches").hidden = !auf; $("kartenBtn").setAttribute("aria-expanded", auf); document.body.classList.toggle("karten-auf", auf); };
+$("kartenBtn").onclick = ()=>{ const auf = $("switches").hidden; $("switches").hidden = !auf; $("kartenBtn").setAttribute("aria-expanded", auf); };
 $("view").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("view").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); map.setGlobe(b.dataset.v==="globe"); });
 
 /* Lagedaten-Ebenen (Import) */
@@ -441,9 +453,11 @@ map.on("click", e=>{
   if(tool==="front"){ frontClick(e); return; }
   if(vx && vxKlick(e)) return;
   if(!map.getLayer("lage-hit")) return;
-  if(!map.queryRenderedFeatures(e.point,{layers:["lage-hit","lage-area-fill"]}).length){ if(!chgWaehlen(e) && !frontWaehlen(e)) select(null); }
+  if(!map.queryRenderedFeatures(e.point,{layers:["lage-hit","lage-area-fill"]}).length){ if(!chgWaehlen(e)) select(null); }
 });
-map.on("dblclick", e=>{ if(DRAW.includes(tool)){ e.preventDefault(); finishDraft(); } else if(tool==="front"){ e.preventDefault(); finishFront(); } });
+map.on("dblclick", e=>{ if(DRAW.includes(tool)){ e.preventDefault(); finishDraft(); } else if(tool==="front"){ e.preventDefault(); finishFront(); }
+  /* Frontlinie einer Fläche bearbeiten: nur per Doppelklick, damit ein normaler Klick nichts versehentlich verändert */
+  else if(tool==="select" && !vx && !chgE && map.getLayer("lage-hit") && !map.queryRenderedFeatures(e.point,{layers:["lage-hit","lage-area-fill"]}).length && frontWaehlen(e)) e.preventDefault(); });
 document.addEventListener("keydown", e=>{
   if(e.target.matches("input,textarea,select")) return;
   if(tool==="front"){
@@ -452,7 +466,7 @@ document.addEventListener("keydown", e=>{
     if(e.key==="Backspace" && front){ if(front.pts.length) front.pts.pop(); else front.start = null; updateDraft(); renderOpts(); }
     return;
   }
-  if(!DRAW.includes(tool)) { if(e.key==="Escape") select(null); return; }
+  if(!DRAW.includes(tool)) { if(e.key==="Escape"){ if(vx){ vx = null; vxDraw(); } select(null); } return; }
   if(e.key==="Enter") finishDraft();
   if(e.key==="Escape") setTool("select");
   if(e.key==="Backspace"){ draft.pts.pop(); updateDraft(); renderOpts(); }
@@ -814,21 +828,21 @@ function placeSymbol(ll){
 /* Symbole statt Text in den Menüs */
 const IC = {ok:'<path d="M5 12l5 5 9-10"/>', zurueck:'<path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-3" transform="translate(0 -3)"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
   stift:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>', muell:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', bild:'<path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15 9h.01"/>',
-  video:'<path d="M3 6h13v12H3zM16 10l5-3v10l-5-3"/>', tausch:'<path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>', plus:'<path d="M12 5v14M5 12h14"/>', voll:'<path d="M4 12h16"/>', strich:'<path d="M3 12h4M10 12h4M17 12h4"/>'};
+  video:'<path d="M3 6h13v12H3zM16 10l5-3v10l-5-3"/>', tausch:'<path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>', link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', plus:'<path d="M12 5v14M5 12h14"/>', voll:'<path d="M4 12h16"/>', strich:'<path d="M3 12h4M10 12h4M17 12h4"/>'};
 const ic = (k, title, attrs = "")=>`<button ${/class=/.test(attrs) ? "" : 'class="ib"'} ${attrs} title="${title}" aria-label="${title}"><svg viewBox="0 0 24 24">${IC[k]}</svg></button>`;
 const stilWahl = cur=>`<div class="ibs">${ic("voll", "Durchgezogen", `data-st="durchgezogen" class="ib ${cur!=="gestrichelt"?"on":""}"`)}${ic("strich", "Gestrichelt", `data-st="gestrichelt" class="ib ${cur==="gestrichelt"?"on":""}"`)}</div>`;
 function swatches(cur){ return `<div class="swatches">${COLORS.map(([c,n])=>`<button data-c="${c}" class="${c===cur?"on":""}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join("")}</div>`; }
-function symbolFields(s, mitArt = true){
+function symbolFields(s, mitArt = true, vorschau = true){
   const an = "background:var(--volt);color:var(--ink)";
   return `${mitArt ? `<div><div class="sides" style="grid-template-columns:1fr 1fr"><button data-art="nato" style="${s.bild?"":an}">NATO-Zeichen</button><button data-art="bild" style="${s.bild?an:""}">Bildsymbol</button></div></div>` : ""}
   <div><div class="sides">${Object.entries(K.SIDES).map(([k,v])=>`<button data-side="${k}" class="${s.seite===k?"on":""}" style="${s.seite===k?`background:${v.color}`:""}">${v.short}</button>`).join("")}</div></div>
   ${s.bild ? `<div class="bgrid">${Object.entries(K.BILDER).map(([k,v])=>`<button data-bild="${k}" class="${s.bild===k?"on":""}">${K.symbolSVG({bild:k,seite:s.seite},26).svg}${v.name}</button>`).join("")}</div>
   <div class="row"><label class="check"><input type="checkbox" id="fPlan" ${s.geplant?"checked":""}> Vermutet</label></div>` : `<div class="grid2">
-    <div><label class="lbl" for="fUnit">Truppengattung</label><select class="f" id="fUnit">${Object.entries(K.UNITS).map(([k,v])=>`<option value="${k}" ${s.einheit===k?"selected":""}>${v.name}</option>`).join("")}</select></div>
-    <div><label class="lbl" for="fEch">Größe</label><select class="f" id="fEch">${Object.entries(K.ECHELONS).map(([k,v])=>`<option value="${k}" ${(s.groesse||"-")===k?"selected":""}>${v}</option>`).join("")}</select></div>
+    <div><select class="f" id="fUnit" aria-label="Truppengattung" title="Truppengattung">${Object.entries(K.UNITS).map(([k,v])=>`<option value="${k}" ${s.einheit===k?"selected":""}>${v.name}</option>`).join("")}</select></div>
+    <div><select class="f" id="fEch" aria-label="Größe" title="Größe">${Object.entries(K.ECHELONS).map(([k,v])=>`<option value="${k}" ${(s.groesse||"-")===k?"selected":""}>${v}</option>`).join("")}</select></div>
   </div>
   <div class="row"><label class="check"><input type="checkbox" id="fHq" ${s.hq?"checked":""}> Stab / Hauptquartier</label><label class="check"><input type="checkbox" id="fPlan" ${s.geplant?"checked":""}> Vermutet</label></div>`}
-  <div class="preview" id="pv">${K.symbolSVG(s,34).svg}</div>`;
+  ${vorschau ? `<div class="preview" id="pv">${K.symbolSVG(s,34).svg}</div>` : ""}`;
 }
 function wireSymbolFields(s, onChange){
   const o = $("opts");
@@ -1083,7 +1097,7 @@ function renderOpts(){
     const n = draft ? draft.pts.length : 0, what = {linie:"Linie", pfeil:"Pfeil", flaeche:"Fläche"}[tool];
     o.innerHTML = `${draft&&draft.replaceId?"":swatches(prefs.farbe)}
       ${tool!=="flaeche" && !(draft&&draft.replaceId) ? stilWahl(prefs.stil) : ""}
-      <div class="ibs">${ic("ok", what + " fertig", `id="dDone" ${n<(tool==="flaeche"?3:2)?"disabled":""}`)}${ic("zurueck", "Letzten Punkt weg", `id="dUndo" ${n?"":"disabled"}`)}${ic("x", "Abbrechen", 'id="dCancel"')}</div>`;
+      <div class="ibs">${ic("ok", what + " fertig", `id="dDone" class="ib on" ${n<(tool==="flaeche"?3:2)?"disabled":""}`)}${ic("zurueck", "Letzten Punkt weg", `id="dUndo" ${n?"":"disabled"}`)}${ic("x", "Abbrechen", 'id="dCancel"')}</div>`;
     o.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ prefs.farbe=b.dataset.c; savePrefs(); renderOpts(); });
     o.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ prefs.stil=b.dataset.st; savePrefs(); renderOpts(); });
     $("dDone").onclick = finishDraft;
@@ -1095,23 +1109,23 @@ function renderOpts(){
   if(!sel && chgE){ chgOpts(o); return; }
   if(!sel){ o.innerHTML = vxFelder(); vxFelderVerbinden(); return; }
   const el = sel;
-  o.innerHTML = vxFelder() + `<input class="f" id="fName" value="${esc(el.name)}" placeholder="${esc(K.describe(el))}" aria-label="Name" maxlength="80">
-    ${el.typ==="symbol" ? `<input class="f" id="fZus" value="${esc(el.zusatz)}" placeholder="Bezeichnung am Symbol" aria-label="Bezeichnung am Symbol" maxlength="20">` + symbolFields(el) : swatches(K.farbe(el.farbe))}
-    ${el.typ==="linie"||el.typ==="pfeil" ? stilWahl(el.stil) : ""}
-    <textarea class="f" id="fText" maxlength="2000" placeholder="Beschreibung" aria-label="Beschreibung">${esc(el.text)}</textarea>
-    <div><div class="medl" id="medList"></div>
-      <div class="ibs"><label class="ib" title="Bild hinzufügen"><svg viewBox="0 0 24 24">${IC.bild}</svg><input type="file" id="medImg" accept="image/*" hidden></label><label class="ib" title="Videodatei hinzufügen"><svg viewBox="0 0 24 24">${IC.video}</svg><input type="file" id="medVid" accept="video/mp4,video/webm,video/quicktime" hidden></label></div>
-      <div class="row" style="margin-top:6px;flex-wrap:nowrap"><input class="f" id="medUrl" type="url" placeholder="Video-Link (YouTube oder MP4)">${ic("plus", "Link hinzufügen", 'id="medAdd"')}</div></div>
-    <input class="f" id="fDate" type="date" aria-label="Datum" value="${esc(el.datum||"")}">
-    <div class="ibs">${el.typ!=="symbol"?ic("stift", "Form neu zeichnen", 'id="fRedraw"'):""}${ic("muell", "Löschen", 'id="fDel" class="ib rot"')}</div>
+  o.innerHTML = vxFelder() + (el.typ==="symbol" ? `<div class="grid2"><input class="f" id="fName" value="${esc(el.name)}" placeholder="Name" title="${esc(K.describe(el))}" aria-label="Name" maxlength="80"><input class="f" id="fZus" value="${esc(el.zusatz)}" placeholder="Kürzel am Symbol" aria-label="Kürzel am Symbol" maxlength="20"></div>` + symbolFields(el, true, false)
+      : `<input class="f" id="fName" value="${esc(el.name)}" placeholder="${esc(K.describe(el))}" aria-label="Name" maxlength="80">` + swatches(K.farbe(el.farbe)))
+    + `${el.typ==="linie"||el.typ==="pfeil" ? stilWahl(el.stil) : ""}
+    <textarea class="f" id="fText" rows="2" maxlength="2000" placeholder="Beschreibung" aria-label="Beschreibung">${esc(el.text)}</textarea>
+    <div class="medl" id="medList"></div>
+    <div class="el-leiste"><label class="ib" title="Bild hinzufügen"><svg viewBox="0 0 24 24">${IC.bild}</svg><input type="file" id="medImg" accept="image/*" hidden></label><label class="ib" title="Videodatei hinzufügen"><svg viewBox="0 0 24 24">${IC.video}</svg><input type="file" id="medVid" accept="video/mp4,video/webm,video/quicktime" hidden></label>${ic("link", "Video-Link hinzufügen", 'id="medLink"')}
+      <input class="f" id="fDate" type="date" aria-label="Datum" title="Datum" value="${esc(el.datum||"")}">${el.typ!=="symbol"?ic("stift", "Form neu zeichnen", 'id="fRedraw"'):""}${ic("muell", "Löschen", 'id="fDel" class="ib rot"')}</div>
+    <div class="row" id="medUrlZeile" hidden style="flex-wrap:nowrap"><input class="f" id="medUrl" type="url" placeholder="Video-Link (YouTube oder MP4)">${ic("plus", "Link hinzufügen", 'id="medAdd"')}</div>
     <div id="delBox"></div>`;
   wireMedien(el); vxFelderVerbinden();
+  $("medLink").onclick = ()=>{ const z = $("medUrlZeile"); z.hidden = !z.hidden; if(!z.hidden) $("medUrl").focus(); };
   $("fName").oninput = e=>{ el.name = e.target.value; changeQuiet(); };
   $("fText").oninput = e=>{ el.text = e.target.value; changeQuiet(); };
   $("fDate").onchange = e=>{ el.datum = e.target.value; changeQuiet(); };
   if(el.typ==="symbol"){
     $("fZus").oninput = e=>{ el.zusatz = e.target.value; changeQuiet(true); };
-    wireSymbolFields(el, full=>{ change(); if(full) renderOpts(); else $("pv").innerHTML = K.symbolSVG(el,34).svg; });
+    wireSymbolFields(el, full=>{ change(); if(full) renderOpts(); });
   } else {
     o.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ el.farbe=b.dataset.c; change(); renderOpts(); });
     o.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ el.stil=b.dataset.st; change(); renderOpts(); });
@@ -1164,7 +1178,7 @@ addEventListener("keydown", e=>{ if(!(e.ctrlKey || e.metaKey) || /^(INPUT|TEXTAR
 /* ================= Punkte bearbeiten (Auswahl-Werkzeug) =================
    Eigenes Element (Linie, Pfeil, Fläche) oder eine Frontfläche antippen: Punkte erscheinen.
    Punkt ziehen = verschieben, antippen = auswählen (Koordinaten ändern, entfernen),
-   auf die Linie tippen = Stelle für einen neuen Punkt, dann rechts „Punkt hinzufügen“. */
+   auf die Linie tippen = Stelle für einen neuen Punkt, dann im Menü „Punkt dazu“. */
 const VX_MAX = 900, r5 = v=>+(+v).toFixed(5);
 function vxPts(){ return vx.kind === "el" ? vx.el.koordinaten : vx.f.geometry.coordinates[0]; }
 function vxN(){ const p = vxPts(); return vx.kind === "front" ? p.length - 1 : p.length; }
@@ -1242,7 +1256,7 @@ function vxKlick(e){
     const qx = a.x + t*dx, qy = a.y + t*dy, d = Math.hypot(e.point.x - qx, e.point.y - qy); if(d < 16 && (!best || d < best.d)) best = {d, i:j, q:[qx, qy]}; });
   if(!best) return false;
   const ll = map.unproject(best.q); vx.add = {i:best.i, ll:[r5(ll.lng), r5(ll.lat)]}; vx.i = null; vx.klickAt = Date.now();
-  vxDraw(); renderOpts(); toast("Stelle gewählt. Rechts „Punkt hinzufügen“ drücken."); return true;
+  vxDraw(); renderOpts(); toast("Stelle gewählt. Jetzt „Punkt dazu“ drücken."); return true;
 }
 function vxPlus(){ if(!vx || !vx.add) return; const before = vx.kind === "front" ? JSON.parse(JSON.stringify(vx.f.geometry.coordinates)) : null;
   const p = vxPts(), i = vx.add.i >= vxN() ? vxN() : vx.add.i; p.splice(i, 0, vx.add.ll); vx.i = i; vx.add = null; vxFertig(before); vxDraw(); renderOpts(); }
@@ -1303,10 +1317,9 @@ function frontWaehlen(e){
 /* Felder für den gewählten Punkt */
 function vxFelder(){
   if(!vx) return "";
-  const kopf = vx.kind === "front" ? `<div class="eyebrow"><span>Frontlinie</span></div>` : "";
-  if(vx.i == null) return kopf;
+  if(vx.i == null) return "";
   const q = vxPts()[vx.i];
-  return kopf + `<div class="eyebrow"><span>Punkt ${vx.i + 1} von ${vxN()}</span></div>
+  return `<div class="eyebrow"><span>Punkt ${vx.i + 1} von ${vxN()}</span></div>
     <div class="grid2"><div><label class="lbl" for="vLat">Breite</label><input class="f" id="vLat" type="number" step="0.00001" value="${q[1]}"></div><div><label class="lbl" for="vLng">Länge</label><input class="f" id="vLng" type="number" step="0.00001" value="${q[0]}"></div></div>`;
 }
 function vxFelderVerbinden(){
