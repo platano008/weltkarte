@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612061922">
-<link rel="stylesheet" href="verwaltung.css?v=202612061922">
+<link rel="stylesheet" href="style.css?v=202612070748">
+<link rel="stylesheet" href="verwaltung.css?v=202612070748">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612061922"></script>
-<script src="karte.js?v=202612061922"></script>
+<script defer src="glas.js?v=202612070748"></script>
+<script src="karte.js?v=202612070748"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -815,7 +815,7 @@ function shotOpts(o){
     </div>
     <div class="vidbox">
       <div class="eyebrow"><span>Gewinn-Video</span></div>
-      <div class="hint">Kurzer Film zu einem Gewinn, etwa 18 Sekunden: Wie auf der Startseite fliegt die Kamera über die Lagekarte zum Gewinn, ein Strich mit Schild steigt auf, dann öffnet sich ein Fenster mit dem Satellitenbild, dann kippt die Kamera, die Front steht als Wand, ein Pfeil zeigt den Vorstoß und das Gebiet füllt sich.</div>
+      <div class="hint">Kurzer Film zu einem Gewinn, etwa 15 Sekunden: Sturzflug aus großer Höhe mit Zielanzeige, dann kippt die Kamera, die Front steht als Wand, ein Pfeil zeigt den Vorstoß und das Gebiet füllt sich.</div>
       <div><label class="lbl" for="gSel">Gewinn</label><select class="f" id="gSel">${gvListe().map((f,i)=>{ const p = f.properties;
         return `<option value="${i}" ${i===gv.idx?"selected":""}>${esc([p.datum || "–", p.richtung==="ua" ? "UA" : p.richtung==="ru" ? "RU" : "Grau", p.name || p.direktion || "ohne Namen", K.changeArea(f).toFixed(1).replace(".",",") + " km²"].join(" · "))}</option>`; }).join("")}</select></div>
       <div><span class="lbl">Format</span>${seg("gfmt", {"16:9":"16:9 quer", "9:16":"9:16 hoch"}, gv.format)}</div>
