@@ -570,10 +570,10 @@ function importFilter(extra, id){
   if((id === "imp-sym" || id === "imp-sym-small") && ebenenAus.has("symbole")) f.push(false);
   return f;
 }
-const IMP_LAYERS = ["imp-fill","imp-line","imp-change-fill","imp-change-line","imp-change-label","imp-sym","imp-sym-small"];
+const IMP_LAYERS = ["imp-fill","imp-line","imp-change-fill","imp-change-line","imp-change-dash","imp-change-label","imp-sym","imp-sym-small"];
 /* Veränderungen werden so lange kräftig gezeigt */
 const CHANGE_DAYS = 14;
-const CHANGE_COL = {ru:"#d8344a", ua:"#2f7fe0", grau:"#d6d6d6"};
+const CHANGE_COL = {ru:"#d8344a", ua:"#2f7fe0", grau:"#d6d6d6", frei:"#ffffff"};
 /* Bezugsdatum: beim Zurückspulen gelten "neue Veränderungen" relativ zum angezeigten Stand */
 let refDate = null;
 const changeCutoff = ()=>new Date((refDate ? refDate.getTime() : Date.now()) - CHANGE_DAYS*864e5).toISOString().slice(0,10);
@@ -593,9 +593,11 @@ function standSummary(lage, prev){
 /* "veraltet" (alt:true) heißt: Änderung wird nicht mehr hervorgehoben, sondern wie das übrige Gebiet gezeigt */
 const istNeu = p=>!!p && !p.alt && (p.datum||"") >= changeCutoff();
 const isRecentChange = ()=>["all",["==",["get","art"],"aenderung"],["!=",["coalesce",["get","alt"],false],true],[">=",["coalesce",["get","datum"],""],changeCutoff()]];
+/* "frei": Russland hat ein Gebiet geräumt, ohne dass es ukrainisch ist. Keine Füllung, nur gestrichelter Rand */
+const FREI = ["==",["get","richtung"],"frei"], recentLine = ()=>["all", isRecentChange(), ["!", FREI]], recentDash = ()=>["all", isRecentChange(), FREI];
 function applyImportFilters(map){
   const base = {"imp-fill":["==",["get","art"],"flaeche"], "imp-line":["in",["get","art"],["literal",["flaeche","linie"]]],
-    "imp-change-fill":isRecentChange(), "imp-change-line":isRecentChange(), "imp-change-label":isRecentChange(),
+    "imp-change-fill":isRecentChange(), "imp-change-line":recentLine(), "imp-change-dash":recentDash(), "imp-change-label":isRecentChange(),
     "imp-sym":["all",["==",["get","art"],"symbol"],["!=",["get","ebene"],"units-lower"]], "imp-sym-small":["all",["==",["get","art"],"symbol"],["==",["get","ebene"],"units-lower"]]};
   for(const id of IMP_LAYERS) if(map.getLayer(id)) map.setFilter(id, importFilter(base[id], id));
 }
@@ -622,9 +624,10 @@ function addImportLayers(map){
   const UA_BLAU = "#0070c0", ukr = ["in",["get","ebene"],["literal",["ukraine-terr","gray-zone"]]];
   map.addLayer({id:"imp-fill", type:"fill", source:"imp", filter:["==",["get","art"],"flaeche"], paint:{"fill-color":["case",ukr,UA_BLAU,["get","fuellung"]], "fill-opacity":["case",["any",ukr,["==",["get","ebene"],"russian-terr"]],0.32,["min",["get","deckkraft"],0.18]]}}, before);
   map.addLayer({id:"imp-line", type:"line", source:"imp", filter:["in",["get","art"],["literal",["flaeche","linie"]]], paint:{"line-color":["case",ukr,UA_BLAU,["get","linie"]], "line-width":["interpolate",["linear"],["zoom"],4,0.8,10,2]}}, before);
-  const chCol = ["match",["get","richtung"],"ru",CHANGE_COL.ru,"ua",CHANGE_COL.ua,CHANGE_COL.grau];
-  map.addLayer({id:"imp-change-fill", type:"fill", source:"imp", filter:isRecentChange(), paint:{"fill-color":chCol, "fill-opacity":0.3}}, before);
-  map.addLayer({id:"imp-change-line", type:"line", source:"imp", filter:isRecentChange(), layout:{"line-join":"round"}, paint:{"line-color":chCol, "line-width":["interpolate",["linear"],["zoom"],5,1.5,10,3]}}, before);
+  const chCol = ["match",["get","richtung"],"ru",CHANGE_COL.ru,"ua",CHANGE_COL.ua,"frei",CHANGE_COL.frei,CHANGE_COL.grau];
+  map.addLayer({id:"imp-change-fill", type:"fill", source:"imp", filter:isRecentChange(), paint:{"fill-color":chCol, "fill-opacity":["case",FREI,0,0.3]}}, before);
+  map.addLayer({id:"imp-change-line", type:"line", source:"imp", filter:recentLine(), layout:{"line-join":"round"}, paint:{"line-color":chCol, "line-width":["interpolate",["linear"],["zoom"],5,1.5,10,3]}}, before);
+  map.addLayer({id:"imp-change-dash", type:"line", source:"imp", filter:recentDash(), layout:{"line-join":"round"}, paint:{"line-color":CHANGE_COL.frei, "line-width":["interpolate",["linear"],["zoom"],5,1.2,10,2.2], "line-dasharray":[2,1.6]}}, before);
   map.addLayer({id:"imp-change-label", type:"symbol", source:"imp", minzoom:8, filter:isRecentChange(), layout:{"text-field":["coalesce",["get","name"],["get","datum"],""], "text-font":font, "text-size":11, "symbol-placement":"point"},
     paint:{"text-color":"#ffffff","text-halo-color":"rgba(0,0,0,0.9)","text-halo-width":1.5}}, before);
   const sym = (id, minzoom, size)=>({id, type:"symbol", source:"imp", minzoom, layout:{
@@ -649,8 +652,8 @@ function importLegend(project, inView){
     if(L.id==="aenderungen"){
       const cut = changeCutoff();
       const rec = importData.features.filter(f=>f.properties.art==="aenderung" && !f.properties.alt && (f.properties.datum||"") >= cut && f.geometry.coordinates[0].some(inView));
-      const lab = {ru:"Neu russisch kontrolliert", ua:"Neu ukrainisch kontrolliert", grau:"Neu Grauzone"};
-      for(const k of ["ru","ua","grau"]) if(rec.some(f=>f.properties.richtung===k)) out.push({kind:"flaeche", color:CHANGE_COL[k], dash:false, label:lab[k]});
+      const lab = {ru:"Neu russisch kontrolliert", ua:"Neu ukrainisch kontrolliert", grau:"Neu Grauzone", frei:"Von Russland geräumt"};
+      for(const k of ["ru","ua","grau","frei"]) if(rec.some(f=>f.properties.richtung===k)) out.push({kind:"flaeche", color:CHANGE_COL[k], dash:k === "frei", label:lab[k]});
       continue;
     }
     const fs = importData.features.filter(f=>f.properties.ebene===L.id && (f.geometry.type==="Point" ? inView(f.geometry.coordinates) : f.geometry.coordinates[0].some ? (f.geometry.type==="Polygon" ? f.geometry.coordinates[0] : f.geometry.coordinates).some(inView) : false));
@@ -745,7 +748,7 @@ function applyFrontEdit(f, iA, iB, pts, meta){
   f.geometry.coordinates = [close(r.newRing)].concat(before.slice(1));
   const ebene = f.properties.ebene;
   const gainSide = ebene==="ukraine-terr" ? "ua" : ebene==="gray-zone" ? "grau" : "ru";
-  const lossSide = ebene==="ukraine-terr" ? "ru" : ebene==="gray-zone" ? "grau" : "ua";
+  const lossSide = ebene==="ukraine-terr" ? "ru" : ebene==="gray-zone" ? "grau" : "frei";
   const props = {art:"aenderung", ebene:"aenderungen", richtung: r.grew ? gainSide : lossSide, datum: meta.datum, von: ebene,
     cid: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2,6)};
   if(meta.name) props.name = meta.name;
@@ -765,7 +768,7 @@ function undoFrontEdit(u){
   const i = importData.features.indexOf(u.change); if(i>=0) importData.features.splice(i,1);
 }
 /* Änderungen (Frontgewinne) mit Name, Richtung und Gruppe */
-const SEITE = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grauzone"};
+const SEITE = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grauzone", frei:"Von Russland geräumt"};
 function changes(d){ d = d || importData; return d && d.features ? d.features.filter(f=>f.properties && f.properties.art==="aenderung" && f.geometry) : []; }
 function gruppen(d){ d = d || importData; if(!d) return []; d.meta = d.meta || {}; return d.meta.gruppen || (d.meta.gruppen = []); }
 /* ältere Änderungen ohne Kennung bekommen eine feste, aus dem Inhalt abgeleitete Kennung */
@@ -1144,7 +1147,7 @@ async function exportWeekVideo(map, o){
   const wb = [[cxL - ext*0.7, cyL - ext*0.4],[cxL + ext*0.7, cyL + ext*0.4]];
   const IW = Math.round(320*u), IH = Math.round(IW*0.64);
   say(0, "Karte wird geladen …");
-  const hide = ["imp-change-fill","imp-change-line","imp-change-label","lage-sel","chg-sel-fill","chg-sel-line","front-edge","wz-fill","wz-case","wz-line","wz-prev","wz-pt","lage-arrow-casing","lage-arrow-fill","lage-arrow-line","lage-arrow-dash"];
+  const hide = ["imp-change-fill","imp-change-line","imp-change-dash","imp-change-label","lage-sel","chg-sel-fill","chg-sel-line","front-edge","front-edge2","wz-fill","wz-case","wz-line","wz-prev","wz-pt","lage-arrow-casing","lage-arrow-fill","lage-arrow-line","lage-arrow-dash"];
   /* Gebietsflächen werden für den Zustand vor einer Änderung über die Deckkraft aus- und eingeblendet:
      Ein Umschalten der Sichtbarkeit würde jedes Mal die ganze Datenquelle neu zerlegen lassen und das Video sehr langsam machen. */
   const AREAS = {"imp-fill":"fill-opacity", "imp-line":"line-opacity"}, areaOrig = {};

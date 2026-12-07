@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612071911">
-<link rel="stylesheet" href="verwaltung.css?v=202612071911">
+<link rel="stylesheet" href="style.css?v=202612071927">
+<link rel="stylesheet" href="verwaltung.css?v=202612071927">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612071911"></script>
-<script src="karte.js?v=202612071911"></script>
+<script defer src="glas.js?v=202612071927"></script>
+<script src="karte.js?v=202612071927"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -221,7 +221,7 @@ body.karten-auf .maplibregl-ctrl-top-right{top:calc(max(14px,env(safe-area-inset
 .maplibregl-ctrl-group button+button{border-top:0!important}
 .maplibregl-ctrl-group .maplibregl-ctrl-icon{filter:invert(1)}
 /* ===== Menü unten rechts: fährt bei Werkzeugwahl aus, oben ein Knopf zum Einfahren ===== */
-.panel{position:fixed;z-index:6;left:auto;top:auto;right:max(14px,env(safe-area-inset-right));bottom:0;width:300px;max-height:min(60vh,540px);display:flex;flex-direction:column;padding:0;gap:0;
+.panel{position:fixed;z-index:6;left:auto;top:auto;right:max(14px,env(safe-area-inset-right));bottom:0;width:300px;max-height:calc(100dvh - 180px);display:flex;flex-direction:column;padding:0;gap:0;
   background:#09090a!important;border:0!important;border-radius:16px 16px 0 0!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -10px 40px -18px rgba(0,0,0,.9);overflow:hidden;transition:transform .4s cubic-bezier(.25,.8,.25,1)}
 .p-kopf{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 14px;cursor:pointer;color:#fff}
 .p-kopf svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -236,7 +236,7 @@ body.p-ein .p-zu svg{transform:rotate(180deg)}
 .p-inhalt .check{font-size:12.5px}
 .p-inhalt .lbl,.pop .lbl{font-size:9.5px;letter-spacing:.08em;margin-bottom:4px}
 .pop{width:300px;overflow:hidden auto;font-size:13px}
-.p-inhalt .opts{gap:10px}
+.p-inhalt .opts{gap:10px;padding:4px 0 0;border-bottom:0}
 body.p-ein .panel{transform:translateY(calc(100% - 40px))}
 body.pop-auf .panel{display:none}
 .panel .mehr > summary{display:none}
@@ -248,13 +248,32 @@ body:not(.ed-auf) .panel .mehr{display:block}
 .ib.on{background:#fff;color:#09090a}
 .ib.rot{color:#ff5a6e}
 .ib:disabled{opacity:.3;cursor:default}
-.pop{left:calc(max(14px,env(safe-area-inset-left)) + 50px);bottom:max(14px,env(safe-area-inset-bottom))}
+.pop{left:auto;right:max(14px,env(safe-area-inset-right));bottom:0;max-height:calc(100dvh - 180px);border-radius:16px 16px 0 0!important}
+/* Front-Werkzeug */
+.fl-wahl button{display:flex;align-items:center;justify-content:center;gap:6px}
+.fl-wahl i{width:9px;height:9px;border-radius:50%;flex:none}
+.fr-schritt,.fr-letzt{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.fr-schritt b{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:#fff;color:#09090a;font-size:11px}
+.fr-schritt .ibs,.fr-letzt .ibs{margin-left:auto;flex-wrap:nowrap}
+.fr-letzt{padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.fr-letzt i{width:10px;height:10px;border-radius:2px;flex:none}
+/* Reiter im Bild-Menü */
+.reiter{display:flex;gap:4px;padding:3px;border-radius:999px;background:#1c1c1f}
+.reiter button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 4px;border:0;border-radius:999px;background:none;color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.reiter button.on{background:#fff;color:#09090a}
+.reiter button{border-radius:999px!important}
+/* Knöpfe in Menüs und Fenstern: schlicht schwarz bzw. weiß statt Glas */
+.p-inhalt .btn,.pop .btn{background:#1c1c1f!important;box-shadow:none!important;color:#fff}
+.p-inhalt .btn.volt,.pop .btn.volt{background:#fff!important;color:#09090a}
+.p-inhalt .btn.danger,.pop .btn.danger{color:#ff5a6e}
+.p-inhalt .btn:disabled,.pop .btn:disabled{opacity:.35}
+.reiter svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pop .status{font-size:12px;color:var(--muted)}
 @media (max-width:720px){
   .spalte{width:54px;padding-left:10px;gap:8px}
   .l-mitte{margin-left:-10px}.l-mitte > .k-rund{margin-left:10px}
   .panel{left:58px;right:8px;width:auto;max-height:52vh}
-  .pop{left:8px;right:8px;bottom:calc(54px + env(safe-area-inset-bottom))}
+  .pop{left:58px;right:8px;width:auto;max-height:70vh}
 }
 @media (prefers-reduced-motion:reduce){.l-tools button::before,.l-ring,.leiste,.k-rund,.panel{transition:none}}
 </style>
@@ -314,8 +333,7 @@ body:not(.ed-auf) .panel .mehr{display:block}
 <div class="pop" id="popChg" hidden><div class="pop-k"><b>Änderung hinzufügen</b><button class="pop-x" data-zu="popChg" aria-label="Schließen">✕</button></div><div id="chgBody"></div></div>
 <div class="pop" id="popSave" hidden><div class="pop-k"><b>Speichern</b><button class="pop-x" data-zu="popSave" aria-label="Schließen">✕</button></div>
   <div class="status" id="status">Lädt …</div>
-  <label class="lbl" for="standNote">Name des Updates</label>
-  <input class="f" id="standNote" placeholder="z. B. Vorstoß bei Pokrowsk" maxlength="70">
+  <input class="f" id="standNote" placeholder="Name des Updates" aria-label="Name des Updates" maxlength="70">
   <label class="check"><input type="checkbox" id="standNew" checked> Als neues Update im Verlauf</label>
   <div class="hint" id="standHint"></div>
   <div class="row two"><button class="btn" id="draftSave">Entwurf speichern</button><button class="btn volt" id="save" disabled>Veröffentlichen</button></div>
@@ -679,7 +697,7 @@ function renderChgList(){
   if(K.ensureCids(d)) K.refreshImport(map);
   const grp = K.gruppen(d), all = K.changes(d).slice().sort((a,b)=>(b.properties.datum||"").localeCompare(a.properties.datum||""));
   const dirs = [...new Set(all.map(f=>f.properties.direktion).filter(Boolean))];
-  const nf = new Intl.NumberFormat("de-DE",{maximumFractionDigits:1}), COL = {ru:"#d8344a", ua:"#2f7fe0", grau:"#c9c9c9"};
+  const nf = new Intl.NumberFormat("de-DE",{maximumFractionDigits:1}), COL = {ru:"#d8344a", ua:"#2f7fe0", grau:"#c9c9c9", frei:"#5a5a5f"};
   const row = f=>{ const p = f.properties, open = chgOpen===p.cid;
     let h = `<button class="item chgi${open?" sel":""}" data-cid="${esc(p.cid)}"><span class="ic"><i class="sw area" style="background:${COL[p.richtung]||COL.grau};opacity:1;width:14px;height:14px"></i></span><span><b>${esc(p.name || K.SEITE[p.richtung] || "Änderung")}</b><span class="c">${esc([p.direktion, p.datum].filter(Boolean).join(" · "))}</span></span><span class="km">${nf.format(K.changeArea(f))} km²</span></button>`;
     if(open) h += `<div class="chged" data-cid="${esc(p.cid)}">
@@ -687,7 +705,7 @@ function renderChgList(){
       <div class="grid2"><div><label class="lbl">Richtung</label><input class="f" data-k="direktion" list="dirList2" maxlength="40" placeholder="z. B. Pokrowsk" value="${esc(p.direktion||"")}"></div>
         <div><label class="lbl">Gruppe</label><select class="f" data-k="gruppe"><option value="">Keine</option>${grp.map(g=>`<option value="${esc(g.id)}" ${g.id===p.gruppe?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div></div>
       <div class="grid2"><div><label class="lbl">Datum</label><input class="f" type="date" data-k="datum" value="${esc(p.datum||"")}"></div>
-        <div><label class="lbl">Gewinn für</label><div class="sides" style="grid-template-columns:repeat(3,1fr)">${[["ru","Russland"],["ua","Ukraine"],["grau","Grau"]].map(([k,v])=>`<button data-side="${k}" class="${p.richtung===k?"on":""}" style="${p.richtung===k?`background:${COL[k]}`:""}">${v}</button>`).join("")}</div></div></div>
+        <div><label class="lbl">Gewinn für</label><div class="sides" style="grid-template-columns:repeat(4,1fr)">${[["ru","RU"],["ua","UA"],["grau","Grau"],["frei","Geräumt"]].map(([k,v])=>`<button data-side="${k}" class="${p.richtung===k?"on":""}" style="${p.richtung===k?`background:${COL[k]}`:""}">${v}</button>`).join("")}</div></div></div>
       <div class="row"><button class="btn sm" data-a="zoom">Hinzoomen</button><button class="btn sm danger" data-a="del">${chgDel===p.cid?"Wirklich löschen?":"Markierung löschen"}</button></div>
     </div>`;
     return h; };
@@ -752,7 +770,7 @@ function setTool(t, opt){
   tool = t; draft = DRAW.includes(t) ? {typ:t, pts:[], replaceId:opt&&opt.replaceId} : null;
   front = t==="front" ? {start:null, pts:[]} : null; ensureFrontEdge();
   document.body.classList.toggle("drawing", DRAW.includes(t) || t==="symbol" || t==="front");
-  $("frame").hidden = t!=="bild"; if(t==="bild") placeFrame();
+  $("frame").hidden = true;
   toolsMarkieren(); spalteZu(); if(t !== "select") menuAuf();
   if(t!=="select"){ vx = null; chgE = null; chgMarkieren(); select(null, false, true); }
   updateDraft(); renderOpts(); renderList();
@@ -768,7 +786,9 @@ $("lMitte").addEventListener("mouseenter", ()=>$("spalte").classList.add("offen"
 $("spalte").addEventListener("mouseleave", ()=>$("spalte").classList.remove("offen"));
 document.querySelectorAll("#spalte [data-t]").forEach(b=>b.addEventListener("click", ()=>{ spalteGenutzt = true; $("spalte").classList.remove("offen");
   if(b.dataset.art) prefs.bild = b.dataset.art === "bild" ? (prefs.bild || "panzer") : ""; }, true));
-document.querySelectorAll("#spalte [data-t]").forEach(b=>b.onclick=()=>{ if(b.dataset.t === "select" && tool === "select"){ listeAuf = !listeAuf; if(listeAuf) $("mehr").open = true; panelZustand(); return; } setTool(b.dataset.t); if(b.dataset.t === "select"){ listeAuf = true; $("mehr").open = true; panelZustand(); } });
+/* Auswahl beendet jedes Werkzeug, hebt die Auswahl auf und fährt das Menü ein */
+document.querySelectorAll("#spalte [data-t]").forEach(b=>b.onclick=()=>{ if(b.dataset.t !== "select"){ setTool(b.dataset.t); return; }
+  if(tool !== "select") setTool("select"); listeAuf = false; vx = null; chgE = null; chgMarkieren(); select(null); menuZu(); });
 
 function finishDraft(){
   if(!draft) return;
@@ -794,7 +814,7 @@ function placeSymbol(ll){
 /* Symbole statt Text in den Menüs */
 const IC = {ok:'<path d="M5 12l5 5 9-10"/>', zurueck:'<path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-3" transform="translate(0 -3)"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
   stift:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>', muell:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', bild:'<path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15 9h.01"/>',
-  video:'<path d="M3 6h13v12H3zM16 10l5-3v10l-5-3"/>', plus:'<path d="M12 5v14M5 12h14"/>', voll:'<path d="M4 12h16"/>', strich:'<path d="M3 12h4M10 12h4M17 12h4"/>'};
+  video:'<path d="M3 6h13v12H3zM16 10l5-3v10l-5-3"/>', tausch:'<path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>', plus:'<path d="M12 5v14M5 12h14"/>', voll:'<path d="M4 12h16"/>', strich:'<path d="M3 12h4M10 12h4M17 12h4"/>'};
 const ic = (k, title, attrs = "")=>`<button ${/class=/.test(attrs) ? "" : 'class="ib"'} ${attrs} title="${title}" aria-label="${title}"><svg viewBox="0 0 24 24">${IC[k]}</svg></button>`;
 const stilWahl = cur=>`<div class="ibs">${ic("voll", "Durchgezogen", `data-st="durchgezogen" class="ib ${cur!=="gestrichelt"?"on":""}"`)}${ic("strich", "Gestrichelt", `data-st="gestrichelt" class="ib ${cur==="gestrichelt"?"on":""}"`)}</div>`;
 function swatches(cur){ return `<div class="swatches">${COLORS.map(([c,n])=>`<button data-c="${c}" class="${c===cur?"on":""}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join("")}</div>`; }
@@ -822,7 +842,7 @@ function wireSymbolFields(s, onChange){
 }
 /* ---------- Bild-Export ---------- */
 const RATIOS = {"16:9":16/9, "3:2":3/2, "4:3":4/3, "1:1":1, "4:5":4/5};
-const SCALES = {2:"Full HD", 3:"2,9K", 4:"4K"};
+const SCALES = {2:"HD", 3:"2,9K", 4:"4K"};
 const today = new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
 let shot = Object.assign({layout:"overlay", ratio:"16:9", scale:3, format:"png", title:"", subtitle:"Stand "+today, legend:true, credit:"Plyus"}, JSON.parse(store.get("lage-shot")||"{}"));
 shot.subtitle = shot.subtitle && /^Stand \d/.test(shot.subtitle) ? "Stand "+today : shot.subtitle;
@@ -830,8 +850,10 @@ const saveShot = ()=>store.set("lage-shot", JSON.stringify(shot));
 if((shot.plyus||0) < 2){ if(!(shot.credit||"").trim()) shot.credit = "Plyus"; if(/^lagekarte( ukraine)?$/i.test((shot.title||"").trim())) shot.title = ""; shot.plyus = 2; saveShot(); }
 let frameRect = null;
 function placeFrame(){
-  const mapR = $("map").getBoundingClientRect(), pr = $("panel").getBoundingClientRect(), mobile = mq.matches;
-  let L = mobile ? 70 : Math.max(pr.right, $("leiste").getBoundingClientRect().right) + 24, T = mobile ? 100 : 110, R = mapR.width - (mobile ? 12 : 70), B = mobile ? pr.top - 40 : mapR.height - 70;
+  /* freier Platz zwischen linker Spalte und dem Menü unten rechts (eingefahren: bis fast zum Rand) */
+  const mapR = $("map").getBoundingClientRect(), pr = $("panel").getBoundingClientRect(), mobile = mq.matches, zu = document.body.classList.contains("p-ein") || document.body.classList.contains("pop-auf");
+  const L = mobile ? 70 : $("spalte").getBoundingClientRect().right + 24, T = mobile ? 100 : 80;
+  const R = mobile ? mapR.width - 12 : zu ? mapR.width - 70 : pr.left - 24, B = mobile ? (zu ? mapR.height - 60 : pr.top - 20) : mapR.height - 50;
   const LY = K.exportLayout(RATIOS[shot.ratio], shot.scale, shot.layout);
   const aw = Math.max(80, R-L), ah = Math.max(80, B-T), r = LY.map.w / LY.map.h;
   let w = aw, h = w / r; if(h > ah){ h = ah; w = h * r; }
@@ -843,53 +865,55 @@ function placeFrame(){
 }
 window.addEventListener("resize", ()=>{ if(tool==="bild") placeFrame(); });
 try{ new ResizeObserver(()=>{ if(tool==="bild") placeFrame(); }).observe($("panel")); }catch(e){}
+let shotTab = "bild";
 function shotOpts(o){
-  const seg = (name, map, cur)=>`<div class="sides" style="grid-template-columns:repeat(${Object.keys(map).length},1fr)">${Object.entries(map).map(([k,v])=>`<button data-${name}="${k}" style="${String(cur)===String(k)?"background:var(--volt);color:var(--ink)":""}">${v}</button>`).join("")}</div>`;
-  o.innerHTML = `    <div><span class="lbl">Aufbau</span>${seg("lay", {overlay:"Overlay", leiste:"Seitenleiste"}, shot.layout)}</div>
-    <div><span class="lbl">Format</span>${seg("ratio", Object.fromEntries(Object.keys(RATIOS).map(k=>[k,k])), shot.ratio)}</div>
-    <div><span class="lbl">Auflösung</span>${seg("scale", SCALES, shot.scale)}</div>
-    <div class="grid2"><div><label class="lbl" for="sTitle">Titel</label><input class="f" id="sTitle" value="${esc(shot.title)}" placeholder="z. B. Raum Pokrowsk" maxlength="60"></div>
-      <div><label class="lbl" for="sSub">Untertitel</label><input class="f" id="sSub" value="${esc(shot.subtitle)}" maxlength="60"></div></div>
-    <div class="grid2"><div><label class="lbl" for="sCredit">Logo / Blogname</label><input class="f" id="sCredit" value="${esc(shot.credit)}" placeholder="optional" maxlength="40"></div>
-      <div><span class="lbl">Datei</span>${seg("fmt", {png:"PNG", jpg:"JPG"}, shot.format)}</div></div>
-    <label class="check"><input type="checkbox" id="sLeg" ${shot.legend?"checked":""}> Legende</label><label class="check"><input type="checkbox" id="sOv" ${shot.overview!==false?"checked":""}> Übersichtskarte</label>
-    <div class="row"><button class="btn volt" id="sGo">Bild erstellen</button></div>
-    <div class="vidbox">
-      <div class="eyebrow"><span>Wochenvideo</span></div>
-      <div class="grid2"><div><label class="lbl" for="vVon">Von</label><input class="f" type="date" id="vVon" value="${esc(vid.von)}"></div>
-        <div><label class="lbl" for="vBis">Bis</label><input class="f" type="date" id="vBis" value="${esc(vid.bis)}"></div></div>
-      <div><label class="lbl" for="vTitle">Titel</label><input class="f" id="vTitle" value="${esc(vid.title)}" maxlength="40"></div>
-      <div class="hint" id="vCount"></div>
-      <div class="row"><button class="btn volt" id="vGo">Video erstellen</button></div>
-      <div class="vprog" id="vProg" hidden><div class="vbar"><i id="vBar"></i></div><div class="vtxt"><span id="vMsg">Wird vorbereitet …</span><span id="vEta"></span></div></div>
-    </div>
-    <div class="vidbox">
-      <div class="eyebrow"><span>Gewinn-Video</span></div>
-      <div><label class="lbl" for="gSel">Gewinn</label><select class="f" id="gSel">${gvListe().map((f,i)=>{ const p = f.properties;
-        return `<option value="${i}" ${i===gv.idx?"selected":""}>${esc([p.datum || "–", p.richtung==="ua" ? "UA" : p.richtung==="ru" ? "RU" : "Grau", p.name || p.direktion || "ohne Namen", K.changeArea(f).toFixed(1).replace(".",",") + " km²"].join(" · "))}</option>`; }).join("")}</select></div>
-      <div><span class="lbl">Format</span>${seg("gfmt", {"16:9":"16:9 quer", "9:16":"9:16 hoch"}, gv.format)}</div>
-      <div class="row"><button class="btn volt" id="gGo">Gewinn-Video erstellen</button></div>
-      <div class="vprog" id="gProg" hidden><div class="vbar"><i id="gBar"></i></div><div class="vtxt"><span id="gMsg">Wird vorbereitet …</span><span id="gEta"></span></div></div>
-    </div>`;
-  o.querySelectorAll("[data-lay]").forEach(b=>b.onclick=()=>{ shot.layout=b.dataset.lay; saveShot(); shotOpts(o); placeFrame(); });
-  o.querySelectorAll("[data-ratio]").forEach(b=>b.onclick=()=>{ shot.ratio=b.dataset.ratio; saveShot(); shotOpts(o); placeFrame(); });
-  o.querySelectorAll("[data-scale]").forEach(b=>b.onclick=()=>{ shot.scale=+b.dataset.scale; saveShot(); shotOpts(o); placeFrame(); });
-  o.querySelectorAll("[data-fmt]").forEach(b=>b.onclick=()=>{ shot.format=b.dataset.fmt; saveShot(); shotOpts(o); });
-  $("sTitle").oninput = e=>{ shot.title=e.target.value; saveShot(); };
-  $("sSub").oninput = e=>{ shot.subtitle=e.target.value; saveShot(); };
-  $("sCredit").oninput = e=>{ shot.credit=e.target.value; saveShot(); };
-  $("sLeg").onchange = e=>{ shot.legend=e.target.checked; saveShot(); };
-  $("sOv").onchange = e=>{ shot.overview=e.target.checked; saveShot(); };
-  $("sGo").onclick = makeShot;
-  const cnt = ()=>{ const n = K.weekChanges(vid.von, vid.bis).length; $("vCount").textContent = n ? `${n} Änderung${n===1?"":"en"} im Zeitraum · Video etwa ${Math.round(32 + n*12)} Sekunden` : "Keine Änderungen in diesem Zeitraum."; $("vGo").disabled = !n || busyVid; };
-  $("vVon").onchange = e=>{ vid.von = e.target.value || vid.von; cnt(); };
-  $("vBis").onchange = e=>{ vid.bis = e.target.value || vid.bis; cnt(); };
-  $("vTitle").oninput = e=>{ vid.title = e.target.value; };
-  $("vGo").onclick = makeVideo;
-  $("gSel").onchange = e=>{ gv.idx = +e.target.value; };
-  o.querySelectorAll("[data-gfmt]").forEach(b=>b.onclick=()=>{ gv.format = b.dataset.gfmt; shotOpts(o); });
-  $("gGo").onclick = makeGainVideo; $("gGo").disabled = busyVid || !gvListe().length;
-  if(!K.canVideo()){ $("vCount").textContent = "Dieser Browser kann das Video nicht erstellen. Bitte Chrome oder Edge am PC nutzen."; $("vGo").disabled = true; $("gGo").disabled = true; } else cnt();
+  const seg = (name, map, cur, tip)=>`<div class="sides" title="${tip}" style="grid-template-columns:repeat(${Object.keys(map).length},1fr)">${Object.entries(map).map(([k,v])=>`<button data-${name}="${k}" style="${String(cur)===String(k)?"background:var(--volt);color:var(--ink)":""}">${v}</button>`).join("")}</div>`;
+  const tab = (k, ico, txt)=>`<button data-tab="${k}" class="${shotTab===k?"on":""}"><svg viewBox="0 0 24 24">${IC[ico]}</svg>${txt}</button>`;
+  const prog = p=>`<div class="vprog" id="${p}Prog" hidden><div class="vbar"><i id="${p}Bar"></i></div><div class="vtxt"><span id="${p}Msg">Wird vorbereitet …</span><span id="${p}Eta"></span></div></div>`;
+  const teil = {
+    bild: `${seg("lay", {overlay:"Overlay", leiste:"Seitenleiste"}, shot.layout, "Aufbau")}
+    ${seg("ratio", Object.fromEntries(Object.keys(RATIOS).map(k=>[k,k])), shot.ratio, "Format")}
+    <div class="grid2">${seg("scale", SCALES, shot.scale, "Auflösung")}${seg("fmt", {png:"PNG", jpg:"JPG"}, shot.format, "Datei")}</div>
+    <div class="grid2"><input class="f" id="sTitle" value="${esc(shot.title)}" placeholder="Titel" aria-label="Titel" maxlength="60"><input class="f" id="sSub" value="${esc(shot.subtitle)}" placeholder="Untertitel" aria-label="Untertitel" maxlength="60"></div>
+    <input class="f" id="sCredit" value="${esc(shot.credit)}" placeholder="Logo / Blogname" aria-label="Logo / Blogname" maxlength="40">
+    <div class="row"><label class="check"><input type="checkbox" id="sLeg" ${shot.legend?"checked":""}> Legende</label><label class="check"><input type="checkbox" id="sOv" ${shot.overview!==false?"checked":""}> Übersicht</label></div>
+    <button class="btn volt" id="sGo">Bild erstellen</button>`,
+    woche: `<div class="grid2"><input class="f" type="date" id="vVon" aria-label="Von" value="${esc(vid.von)}"><input class="f" type="date" id="vBis" aria-label="Bis" value="${esc(vid.bis)}"></div>
+    <input class="f" id="vTitle" value="${esc(vid.title)}" placeholder="Titel" aria-label="Titel" maxlength="40">
+    <div class="hint" id="vCount"></div>
+    <button class="btn volt" id="vGo">Video erstellen</button>${prog("v")}`,
+    gewinn: `<select class="f" id="gSel" aria-label="Gewinn">${gvListe().map((f,i)=>{ const p = f.properties;
+        return `<option value="${i}" ${i===gv.idx?"selected":""}>${esc([p.datum || "–", p.richtung==="ua" ? "UA" : p.richtung==="ru" ? "RU" : "Grau", p.name || p.direktion || "ohne Namen", K.changeArea(f).toFixed(1).replace(".",",") + " km²"].join(" · "))}</option>`; }).join("")}</select>
+    ${seg("gfmt", {"16:9":"16:9 quer", "9:16":"9:16 hoch"}, gv.format, "Format")}
+    <button class="btn volt" id="gGo">Video erstellen</button>${prog("g")}`};
+  o.innerHTML = `<div class="reiter">${tab("bild", "bild", "Bild")}${tab("woche", "video", "Woche")}${tab("gewinn", "video", "Gewinn")}</div>` + teil[shotTab];
+  $("frame").hidden = shotTab !== "bild"; if(shotTab === "bild") placeFrame();
+  o.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ shotTab = b.dataset.tab; shotOpts(o); });
+  if(shotTab === "bild"){
+    o.querySelectorAll("[data-lay]").forEach(b=>b.onclick=()=>{ shot.layout=b.dataset.lay; saveShot(); shotOpts(o); });
+    o.querySelectorAll("[data-ratio]").forEach(b=>b.onclick=()=>{ shot.ratio=b.dataset.ratio; saveShot(); shotOpts(o); });
+    o.querySelectorAll("[data-scale]").forEach(b=>b.onclick=()=>{ shot.scale=+b.dataset.scale; saveShot(); shotOpts(o); });
+    o.querySelectorAll("[data-fmt]").forEach(b=>b.onclick=()=>{ shot.format=b.dataset.fmt; saveShot(); shotOpts(o); });
+    $("sTitle").oninput = e=>{ shot.title=e.target.value; saveShot(); };
+    $("sSub").oninput = e=>{ shot.subtitle=e.target.value; saveShot(); };
+    $("sCredit").oninput = e=>{ shot.credit=e.target.value; saveShot(); };
+    $("sLeg").onchange = e=>{ shot.legend=e.target.checked; saveShot(); };
+    $("sOv").onchange = e=>{ shot.overview=e.target.checked; saveShot(); };
+    $("sGo").onclick = makeShot;
+  }
+  if(shotTab === "woche"){
+    const cnt = ()=>{ const n = K.weekChanges(vid.von, vid.bis).length; $("vCount").textContent = n ? `${n} Änderung${n===1?"":"en"} im Zeitraum · Video etwa ${Math.round(32 + n*12)} Sekunden` : "Keine Änderungen in diesem Zeitraum."; $("vGo").disabled = !n || busyVid; };
+    $("vVon").onchange = e=>{ vid.von = e.target.value || vid.von; cnt(); };
+    $("vBis").onchange = e=>{ vid.bis = e.target.value || vid.bis; cnt(); };
+    $("vTitle").oninput = e=>{ vid.title = e.target.value; };
+    $("vGo").onclick = makeVideo;
+    if(!K.canVideo()){ $("vCount").textContent = "Dieser Browser kann das Video nicht erstellen. Bitte Chrome oder Edge am PC nutzen."; $("vGo").disabled = true; } else cnt();
+  }
+  if(shotTab === "gewinn"){
+    $("gSel").onchange = e=>{ gv.idx = +e.target.value; };
+    o.querySelectorAll("[data-gfmt]").forEach(b=>b.onclick=()=>{ gv.format = b.dataset.gfmt; shotOpts(o); });
+    $("gGo").onclick = makeGainVideo; $("gGo").disabled = busyVid || !gvListe().length || !K.canVideo();
+  }
 }
 /* Wochenvideo */
 const vidIso = d=>new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -928,7 +952,7 @@ const gvListe = ()=>K.changes(K.importData()).slice().sort((a,b)=>(b.properties.
 function makeGainVideo(){
   const f = gvListe()[gv.idx]; if(!f) return;
   const p = f.properties, name = (p.name || p.direktion || "gewinn").toLowerCase().replace(/[^a-z0-9äöüß]+/g, "-").replace(/^-|-$/g, "");
-  return videoErstellen("gGo", "g", "Gewinn-Video erstellen", `gewinn-${p.datum || "ohne-datum"}-${name}`, prog=>K.exportGainVideo(map, f, {format:gv.format, onProgress:prog}));
+  return videoErstellen("gGo", "g", "Video erstellen", `gewinn-${p.datum || "ohne-datum"}-${name}`, prog=>K.exportGainVideo(map, f, {format:gv.format, onProgress:prog}));
 }
 let shotUrl = null;
 async function makeShot(){
@@ -958,8 +982,12 @@ function ensureFrontEdge(){
     if(!map.getSource("imp")) return;
     if(!map.getLayer("front-edge")) map.addLayer({id:"front-edge", type:"line", source:"imp", filter:["all",["==",["get","art"],"flaeche"],["==",["get","ebene"],frontEbene]],
       layout:{"line-join":"round"}, paint:{"line-color":"#ffffff","line-width":3,"line-dasharray":[2,1.5]}});
+    const andere = FRONT_EB.find(([id])=>id !== frontEbene) || FRONT_EB[1];
+    if(!map.getLayer("front-edge2")) map.addLayer({id:"front-edge2", type:"line", source:"imp", layout:{"line-join":"round"}, paint:{"line-width":1.6,"line-opacity":0.85,"line-dasharray":[1.5,1.5]}}, "front-edge");
     map.setFilter("front-edge", ["all",["==",["get","art"],"flaeche"],["==",["get","ebene"],frontEbene]]);
-    map.setLayoutProperty("front-edge","visibility", tool==="front" ? "visible" : "none");
+    map.setFilter("front-edge2", ["all",["==",["get","art"],"flaeche"],["==",["get","ebene"],andere[0]]]);
+    map.setPaintProperty("front-edge2", "line-color", andere[2]);
+    ["front-edge","front-edge2"].forEach(id=>map.setLayoutProperty(id, "visibility", tool==="front" ? "visible" : "none"));
   }catch(e){}
 }
 map.on("style.load", ()=>setTimeout(ensureFrontEdge, 0));
@@ -971,6 +999,9 @@ map.on("mousemove", e=>{
   gummi = {ll, snap}; map.getCanvas().style.cursor = snap ? "copy" : "crosshair"; updateDraft();
 });
 const SNAP = 28;
+/* Wählbare Flächen beim Front-Werkzeug; die jeweils andere wird zur Orientierung dünn mit angezeigt */
+const FRONT_EB = [["russian-terr","Russisch","#d8344a"],["ukraine-terr","Ukrainisch","#2f7fe0"]];
+const CHG_FARBE = {ru:"#d8344a", ua:"#2f7fe0", grau:"#d6d6d6", frei:"#5a5a5f"};
 function frontClick(e){
   if(!K.importData()){ toast("Lagedaten sind noch nicht geladen."); return; }
   const ll = [+e.lngLat.lng.toFixed(5), +e.lngLat.lat.toFixed(5)];
@@ -979,10 +1010,15 @@ function frontClick(e){
     const dn = n ? Math.min(n.d, n.seg ? n.seg.d : 1e9) : 1e9;
     if(!n || dn > SNAP){ toast("Tippe direkt auf die weiß gestrichelte Frontlinie (näher heranzoomen hilft)."); return; }
     front.start = K.snapInsert(n);
-  } else front.pts.push(ll);
+  } else {
+    front.pts.push(ll);
+    /* Tippt man nach dem neuen Verlauf wieder auf die Front (gelber Kreis), ist die Änderung fertig */
+    const n = front.pts.length > 1 && K.nearestEdge(map, frontEbene, ll, front.start.f);
+    if(n && Math.min(n.d, n.seg ? n.seg.d : 1e9) <= SNAP){ finishFront(); return; }
+  }
   updateDraft(); renderOpts();
 }
-const RICHTUNG = {ru:"russischer Gewinn", ua:"ukrainischer Gewinn", grau:"Grauzone"};
+const RICHTUNG = {ru:"russischer Gewinn", ua:"ukrainischer Gewinn", grau:"Grauzone", frei:"von Russland geräumt"};
 function finishFront(){
   if(!front || !front.start) return;
   const pts = front.pts.slice();
@@ -990,7 +1026,7 @@ function finishFront(){
   let end = K.nearestEdge(map, frontEbene, pts[pts.length-1], front.start.f);
   if(end && Math.min(end.d, end.seg ? end.seg.d : 1e9) <= SNAP){ pts.pop(); end = K.snapInsert(end); if(end.inserted && end.i <= front.start.i) front.start.i++; }
   if(!end || end.i === front.start.i){ toast("Anfang und Ende liegen auf demselben Punkt. Setz das Ende weiter weg."); return; }
-  const u = K.applyFrontEdit(front.start.f, front.start.i, end.i, pts, {datum:frontDatum, name:frontMeta.name.trim(), direktion:frontMeta.direktion.trim(), gruppe:frontMeta.gruppe});
+  const u = K.applyFrontEdit(front.start.f, front.start.i, end.i, pts, {datum:frontDatum, name:frontMeta.name.trim(), direktion:frontMeta.direktion.trim(), gruppe:K.gruppen(K.importData()).some(g=>g.id===frontMeta.gruppe) ? frontMeta.gruppe : ""});
   if(!u){ toast("Das hat nicht geklappt. Bitte nochmal versuchen."); return; }
   undoStack.push(u); ops.push("f"); hist = hist.slice(0, hi+1); histBtns();
   front = {start:null, pts:[]};
@@ -998,43 +1034,32 @@ function finishFront(){
   impChange(); updateDraft(); renderOpts(); renderList();
   const gewollt = frontMode === "vor" ? "groesser" : "kleiner", wurde = u.change.properties.richtung === ({ "russian-terr":"ru", "ukraine-terr":"ua", "gray-zone":"grau" })[front && frontEbene] ? "groesser" : "kleiner";
   if(gewollt !== wurde) toast("Achtung: Die Fläche ist " + (wurde === "groesser" ? "größer" : "kleiner") + " geworden. Eingetragen als " + RICHTUNG[u.change.properties.richtung] + ". Falls falsch: oben links zurück.");
-  else toast("Änderung eingetragen: " + RICHTUNG[u.change.properties.richtung] + ". Gruppe unten bei „Änderung hinzufügen“.");
+  else toast("Änderung eingetragen: " + RICHTUNG[u.change.properties.richtung]);
 }
 function frontOpts(o){
   const d = K.importData();
-  const areas = d ? ((d.meta && d.meta.ebenen) || []).filter(l=>d.features.some(f=>f.properties.ebene===l.id && f.properties.art==="flaeche")) : [];
+  const areas = d ? FRONT_EB.filter(([id])=>d.features.some(f=>f.properties.ebene===id && f.properties.art==="flaeche")) : [];
   if(!areas.length){ o.innerHTML = `<div class="hint">Keine Lagedaten geladen.</div>`; return; }
-  const step = !front.start ? `<b>1.</b> Tippe auf die weiß gestrichelte Frontlinie, wo die Änderung <b>beginnt</b>.`
-    : !front.pts.length ? `<b>2.</b> Tippe den <b>neuen Verlauf</b> der Front, Punkt für Punkt.`
-    : `<b>3.</b> Tippe zum Schluss auf die Frontlinie, wo der Verlauf wieder <b>anschließt</b>, dann „Übernehmen“ oder Doppeltipp.`;
-  const last = undoStack[undoStack.length-1];
-  const grp = K.gruppen(d), dirs = [...new Set(K.changes(d).map(f=>f.properties.direktion).filter(Boolean))];
-  if(frontMeta.gruppe && !grp.some(g=>g.id===frontMeta.gruppe)) frontMeta.gruppe = "";
-  o.innerHTML = `<div class="eyebrow" style="margin-bottom:2px"><span>Neue Änderung</span></div>
-    <div class="seg2"><button data-fm="vor" class="${frontMode==="vor"?"on":""}">Front vorschieben</button><button data-fm="zurueck" class="${frontMode==="zurueck"?"on":""}">Front zurücknehmen</button></div>
-    <div><label class="lbl" for="fNm">Name</label><input class="f" id="fNm" maxlength="60" placeholder="z. B. Vorstoß bei Myrnohrad" value="${esc(frontMeta.name)}"></div>
-    <div class="grid2">
-      <div><label class="lbl" for="fDir">Richtung</label><input class="f" id="fDir" list="dirList" maxlength="40" placeholder="z. B. Pokrowsk" value="${esc(frontMeta.direktion)}"><datalist id="dirList">${dirs.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></div>
-      <div hidden><label class="lbl" for="fGr">Gruppe</label><div style="display:flex;gap:4px"><select class="f" id="fGr"><option value="">Keine</option>${grp.map(g=>`<option value="${esc(g.id)}" ${g.id===frontMeta.gruppe?"selected":""}>${esc(g.name)}</option>`).join("")}</select><button class="btn sm" id="fGrNew" title="Neue Gruppe anlegen" style="flex:none">+</button></div></div></div>
-    <div class="grid2">
-      <div><label class="lbl" for="fEb">Fläche</label><select class="f" id="fEb">${areas.map(l=>`<option value="${esc(l.id)}" ${l.id===frontEbene?"selected":""}>${esc(l.name)}</option>`).join("")}</select></div>
-      <div><label class="lbl" for="fDt">Datum</label><input class="f" id="fDt" type="date" value="${esc(frontDatum)}"></div></div>
-    <div class="hint">${step}</div>
-    <div class="row"><button class="btn sm volt" id="frGo" ${front.start && front.pts.length ? "" : "disabled"}>Übernehmen</button><button class="btn sm" id="frUndoPt" ${front.start ? "" : "disabled"}>Letzten Punkt weg</button><button class="btn sm" id="frReset" ${front.start ? "" : "disabled"}>Neu anfangen</button></div>
-    ${last ? `<div class="confirm" style="border-color:var(--line-2)"><div class="hint">Letzte Änderung: <b>${RICHTUNG[last.change.properties.richtung]}</b>, ${esc(last.change.properties.datum)}</div>
-      <div class="row"><button class="btn sm" id="frFlip">Richtung umkehren</button><button class="btn sm danger" id="frUndo">Rückgängig</button></div></div>` : ""}`;
+  const schritt = !front.start ? 1 : !front.pts.length ? 2 : 3;
+  const step = ["Start auf der Front antippen", "Neuen Verlauf antippen", "Zum Schluss auf die Front tippen"][schritt-1];
+  const last = undoStack[undoStack.length-1], lp = last && last.change.properties;
+  const dirs = [...new Set(K.changes(d).map(f=>f.properties.direktion).filter(Boolean))];
+  o.innerHTML = `<div class="seg2"><button data-fm="vor" class="${frontMode==="vor"?"on":""}">Vorschieben</button><button data-fm="zurueck" class="${frontMode==="zurueck"?"on":""}">Zurücknehmen</button></div>
+    <div class="seg2 fl-wahl">${areas.map(([id,n,c])=>`<button data-eb="${id}" class="${id===frontEbene?"on":""}"><i style="background:${c}"></i>${n}</button>`).join("")}</div>
+    <div class="grid2"><input class="f" id="fNm" maxlength="60" placeholder="Name" aria-label="Name" value="${esc(frontMeta.name)}"><input class="f" id="fDt" type="date" aria-label="Datum" value="${esc(frontDatum)}"></div>
+    <input class="f" id="fDir" list="dirList" maxlength="40" placeholder="Richtung, z. B. Pokrowsk" aria-label="Richtung" value="${esc(frontMeta.direktion)}"><datalist id="dirList">${dirs.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+    <div class="fr-schritt"><b>${schritt}</b>${step}<span class="ibs">${ic("ok", "Übernehmen", `id="frGo" class="ib on" ${front.start && front.pts.length ? "" : "disabled"}`)}${ic("zurueck", "Letzten Punkt weg", `id="frUndoPt" ${front.start ? "" : "disabled"}`)}${ic("x", "Neu anfangen", `id="frReset" ${front.start ? "" : "disabled"}`)}</span></div>
+    ${last ? `<div class="fr-letzt"><i style="background:${CHG_FARBE[lp.richtung] || CHG_FARBE.grau}"></i><span>${esc(RICHT_TXT[lp.richtung] || "")}</span><span class="ibs">${lp.richtung==="ru" || lp.richtung==="ua" ? ic("tausch", "Seite umkehren", 'id="frFlip"') : ""}${ic("muell", "Letzte Änderung rückgängig", 'id="frUndo" class="ib rot"')}</span></div>` : ""}`;
   o.querySelectorAll("[data-fm]").forEach(b=>b.onclick = ()=>{ frontMode = b.dataset.fm; renderOpts(); });
-  $("fEb").onchange = e=>{ frontEbene = e.target.value; front = {start:null, pts:[]}; ensureFrontEdge(); updateDraft(); renderOpts(); };
+  o.querySelectorAll("[data-eb]").forEach(b=>b.onclick = ()=>{ frontEbene = b.dataset.eb; front = {start:null, pts:[]}; ensureFrontEdge(); updateDraft(); renderOpts(); });
   $("fDt").onchange = e=>{ frontDatum = e.target.value || frontDatum; };
   $("fNm").oninput = e=>{ frontMeta.name = e.target.value; };
   $("fDir").oninput = e=>{ frontMeta.direktion = e.target.value; };
-  $("fGr").onchange = e=>{ frontMeta.gruppe = e.target.value; };
-  $("fGrNew").onclick = ()=>{ const g = newGroup(); frontMeta.gruppe = g.id; renderOpts(); renderList(); setTimeout(()=>{ const i = $("list").querySelector(`[data-gname="${g.id}"]`); if(i){ i.focus(); i.select(); } }, 30); };
   $("frGo").onclick = finishFront;
   $("frUndoPt").onclick = ()=>{ if(front.pts.length) front.pts.pop(); else front.start = null; updateDraft(); renderOpts(); };
   $("frReset").onclick = ()=>{ front = {start:null, pts:[]}; updateDraft(); renderOpts(); };
   if(last){
-    $("frFlip").onclick = ()=>{ const p = last.change.properties; p.richtung = p.richtung==="ru" ? "ua" : p.richtung==="ua" ? "ru" : p.richtung; impChange(); renderOpts(); };
+    if($("frFlip")) $("frFlip").onclick = ()=>{ lp.richtung = lp.richtung==="ru" ? "ua" : "ru"; impChange(); renderOpts(); };
     $("frUndo").onclick = ()=>{ const oi = ops.lastIndexOf("f"); if(oi >= 0) ops.splice(oi, 1); histBtns(); K.undoFrontEdit(undoStack.pop()); impChange(); renderOpts(); toast("Änderung rückgängig gemacht"); };
   }
 }
@@ -1043,8 +1068,8 @@ function panelZustand(){ document.body.classList.toggle("ed-auf", tool !== "sele
   /* Kopf des Menüs zeigt, worum es gerade geht: Werkzeug, Auswahl oder Ebenen */
   const akt = document.querySelector("#tools [data-t].on"), ed = document.body.classList.contains("ed-auf") && !document.body.classList.contains("ed-liste");
   $("pIco").innerHTML = (akt ? akt : ed ? document.querySelector('#spalte [data-t="select"]') : $("ebenenBtn")).querySelector("svg").outerHTML; }
-const menuAuf = ()=>document.body.classList.remove("p-ein");
-$("pKopf").onclick = ()=>document.body.classList.toggle("p-ein");
+const menuAuf = ()=>document.body.classList.remove("p-ein"), menuZu = ()=>document.body.classList.add("p-ein");
+$("pKopf").onclick = ()=>{ document.body.classList.toggle("p-ein"); if(tool === "bild") placeFrame(); };
 function renderOpts(){
   const o = $("opts"); setTimeout(panelZustand, 0);
   if(tool==="front"){ frontOpts(o); return; }
@@ -1112,6 +1137,7 @@ function select(el, fly, quiet){
   if(!sel && vx && vx.kind === "el") vx = null;
   vxDraw(); highlight(); renderList();
   if(!quiet) renderOpts();
+  if(!sel && !quiet && tool === "select" && !listeAuf && !vx && !chgE) menuZu();
   if(fly && sel){
     const c = sel.typ==="symbol" ? [sel.koordinaten] : sel.koordinaten;
     if(c.length===1) map.flyTo({center:c[0], zoom:Math.max(map.getZoom(),10), duration:900});
@@ -1235,7 +1261,7 @@ function chgWaehlen(e){
   const kand = K.changes(d).filter(f=>K.istNeu(f.properties) && punktIn(pt, chgRing(f)));
   if(!kand.length){ if(chgE){ chgE = null; chgMarkieren(); } return false; }
   kand.sort((a,b)=>K.changeArea(a) - K.changeArea(b));
-  sel = null; vx = null; vxDraw(); highlight(); chgE = kand[0]; chgMarkieren(); renderOpts(); renderList();
+  sel = null; vx = null; vxDraw(); highlight(); chgE = kand[0]; chgMarkieren(); menuAuf(); renderOpts(); renderList();
   return true;
 }
 function chgMarkieren(){
@@ -1245,7 +1271,7 @@ function chgMarkieren(){
     map.setFilter("ed-chg-sel", ["==",["get","cid"], chgE ? (chgE.properties.cid || "__none") : "__none"]);
   }catch(e){}
 }
-const RICHT_TXT = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grauzone"};
+const RICHT_TXT = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grauzone", frei:"Von Russland geräumt"};
 function chgOpts(o){
   const p = chgE.properties, grp = K.gruppen(K.importData()), g = grp.find(x=>x.id === p.gruppe);
   o.innerHTML = `<div class="eyebrow"><span>Änderung · ${esc((p.datum||"").split("-").reverse().join("."))}</span></div>
@@ -1270,7 +1296,7 @@ function frontWaehlen(e){
   const kand = d.features.filter(f=>f.properties.art === "flaeche" && f.geometry && f.geometry.type === "Polygon" && ["russian-terr","gray-zone","ukraine-terr"].includes(f.properties.ebene) && drin(f.geometry.coordinates[0]));
   if(!kand.length) return false;
   kand.sort((a,b)=>K.areaKm2(a.geometry.coordinates[0]) - K.areaKm2(b.geometry.coordinates[0]));
-  sel = null; highlight(); vx = {kind:"front", f:kand[0], i:null, add:null, klickAt:Date.now()}; vxDraw(); renderOpts(); renderList();
+  sel = null; highlight(); vx = {kind:"front", f:kand[0], i:null, add:null, klickAt:Date.now()}; vxDraw(); menuAuf(); renderOpts(); renderList();
   if(!vxSichtbar()) toast("Näher heranzoomen, dann erscheinen die Punkte der Frontlinie.");
   return true;
 }
@@ -1296,7 +1322,7 @@ function chgRender(){
   const grp = K.gruppen(d), neu = undoStack.map(u=>u.change).filter(Boolean);
   const auswahl = (cur)=>`<option value="">Keine Gruppe</option>${grp.map(g=>`<option value="${esc(g.id)}" ${g.id===cur?"selected":""}>${esc(g.name)}</option>`).join("")}<option value="__neu">+ Neue Gruppe …</option>`;
   b.innerHTML = (neu.length ? `<div class="hint">Neue Änderungen seit dem letzten Veröffentlichen:</div>` + neu.map((c,i)=>{ const p = c.properties;
-      return `<div class="chg-row"><div class="k"><i style="background:${p.richtung==="ua"?"#2f7fe0":p.richtung==="grau"?"#d6d6d6":"#d8344a"}"></i>${esc(RICHTUNG[p.richtung]||"")} · ${(K.changeArea(c)).toFixed(1).replace(".",",")} km² · ${esc(p.datum||"")}</div>
+      return `<div class="chg-row"><div class="k"><i style="background:${p.richtung==="ua"?"#2f7fe0":p.richtung==="grau"?"#d6d6d6":p.richtung==="frei"?"#5a5a5f":"#d8344a"}"></i>${esc(RICHTUNG[p.richtung]||"")} · ${(K.changeArea(c)).toFixed(1).replace(".",",")} km² · ${esc(p.datum||"")}</div>
         <input class="f" data-cn="${i}" placeholder="Name, z. B. Vorstoß bei Myrnohrad" maxlength="60" value="${esc(p.name||"")}">
         <select class="f" data-cg="${i}">${auswahl(p.gruppe||"")}</select></div>`; }).join("")
     : `<div class="hint">Noch keine neue Änderung. Zeichne sie zuerst mit dem Werkzeug <b>Änderung</b>, dann ordnest du sie hier einer Gruppe zu.</div><button class="btn sm" id="chgTool">Werkzeug „Änderung“ öffnen</button>`)
@@ -1324,7 +1350,7 @@ function logHTML(d){
   let html = "", mon = "";
   for(const f of all){ const p = f.properties, m = (p.datum||"").slice(0,7);
     if(m !== mon){ mon = m; const dt = new Date(m + "-01T12:00:00"); html += `<div class="log-mon">${isNaN(dt) ? "Ohne Datum" : dt.toLocaleDateString("de-DE",{month:"long", year:"numeric"})}</div>`; }
-    const col = p.richtung==="ua" ? "#2f7fe0" : p.richtung==="grau" ? "#d6d6d6" : "#d8344a", neu = K.istNeu(p);
+    const col = p.richtung==="ua" ? "#2f7fe0" : p.richtung==="grau" ? "#d6d6d6" : p.richtung==="frei" ? "#5a5a5f" : "#d8344a", neu = K.istNeu(p);
     html += `<div class="log-row${p.alt ? " alt" : ""}"><i style="background:${col}"></i><button class="log-n" data-flieg="${esc(p.cid)}">${esc(p.name || RICHT_TXT[p.richtung] || "Änderung")}<small>${esc((p.datum||"").split("-").reverse().join("."))} · ${K.changeArea(f).toFixed(1).replace(".",",")} km²${neu ? " · neu" : p.alt ? " · veraltet" : ""}</small></button><button class="btn sm" data-alt="${esc(p.cid)}">${p.alt ? "Wieder neu" : "Veralten"}</button></div>`;
   }
   return html;

@@ -33,7 +33,7 @@
     const d = await fetch("import/lage.geojson", {cache:"no-cache"}).then(r=>r.json());
     const liste = (d.features || []).filter(f=>f.properties && f.properties.art === "aenderung" && f.geometry && !f.properties.alt).map(f=>{
       const p = f.properties, r = SEITE[p.richtung] ? p.richtung : "grau";
-      return {cid:cid(f), r, d:p.datum || "", gruppe:p.gruppe || "", name:p.name || SEITE[r], dir:p.direktion ? (/richtung/i.test(p.direktion) ? p.direktion : p.direktion + "-Richtung") : "",
+      return {cid:cid(f), r, d:p.datum || "", gruppe:p.gruppe || "", name:p.name || (p.richtung === "frei" ? "Von Russland geräumt" : SEITE[r]), dir:p.direktion ? (/richtung/i.test(p.direktion) ? p.direktion : p.direktion + "-Richtung") : "",
         km2:polys(f.geometry).reduce((t,q)=>t + flaeche(q[0]), 0)}; }).sort((a,b)=>b.d.localeCompare(a.d));
     return {meta:d.meta || {}, liste, daten:d};
   }
