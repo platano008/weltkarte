@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612071957">
-<link rel="stylesheet" href="verwaltung.css?v=202612071957">
+<link rel="stylesheet" href="style.css?v=202612072000">
+<link rel="stylesheet" href="verwaltung.css?v=202612072000">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612071957"></script>
-<script src="karte.js?v=202612071957"></script>
+<script defer src="glas.js?v=202612072000"></script>
+<script src="karte.js?v=202612072000"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -266,7 +266,7 @@ body:not(.ed-auf) .panel .mehr{display:block}
 .p-inhalt .ptbar{position:static;transform:none;width:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0 10px;margin:0;background:none!important;border:0!important;box-shadow:none}
 .p-inhalt .ptbar[hidden]{display:none}
 .p-inhalt .ptbar .vb-t{flex:1 0 100%;font-size:11px;color:var(--muted)}
-.p-inhalt .ptbar button{min-height:32px;padding:0 10px;border:0!important;border-radius:999px!important;background:#1c1c1f;font-size:12px}
+.p-inhalt .ptbar button{min-height:32px;padding:0 9px;gap:5px;border:0!important;border-radius:999px!important;background:#1c1c1f;font-size:12px}
 .p-inhalt .ptbar #vOk{background:#fff;color:#09090a;margin-left:auto}
 .p-inhalt .ptbar .vw{padding:0 4px}
 /* Reiter im Bild-Menü */
@@ -1047,7 +1047,7 @@ function finishFront(){
   frontMeta.name = "";
   impChange(); updateDraft(); renderOpts(); renderList();
   const gewollt = frontMode === "vor" ? "groesser" : "kleiner", wurde = u.change.properties.richtung === ({ "russian-terr":"ru", "ukraine-terr":"ua", "gray-zone":"grau" })[front && frontEbene] ? "groesser" : "kleiner";
-  if(gewollt !== wurde) toast("Achtung: Die Fläche ist " + (wurde === "groesser" ? "größer" : "kleiner") + " geworden. Eingetragen als " + RICHTUNG[u.change.properties.richtung] + ". Falls falsch: oben links zurück.");
+  if(gewollt !== wurde) toast("Achtung: Die Fläche ist " + (wurde === "groesser" ? "größer" : "kleiner") + " geworden. Eingetragen als " + RICHTUNG[u.change.properties.richtung] + ". Falls falsch: im Menü unten löschen.");
   else toast("Änderung eingetragen: " + RICHTUNG[u.change.properties.richtung]);
 }
 function frontOpts(o){
@@ -1109,7 +1109,7 @@ function renderOpts(){
   if(!sel && chgE){ chgOpts(o); return; }
   if(!sel){ o.innerHTML = vxFelder(); vxFelderVerbinden(); return; }
   const el = sel;
-  o.innerHTML = vxFelder() + (el.typ==="symbol" ? `<div class="grid2"><input class="f" id="fName" value="${esc(el.name)}" placeholder="Name" title="${esc(K.describe(el))}" aria-label="Name" maxlength="80"><input class="f" id="fZus" value="${esc(el.zusatz)}" placeholder="Kürzel am Symbol" aria-label="Kürzel am Symbol" maxlength="20"></div>` + symbolFields(el, true, false)
+  o.innerHTML = vxFelder() + (el.typ==="symbol" ? `<div class="grid2"><input class="f" id="fName" value="${esc(el.name)}" placeholder="Name" title="${esc(K.describe(el))}" aria-label="Name" maxlength="80"><input class="f" id="fZus" value="${esc(el.zusatz)}" placeholder="Kürzel" title="Kürzel am Symbol" aria-label="Kürzel am Symbol" maxlength="20"></div>` + symbolFields(el, true, false)
       : `<input class="f" id="fName" value="${esc(el.name)}" placeholder="${esc(K.describe(el))}" aria-label="Name" maxlength="80">` + swatches(K.farbe(el.farbe)))
     + `${el.typ==="linie"||el.typ==="pfeil" ? stilWahl(el.stil) : ""}
     <textarea class="f" id="fText" rows="2" maxlength="2000" placeholder="Beschreibung" aria-label="Beschreibung">${esc(el.text)}</textarea>
