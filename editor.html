@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612071743">
-<link rel="stylesheet" href="verwaltung.css?v=202612071743">
+<link rel="stylesheet" href="style.css?v=202612071847">
+<link rel="stylesheet" href="verwaltung.css?v=202612071847">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612071743"></script>
-<script src="karte.js?v=202612071743"></script>
+<script defer src="glas.js?v=202612071847"></script>
+<script src="karte.js?v=202612071847"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -104,9 +104,6 @@ details.gh[open] summary{color:var(--fg)}
 .mehr{border-top:1px solid var(--line-2)}
 .mehr summary{padding:10px 12px;cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .mehr .imp{padding:0 12px 10px}
-.savebox{position:fixed;z-index:5;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:300px;display:grid;gap:8px;padding:12px;background:rgba(0,0,0,.97);border:1px solid var(--line-2)}
-.savebox .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.savebox .hint{font-size:11.5px}
 .sb-l{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-decoration:none}
 .hist{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));display:flex;gap:6px}
 .hist button{width:42px;height:42px;display:grid;place-items:center;background:rgba(0,0,0,.92);border:1px solid var(--line-2);color:var(--fg)}
@@ -125,8 +122,6 @@ details.gh[open] summary{color:var(--fg)}
 .medl button{width:28px;height:28px;border:1px solid var(--line-2);flex:none}
 @media (max-width:720px){
   .panel{max-height:44%;width:auto;bottom:calc(112px + env(safe-area-inset-bottom))}
-  .savebox{left:0;right:0;bottom:0;width:auto;border-left:0;border-right:0;border-bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-  .savebox .check,.savebox .hint,.sb-l{display:none}
   .switches{top:calc(max(12px,env(safe-area-inset-top)) + 50px)}
 }
 /* ----- Menü nur mit Werkzeug, Speichern-Menüs, Punkte bearbeiten ----- */
@@ -134,8 +129,6 @@ details.gh[open] summary{color:var(--fg)}
 body.ed-auf .panel .opts{display:flex}
 body.ed-liste .panel .mehr{display:block}
 .panel .opts:empty{display:none!important}
-.savebox{width:auto;display:flex;gap:8px;padding:8px}
-.savebox .btn{min-height:42px}
 .pkt{width:7px;height:7px;border-radius:50%;background:#ff5a6e;margin-left:6px;display:inline-block}
 .pop{position:fixed;z-index:9;left:max(16px,env(safe-area-inset-left));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px);width:320px;max-height:calc(100% - 110px);overflow-y:auto;display:grid;gap:9px;padding:14px;background:rgba(0,0,0,.98);border:1px solid var(--line-2);box-shadow:0 18px 50px rgba(0,0,0,.6)}
 .pop-k{display:flex;justify-content:space-between;align-items:center;font-size:15px}
@@ -156,8 +149,6 @@ body.ed-liste .panel .mehr{display:block}
 .seg2 button{padding:8px 4px;font-size:12.5px;font-weight:600;color:var(--muted)}
 .seg2 button.on{background:var(--volt);color:var(--ink)}
 @media (max-width:720px){
-  .savebox{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-  .savebox .btn{flex:1}
   .pop{left:8px;right:8px;width:auto;bottom:calc(66px + env(safe-area-inset-bottom))}
   .ptbar{top:auto;bottom:calc(70px + env(safe-area-inset-bottom));transform:none;width:auto;grid-template-columns:repeat(3,auto);right:8px}
   .vb-t{display:none}
@@ -172,7 +163,7 @@ body.ed-liste .panel .mehr{display:block}
 .log-n small{display:block;font-family:var(--mono);font-size:10px;color:#8d8d8d;letter-spacing:.06em}
 .log-row.alt .log-n{color:#9a9a9a}
 /* ===== Glas-Stil (wie die Tools auf der Karte): runde, leicht durchsichtige Leisten und Fenster ===== */
-.panel,.savebox,.pop,.ptbar,.card,.shot-in{border:1px solid transparent!important;border-radius:calc(var(--rund) * var(--ecke,1))!important;corner-shape:squircle;background:var(--glanz,linear-gradient(#0000,#0000)) padding-box,var(--glas-fl)!important;-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter);box-shadow:var(--glas-licht),0 18px 44px -22px rgba(0,0,0,.9)}
+.panel,.pop,.ptbar,.card,.shot-in{border:1px solid transparent!important;border-radius:calc(var(--rund) * var(--ecke,1))!important;corner-shape:squircle;background:var(--glanz,linear-gradient(#0000,#0000)) padding-box,var(--glas-fl)!important;-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter);box-shadow:var(--glas-licht),0 18px 44px -22px rgba(0,0,0,.9)}
 .panel{overflow:hidden auto}
 .card{border-top:1px solid var(--rand)!important}
 .hist button,.pop-x{border:1px solid transparent!important;border-radius:999px!important;background:var(--glas-fl)!important;-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter)}
@@ -186,21 +177,19 @@ body.ed-liste .panel .mehr{display:block}
 .mehr{border-top-color:rgba(255,255,255,.08)!important}
 .maplibregl-ctrl-group{border:1px solid transparent!important;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;background:var(--glas-fl)!important;-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter);overflow:hidden}
 .maplibregl-ctrl-group button+button{border-top-color:rgba(255,255,255,.08)!important}
-@media (max-width:720px){.savebox{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));border:1px solid var(--rand)!important}}
 /* ===== Werkzeugleiste: eine schwarze Lasche am linken Rand mit weichen Übergängen oben und unten, darin alle Knöpfe.
    Beim Drüberfahren wird der Knopf größer und die Lasche beult sich an dieser Stelle nach rechts aus.
    Nur Hintergründe und Verläufe, keine SVG-Filter – sieht in Safari, Chrome und Firefox gleich aus. ===== */
 @property --p{syntax:"<percentage>";inherits:true;initial-value:0%}
-.leiste{--lb:78px;--ring:46px;--sw:#09090a;position:fixed;z-index:7;left:0;top:50%;transform:translateY(-50%);width:var(--lb);display:flex;flex-direction:column;align-items:center;padding:12px 0;background:var(--sw);border-radius:0 30px 30px 0!important;box-shadow:12px 0 40px -18px rgba(0,0,0,.7)}
+.leiste{--lb:78px;--ring:46px;--sw:#09090a;position:relative;width:var(--lb);display:flex;flex-direction:column;align-items:center;padding:12px 0;background:var(--sw);border-radius:0 30px 30px 0!important;box-shadow:12px 0 40px -18px rgba(0,0,0,.7)}
 .leiste::before,.leiste::after{content:"";position:absolute;left:0;width:26px;height:26px;pointer-events:none}
 .leiste::before{top:-26px;background:radial-gradient(circle at 100% 0,transparent 25.5px,var(--sw) 26px)}
 .leiste::after{bottom:-26px;background:radial-gradient(circle at 100% 100%,transparent 25.5px,var(--sw) 26px)}
-.l-trenn{width:34px;height:1px;margin:8px 0;background:rgba(255,255,255,.14)}
 .l-tools{display:flex;flex-direction:column}
-.l-tools button,.l-rund{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:var(--lb);padding:6px 0;border:0;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.l-tools button{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:var(--lb);padding:6px 0;border:0;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* die Ausbeulung: ein schwarzes Stück hinter dem Knopf, das beim Drüberfahren rechts aus der Lasche herausfährt */
-.l-tools button::before,.l-rund::before{content:"";position:absolute;z-index:-1;left:0;top:1px;bottom:1px;right:0;background:var(--sw);border-radius:0 24px 24px 0!important;transition:right .45s cubic-bezier(.3,1.5,.5,1)}
-.l-tools button:hover::before,.l-tools button:focus-visible::before,.l-rund:hover::before{right:-14px}
+.l-tools button::before{content:"";position:absolute;z-index:-1;left:0;top:1px;bottom:1px;right:0;background:var(--sw);border-radius:0 24px 24px 0!important;transition:right .45s cubic-bezier(.3,1.5,.5,1)}
+.l-tools button:hover::before,.l-tools button:focus-visible::before{right:-14px}
 .l-tools button.on::before{right:-6px}
 .l-ring{--p:16%;position:relative;display:grid;place-items:center;width:var(--ring);height:var(--ring);border-radius:50%!important;background:#1b1b1e;transition:transform .5s cubic-bezier(.3,1.5,.5,1),--p .7s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .3s}
 .l-ring::before{content:"";position:absolute;inset:0;border-radius:50%!important;padding:3px;background:conic-gradient(var(--f) var(--p),rgba(255,255,255,.13) 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
@@ -210,53 +199,78 @@ body.ed-liste .panel .mehr{display:block}
 .l-tools button:hover .l-name,.l-tools button.on .l-name{color:#fff}
 .l-tools button:hover .l-name{transform:translateX(5px)}
 .l-tools button.on .l-ring{--p:100%;background:#2a2a2f;box-shadow:0 0 18px -4px var(--f)}
-.l-rund{padding:8px 0;justify-content:center}
-.l-rund > svg{width:40px;height:40px;padding:10px;border-radius:50%!important;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .5s cubic-bezier(.3,1.5,.5,1),background .2s,color .2s}
-.l-rund:hover > svg{transform:translateX(5px) scale(1.12);background:rgba(255,255,255,.08)}
-body.ed-liste #ebenenBtn > svg{background:#fff;color:var(--sw)}
 .leiste :focus-visible{outline:2px solid #fff;outline-offset:2px}
-.panel{left:96px}
-@media (min-width:721px){.savebox{left:96px}}
-@media (max-height:780px) and (min-width:721px){.leiste{--ring:40px;gap:14px}.l-tools{padding:8px 0}.l-tools button{padding:4px 0;gap:4px}.l-name{font-size:9px}.l-rund{padding:4px 0}.l-trenn{margin:5px 0}}
+.panel{left:110px}
+@media (max-height:780px) and (min-width:721px){.leiste{--ring:40px}.l-tools button{padding:4px 0;gap:4px}.l-name{font-size:9px}}
 body:not(.ed-auf):not(.ed-liste) .panel{display:none}
-.savebox .status{align-self:center;max-width:230px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:720px){
   .leiste{--lb:58px;--ring:38px;gap:14px}
   .l-name{display:none}
   .l-tools button{padding:4px 0}
-  .l-rund{padding:4px 0}
-  .l-rund > svg{width:36px;height:36px;padding:8px}
-  .l-trenn{width:26px;margin:4px 0}
   .panel{left:calc(58px + 10px);right:8px}
-  .savebox .status{display:none}
 }
-@media (prefers-reduced-motion:reduce){.l-tools button::before,.l-rund::before,.l-ring,.l-rund > svg,.l-name{transition:none}}
+/* ===== Spalte am linken Rand: Zurück oben, Speichern unten, dazwischen Auswahl, Lasche und Ebenen ===== */
+.spalte{--k:46px;position:fixed;z-index:7;left:0;top:0;bottom:0;width:96px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:max(16px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom)) 16px;pointer-events:none}
+.spalte > *,.l-mitte > *{pointer-events:auto}
+.l-mitte{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-left:-16px}
+.l-mitte > .k-rund{margin-left:16px}
+.k-rund{position:relative;display:grid;place-items:center;width:var(--k,46px);height:var(--k,46px);padding:0;border:0;border-radius:50%!important;background:#09090a;color:#fff;cursor:pointer;box-shadow:0 6px 20px -8px rgba(0,0,0,.8);transition:transform .4s cubic-bezier(.3,1.5,.5,1),background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+.k-rund svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.k-rund:hover{transform:scale(1.1)}
+.k-rund.on,body.ed-liste #ebenenBtn,.k-karte[aria-expanded="true"]{background:#fff;color:#09090a}
+#lAktiv{box-shadow:0 0 0 2px var(--f),0 0 18px -4px var(--f)}
+#saveBtn .pkt{position:absolute;top:4px;right:4px;margin:0}
+.k-rund:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* zusammengeklappt: Lasche fährt nach links weg, die übrigen Knöpfe rücken zusammen; mit der Maus am Rand kommt alles zurück */
+.leiste{max-height:640px;transition:transform .45s cubic-bezier(.3,1.2,.4,1),max-height .45s cubic-bezier(.3,1.2,.4,1),opacity .3s,margin .45s}
+.spalte.zu:not(:hover):not(.offen) .leiste{transform:translateX(-110%);max-height:0;opacity:0;margin:-7px 0}
+.spalte:not(.zu) #lAktiv,.spalte.zu:hover #lAktiv,.spalte.offen #lAktiv{display:none}
+.k-karte{position:fixed;z-index:7;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top))}
+.hist{right:calc(max(16px,env(safe-area-inset-right)) + 56px)}
+.switches{position:fixed;z-index:8;left:auto;right:max(16px,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 56px);display:grid;gap:8px;justify-items:end}
+.switches[hidden]{display:none}
+body.pop-auf .panel{display:none}
+.pop{left:calc(max(16px,env(safe-area-inset-left)) + 62px);bottom:max(16px,env(safe-area-inset-bottom))}
+.pop .status{font-size:12px;color:var(--muted)}
+@media (max-width:720px){
+  .spalte{--k:40px;width:64px;padding-left:10px}
+  .l-mitte{margin-left:-10px;gap:10px}.l-mitte > .k-rund{margin-left:10px}
+  .pop{left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.l-tools button::before,.l-ring,.l-name,.leiste,.k-rund{transition:none}}
 </style>
 </head>
 <body>
 <div id="map"></div>
 <a class="mt-logo" id="mtLogo" href="https://www.maptiler.com" target="_blank" rel="noopener"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler logo"></a>
 
-<div class="switches">
+<button class="k-rund k-karte" id="kartenBtn" title="Kartenansicht" aria-label="Kartenansicht" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
+<div class="switches" id="switches" hidden>
   <div class="seg" id="base"></div>
   <div class="seg" id="view"><button data-v="globe">Globus</button><button data-v="flat" class="on">Flach</button></div>
 </div>
 
-<!-- Werkzeuge: schwarze Lasche am linken Rand (Form nur aus CSS) -->
-<nav class="leiste" id="leiste" aria-label="Werkzeuge">
-  <a class="l-rund" href="dashboard.html" title="Zurück zum Editor" aria-label="Zurück zum Editor"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
-  <span class="l-trenn" aria-hidden="true"></span>
-  <div class="l-tools" id="tools">
-    <button data-t="select" title="Auswahl" style="--f:#ffffff"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 3l14 8-6 2-2 6z"/></svg></span><span class="l-name">Auswahl</span></button>
-    <button data-t="symbol" title="Symbol" style="--f:#ff6a3d"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M3 6h18v12H3zM3 6l18 12M21 6L3 18"/></svg></span><span class="l-name">Symbol</span></button>
+<!-- Werkzeuge am linken Rand: Zurück oben, Auswahl, schwarze Lasche mit den Werkzeugen, Ebenen, Speichern unten.
+     Ist ein Werkzeug gewählt, fährt die Lasche nach links weg und Auswahl, gewähltes Werkzeug und Ebenen rücken zusammen;
+     mit der Maus am linken Rand kommt alles wieder. -->
+<nav class="spalte" id="spalte" aria-label="Werkzeuge">
+  <a class="k-rund" href="dashboard.html" title="Zurück zum Editor" aria-label="Zurück zum Editor"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <div class="l-mitte">
+    <button class="k-rund" data-t="select" title="Auswahl" aria-label="Auswahl"><svg viewBox="0 0 24 24"><path d="M6 3l13 8-6 2-2 7z"/></svg></button>
+    <div class="leiste" id="leiste"><div class="l-tools" id="tools">
+    <button data-t="symbol" data-art="nato" title="NATO-Zeichen" style="--f:#ff6a3d"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M3 6h18v12H3zM3 6l18 12M21 6L3 18"/></svg></span><span class="l-name">NATO</span></button>
+    <button data-t="symbol" data-art="bild" title="Eigene Symbole" style="--f:#ff9f1c"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15h11l3-3h2v3l-2 3H6zM9 15v-3h5l1 3M13 12l6-5"/></svg></span><span class="l-name">Eigene</span></button>
     <button data-t="linie" title="Linie" style="--f:#33d17a"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 18l6-8 5 4 7-9"/></svg></span><span class="l-name">Linie</span></button>
     <button data-t="pfeil" title="Pfeil" style="--f:#ffd60a"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 19L19 5M10 5h9v9"/></svg></span><span class="l-name">Pfeil</span></button>
     <button data-t="flaeche" title="Fläche" style="--f:#4aa3ff"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 7l9-4 8 7-3 10-12-2z"/></svg></span><span class="l-name">Fläche</span></button>
     <button data-t="front" title="Änderung" style="--f:#ff3b55"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 20V9l5 3 4-6 4 5 5-4v13z" opacity=".35" fill="currentColor"/><path d="M3 9l5 3 4-6 4 5 5-4"/></svg></span><span class="l-name">Änderung</span></button>
     <button data-t="bild" title="Bild" style="--f:#c08cff"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg></span><span class="l-name">Bild</span></button>
+    <button class="l-extra" id="chgBtn" title="Änderung hinzufügen" style="--f:#ff3b55"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M12 5v14M5 12h14"/></svg></span><span class="l-name">Neu</span></button>
+    </div></div>
+    <button class="k-rund" id="lAktiv" hidden aria-label="Werkzeuge zeigen"></button>
+    <button class="k-rund" id="ebenenBtn" title="Ebenen und Elemente" aria-label="Ebenen und Elemente"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
   </div>
-  <span class="l-trenn" aria-hidden="true"></span>
-  <button class="l-rund" id="ebenenBtn" title="Ebenen und Elemente" aria-label="Ebenen und Elemente"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+  <button class="k-rund" id="saveBtn" title="Speichern" aria-label="Speichern"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg><i class="pkt" id="savePkt" hidden></i></button>
 </nav>
 
 <section class="panel" id="panel">
@@ -272,13 +286,9 @@ body:not(.ed-auf):not(.ed-liste) .panel{display:none}
 <div class="card" id="card" hidden></div>
 <div class="toast" id="toast"></div>
 <div class="hist"><button id="undo" aria-label="Rückgängig" title="Rückgängig" disabled><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -3)"/></svg></button><button id="redo" aria-label="Wiederholen" title="Wiederholen" disabled><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12h2" transform="translate(0 -3)"/></svg></button></div>
-<section class="savebox" id="saveBox">
-  <div class="status" id="status">Lädt …</div>
-  <button class="btn" id="chgBtn">Änderung hinzufügen</button>
-  <button class="btn volt" id="saveBtn">Speichern<i class="pkt" id="savePkt" hidden></i></button>
-</section>
 <div class="pop" id="popChg" hidden><div class="pop-k"><b>Änderung hinzufügen</b><button class="pop-x" data-zu="popChg" aria-label="Schließen">✕</button></div><div id="chgBody"></div></div>
 <div class="pop" id="popSave" hidden><div class="pop-k"><b>Speichern</b><button class="pop-x" data-zu="popSave" aria-label="Schließen">✕</button></div>
+  <div class="status" id="status">Lädt …</div>
   <label class="lbl" for="standNote">Name des Updates</label>
   <input class="f" id="standNote" placeholder="z. B. Vorstoß bei Pokrowsk" maxlength="70">
   <label class="check"><input type="checkbox" id="standNew" checked> Als neues Update im Verlauf</label>
@@ -346,6 +356,7 @@ function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("on")
 /* ---------- map ---------- */
 $("base").innerHTML = Object.entries(K.STYLES).map(([k,s])=>`<button data-b="${k}" class="${k==="sat"?"on":""}">${s.name}</button>`).join("");
 $("base").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("base").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); map.setBase(b.dataset.b); });
+$("kartenBtn").onclick = ()=>{ const auf = $("switches").hidden; $("switches").hidden = !auf; $("kartenBtn").setAttribute("aria-expanded", auf); };
 $("view").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("view").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); map.setGlobe(b.dataset.v==="globe"); });
 
 /* Lagedaten-Ebenen (Import) */
@@ -718,11 +729,21 @@ function setTool(t, opt){
   front = t==="front" ? {start:null, pts:[]} : null; ensureFrontEdge();
   document.body.classList.toggle("drawing", DRAW.includes(t) || t==="symbol" || t==="front");
   $("frame").hidden = t!=="bild"; if(t==="bild") placeFrame();
-  $("tools").querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
+  toolsMarkieren(); spalteZu();
   if(t!=="select"){ vx = null; chgE = null; chgMarkieren(); select(null, false, true); }
   updateDraft(); renderOpts(); renderList();
 }
-$("tools").querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(b.dataset.t === "select" && tool === "select"){ listeAuf = !listeAuf; if(listeAuf) $("mehr").open = true; panelZustand(); return; } setTool(b.dataset.t); if(b.dataset.t === "select"){ listeAuf = true; $("mehr").open = true; panelZustand(); } });
+/* Werkzeugknöpfe: NATO und eigene Symbole sind dasselbe Werkzeug, nur mit anderer Art */
+function toolsMarkieren(){ document.querySelectorAll("#spalte [data-t]").forEach(b=>b.classList.toggle("on", b.dataset.t===tool && (!b.dataset.art || (b.dataset.art === "bild") === !!prefs.bild)));
+  const akt = document.querySelector("#tools [data-t].on"), la = $("lAktiv"); la.hidden = !akt;
+  if(akt){ la.innerHTML = akt.querySelector("svg").outerHTML; la.title = akt.title; la.style.setProperty("--f", akt.style.getPropertyValue("--f")); } }
+let spalteGenutzt = false;
+function spalteZu(){ if(spalteGenutzt) $("spalte").classList.add("zu"); }
+$("lAktiv").onclick = ()=>$("spalte").classList.toggle("offen");
+$("spalte").addEventListener("mouseleave", ()=>$("spalte").classList.remove("offen"));
+document.querySelectorAll("#spalte [data-t]").forEach(b=>b.addEventListener("click", ()=>{ spalteGenutzt = true; $("spalte").classList.remove("offen");
+  if(b.dataset.art) prefs.bild = b.dataset.art === "bild" ? (prefs.bild || "panzer") : ""; }, true));
+document.querySelectorAll("#spalte [data-t]").forEach(b=>b.onclick=()=>{ if(b.dataset.t === "select" && tool === "select"){ listeAuf = !listeAuf; if(listeAuf) $("mehr").open = true; panelZustand(); return; } setTool(b.dataset.t); if(b.dataset.t === "select"){ listeAuf = true; $("mehr").open = true; panelZustand(); } });
 
 function finishDraft(){
   if(!draft) return;
@@ -760,7 +781,7 @@ function symbolFields(s){
 }
 function wireSymbolFields(s, onChange){
   const o = $("opts");
-  o.querySelectorAll("[data-art]").forEach(b=>b.onclick=()=>{ s.bild = b.dataset.art === "bild" ? (s.bild || "panzer") : ""; onChange(true); });
+  o.querySelectorAll("[data-art]").forEach(b=>b.onclick=()=>{ s.bild = b.dataset.art === "bild" ? (s.bild || "panzer") : ""; onChange(true); toolsMarkieren(); });
   o.querySelectorAll("[data-bild]").forEach(b=>b.onclick=()=>{ s.bild = b.dataset.bild; onChange(true); });
   o.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{ s.seite=b.dataset.side; onChange(true); });
   if($("fUnit")) $("fUnit").onchange = e=>{ s.einheit=e.target.value; onChange(); };
@@ -1259,7 +1280,7 @@ function chgRender(){
     if(v) c.properties.gruppe = v; else delete c.properties.gruppe; impChange(); chgRender(); toast(v ? "Änderung der Gruppe zugeordnet" : "Gruppe entfernt"); });
   $("chgNext").onchange = ()=>{ let v = $("chgNext").value; if(v === "__neu"){ const g = gruppeNeu(); v = g ? g.id : ""; } frontMeta.gruppe = v; chgRender(); };
   $("chgGNeu").onclick = ()=>{ const g = gruppeNeu($("chgGName").value); if(g){ frontMeta.gruppe = g.id; chgRender(); toast("Gruppe erstellt"); } };
-  if($("chgTool")) $("chgTool").onclick = ()=>{ $("popChg").hidden = true; setTool("front"); };
+  if($("chgTool")) $("chgTool").onclick = ()=>{ popAuf(null); setTool("front"); };
   b.querySelectorAll("[data-alt]").forEach(x=>x.onclick = ()=>{ const f = K.changes(d).find(c=>c.properties.cid === x.dataset.alt); if(!f) return;
     if(f.properties.alt) delete f.properties.alt; else f.properties.alt = true; impChange(); chgRender(); });
   b.querySelectorAll("[data-flieg]").forEach(x=>x.onclick = ()=>{ const f = K.changes(d).find(c=>c.properties.cid === x.dataset.flieg); if(!f) return;
@@ -1278,9 +1299,10 @@ function logHTML(d){
   }
   return html;
 }
-function popAuf(id){ ["popChg","popSave"].forEach(x=>{ $(x).hidden = x !== id ? true : !$(x).hidden; }); if(id === "popChg" && !$("popChg").hidden) chgRender(); }
+function popAuf(id){ ["popChg","popSave"].forEach(x=>{ $(x).hidden = x !== id ? true : !$(x).hidden; }); if(id === "popChg" && !$("popChg").hidden) chgRender();
+  document.body.classList.toggle("pop-auf", !$("popChg").hidden || !$("popSave").hidden); }
 $("chgBtn").onclick = ()=>popAuf("popChg"); $("saveBtn").onclick = ()=>popAuf("popSave");
-document.querySelectorAll("[data-zu]").forEach(b=>b.onclick = ()=>{ $(b.dataset.zu).hidden = true; });
+document.querySelectorAll("[data-zu]").forEach(b=>b.onclick = ()=>{ $(b.dataset.zu).hidden = true; document.body.classList.toggle("pop-auf", !$("popChg").hidden || !$("popSave").hidden); });
 </script>
 </body>
 </html>
