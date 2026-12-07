@@ -122,7 +122,10 @@ def parallelogramm(x0, y0, x1, y1, links_dreh, neigung=SCHRAEG):
     return p if links_dreh else p[::-1]
 
 def umbauen(f, breite):
-    upm = f["head"].unitsPerEm; cs = f["CFF "].cff.topDictIndex[0].CharStrings
+    upm = f["head"].unitsPerEm; top = f["CFF "].cff.topDictIndex[0]; cs = top.CharStrings
+    # Die Stifte unten schreiben die volle Breite in jedes Zeichen; dann müssen die Basiswerte 0 sein,
+    # sonst lesen manche Systeme (z. B. Windows) viel zu breite Zeichen und die Schrift läuft weit auseinander.
+    for p in ([top.Private] if not hasattr(top, "FDArray") else [fd.Private for fd in top.FDArray]): p.nominalWidthX = 0; p.defaultWidthX = 0
     for name in list(cs.keys()):
         alt = cs[name]; rec = RecordingPen(); alt.draw(rec)
         rec.value = [(op, tuple((x * breite, y) for x, y in args)) for op, args in rec.value]

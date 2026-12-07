@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612071900">
-<link rel="stylesheet" href="verwaltung.css?v=202612071900">
+<link rel="stylesheet" href="style.css?v=202612071911">
+<link rel="stylesheet" href="verwaltung.css?v=202612071911">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612071900"></script>
-<script src="karte.js?v=202612071900"></script>
+<script defer src="glas.js?v=202612071911"></script>
+<script src="karte.js?v=202612071911"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -171,10 +171,16 @@ body.ed-liste .panel .mehr{display:block}
 /* ===== Linke Spalte: kleine schwarze Rundknöpfe; Zurück oben, Speichern unten, dazwischen Auswahl, Werkzeuglasche, Ebenen.
    Nach der Werkzeugwahl fährt die Lasche nach links weg, Auswahl, gewähltes Werkzeug und Ebenen rücken zusammen;
    mit der Maus am linken Rand (am Handy: Tipp aufs Werkzeug) kommt alles zurück. ===== */
-.spalte{--k:34px;--sw:#09090a;position:fixed;z-index:7;left:0;top:0;bottom:0;width:64px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) 0 max(14px,env(safe-area-inset-bottom)) 12px;pointer-events:none}
-.spalte > *,.l-mitte > *{pointer-events:auto}
-.l-mitte{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-left:-12px}
+.spalte{--k:34px;--sw:#09090a;position:fixed;z-index:7;left:0;top:0;bottom:0;width:64px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:max(14px,env(safe-area-inset-top)) 0 max(14px,env(safe-area-inset-bottom)) 12px;pointer-events:none}
+.spalte > *:not(.sp),.l-mitte > *{pointer-events:auto}
+/* Abstandhalter: ausgeklappt sitzen Auswahl, Lasche und Ebenen in der Mitte, eingeklappt rücken Auswahl und Ebenen an Zurück bzw. Speichern */
+.sp{flex:1 1 0;min-height:0;transition:flex-grow .45s cubic-bezier(.25,.8,.25,1)}
+.sp-i{flex-grow:0}
+.spalte.zu:not(.offen) .sp-a{flex-grow:0}
+.spalte.zu:not(.offen) .sp-i{flex-grow:1}
+.l-mitte{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;margin-left:-12px}
 .l-mitte > .k-rund{margin-left:12px}
+.spalte.zu:not(.offen) .l-mitte{min-height:34vh}   /* Fläche, über der die Lasche wieder herauskommt */
 .k-rund{position:relative;display:grid;place-items:center;width:var(--k,34px);height:var(--k,34px);padding:0;border:0;border-radius:50%!important;background:#09090a;color:#fff;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.8);transition:transform .3s cubic-bezier(.25,.8,.25,1),background .2s,color .2s;-webkit-tap-highlight-color:transparent}
 .k-rund svg,.l-tools svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .k-rund:hover{transform:scale(1.08)}
@@ -195,8 +201,8 @@ body.ed-liste .panel .mehr{display:block}
 .l-tools button:hover .l-ring{transform:translateX(3px)}
 .l-tools button.on .l-ring{background:#fff;color:#09090a;transform:translateX(3px)}
 .l-name{display:none}
-.spalte.zu:not(:hover):not(.offen) .leiste{transform:translateX(-110%);max-height:0;opacity:0;margin:-6px 0}
-.spalte:not(.zu) #lAktiv,.spalte.zu:hover #lAktiv,.spalte.offen #lAktiv{display:none}
+.spalte.zu:not(.offen) .leiste{transform:translateX(-110%);max-height:0;opacity:0}
+.spalte:not(.zu) #lAktiv,.spalte.offen #lAktiv{display:none}
 #lAktiv{background:#fff;color:#09090a}
 /* ===== Oben rechts: Rückgängig, Wiederholen, Kartenansicht – alles schwarz ===== */
 .k-karte{position:fixed;z-index:7;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top))}
@@ -209,6 +215,7 @@ body.ed-liste .panel .mehr{display:block}
 .switches .seg button{border:0!important}
 .switches .seg button.on{background:#fff!important;color:#09090a!important}
 .maplibregl-ctrl-top-right{top:calc(max(14px,env(safe-area-inset-top)) + 44px)}
+body.karten-auf .maplibregl-ctrl-top-right{top:calc(max(14px,env(safe-area-inset-top)) + 128px)}
 .maplibregl-ctrl-group{border:0!important;border-radius:17px!important;background:#09090a!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none!important}
 .maplibregl-ctrl-group button{width:34px;height:34px}
 .maplibregl-ctrl-group button+button{border-top:0!important}
@@ -221,7 +228,14 @@ body.ed-liste .panel .mehr{display:block}
 .p-zu{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%!important;background:#1c1c1f;color:#fff;cursor:pointer}
 .p-zu svg{transition:transform .3s}
 body.p-ein .p-zu svg{transform:rotate(180deg)}
-.p-inhalt{overflow-y:auto;overscroll-behavior:contain;padding:0 14px 14px}
+.p-inhalt{overflow:hidden auto;overscroll-behavior:contain;padding:0 14px 14px;font-size:13px}
+.p-inhalt .f,.pop .f{font-size:13px;padding:7px 10px}
+.p-inhalt .btn,.pop .btn{min-height:34px;font-size:13px;padding:0 12px}
+.p-inhalt .sides button,.p-inhalt .seg2 button{font-size:11.5px;padding:7px 2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-inhalt .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.p-inhalt .check{font-size:12.5px}
+.p-inhalt .lbl,.pop .lbl{font-size:9.5px;letter-spacing:.08em;margin-bottom:4px}
+.pop{width:300px;overflow:hidden auto;font-size:13px}
 .p-inhalt .opts{gap:10px}
 body.p-ein .panel{transform:translateY(calc(100% - 40px))}
 body.pop-auf .panel{display:none}
@@ -237,8 +251,8 @@ body:not(.ed-auf) .panel .mehr{display:block}
 .pop{left:calc(max(14px,env(safe-area-inset-left)) + 50px);bottom:max(14px,env(safe-area-inset-bottom))}
 .pop .status{font-size:12px;color:var(--muted)}
 @media (max-width:720px){
-  .spalte{width:54px;padding-left:10px}
-  .l-mitte{margin-left:-10px;gap:10px}.l-mitte > .k-rund{margin-left:10px}
+  .spalte{width:54px;padding-left:10px;gap:8px}
+  .l-mitte{margin-left:-10px}.l-mitte > .k-rund{margin-left:10px}
   .panel{left:58px;right:8px;width:auto;max-height:52vh}
   .pop{left:8px;right:8px;bottom:calc(54px + env(safe-area-inset-bottom))}
 }
@@ -256,25 +270,29 @@ body:not(.ed-auf) .panel .mehr{display:block}
 </div>
 
 <!-- Werkzeuge am linken Rand: Zurück oben, Auswahl, schwarze Lasche mit den Werkzeugen, Ebenen, Speichern unten.
-     Ist ein Werkzeug gewählt, fährt die Lasche nach links weg und Auswahl, gewähltes Werkzeug und Ebenen rücken zusammen;
-     mit der Maus am linken Rand kommt alles wieder. -->
+     Ist ein Werkzeug gewählt, fährt die Lasche nach links weg, Auswahl rückt nach oben zu Zurück, Ebenen nach unten zu Speichern,
+     in der Mitte bleibt das gewählte Werkzeug; mit der Maus an der Stelle der Lasche kommt alles wieder. -->
 <nav class="spalte" id="spalte" aria-label="Werkzeuge">
   <a class="k-rund" href="dashboard.html" title="Zurück zum Editor" aria-label="Zurück zum Editor"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
-  <div class="l-mitte">
-    <button class="k-rund" data-t="select" title="Auswahl" aria-label="Auswahl"><svg viewBox="0 0 24 24"><path d="M6 3l13 8-6 2-2 7z"/></svg></button>
+  <i class="sp sp-a"></i>
+  <button class="k-rund" data-t="select" title="Auswahl" aria-label="Auswahl"><svg viewBox="0 0 24 24"><path d="M6 3l13 8-6 2-2 7z"/></svg></button>
+  <i class="sp sp-i"></i>
+  <div class="l-mitte" id="lMitte">
     <div class="leiste" id="leiste"><div class="l-tools" id="tools">
-    <button data-t="symbol" data-art="nato" title="NATO-Zeichen" style="--f:#ff6a3d"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M3 6h18v12H3zM3 6l18 12M21 6L3 18"/></svg></span><span class="l-name">NATO</span></button>
-    <button data-t="symbol" data-art="bild" title="Eigene Symbole" style="--f:#ff9f1c"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15h11l3-3h2v3l-2 3H6zM9 15v-3h5l1 3M13 12l6-5"/></svg></span><span class="l-name">Eigene</span></button>
-    <button data-t="linie" title="Linie" style="--f:#33d17a"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 18l6-8 5 4 7-9"/></svg></span><span class="l-name">Linie</span></button>
-    <button data-t="pfeil" title="Pfeil" style="--f:#ffd60a"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 19L19 5M10 5h9v9"/></svg></span><span class="l-name">Pfeil</span></button>
-    <button data-t="flaeche" title="Fläche" style="--f:#4aa3ff"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 7l9-4 8 7-3 10-12-2z"/></svg></span><span class="l-name">Fläche</span></button>
-    <button data-t="front" title="Änderung" style="--f:#ff3b55"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 20V9l5 3 4-6 4 5 5-4v13z" opacity=".35" fill="currentColor"/><path d="M3 9l5 3 4-6 4 5 5-4"/></svg></span><span class="l-name">Änderung</span></button>
-    <button data-t="bild" title="Bild" style="--f:#c08cff"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg></span><span class="l-name">Bild</span></button>
-    <button class="l-extra" id="chgBtn" title="Änderung hinzufügen" style="--f:#ff3b55"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M12 5v14M5 12h14"/></svg></span><span class="l-name">Neu</span></button>
+    <button data-t="symbol" data-art="nato" title="NATO-Zeichen"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M3 6h18v12H3zM3 6l18 12M21 6L3 18"/></svg></span><span class="l-name">NATO</span></button>
+    <button data-t="symbol" data-art="bild" title="Eigene Symbole"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15h11l3-3h2v3l-2 3H6zM9 15v-3h5l1 3M13 12l6-5"/></svg></span><span class="l-name">Eigene</span></button>
+    <button data-t="linie" title="Linie"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 18l6-8 5 4 7-9"/></svg></span><span class="l-name">Linie</span></button>
+    <button data-t="pfeil" title="Pfeil"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 19L19 5M10 5h9v9"/></svg></span><span class="l-name">Pfeil</span></button>
+    <button data-t="flaeche" title="Fläche"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 7l9-4 8 7-3 10-12-2z"/></svg></span><span class="l-name">Fläche</span></button>
+    <button data-t="front" title="Änderung"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 20V9l5 3 4-6 4 5 5-4v13z" opacity=".35" fill="currentColor"/><path d="M3 9l5 3 4-6 4 5 5-4"/></svg></span><span class="l-name">Änderung</span></button>
+    <button data-t="bild" title="Bild"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg></span><span class="l-name">Bild</span></button>
+    <button class="l-extra" id="chgBtn" title="Änderung hinzufügen"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M12 5v14M5 12h14"/></svg></span><span class="l-name">Neu</span></button>
     </div></div>
     <button class="k-rund" id="lAktiv" hidden aria-label="Werkzeuge zeigen"></button>
-    <button class="k-rund" id="ebenenBtn" title="Ebenen und Elemente" aria-label="Ebenen und Elemente"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
   </div>
+  <i class="sp sp-i"></i>
+  <button class="k-rund" id="ebenenBtn" title="Ebenen und Elemente" aria-label="Ebenen und Elemente"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+  <i class="sp sp-a"></i>
   <button class="k-rund" id="saveBtn" title="Speichern" aria-label="Speichern"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg><i class="pkt" id="savePkt" hidden></i></button>
 </nav>
 
@@ -301,7 +319,6 @@ body:not(.ed-auf) .panel .mehr{display:block}
   <label class="check"><input type="checkbox" id="standNew" checked> Als neues Update im Verlauf</label>
   <div class="hint" id="standHint"></div>
   <div class="row two"><button class="btn" id="draftSave">Entwurf speichern</button><button class="btn volt" id="save" disabled>Veröffentlichen</button></div>
-  <div class="hint">Entwurf: nur für dich, die Website bleibt wie sie ist. Veröffentlichen: sofort für alle sichtbar.</div>
   <a class="sb-l" href="karte.html" target="_blank" rel="noopener">Ansicht öffnen</a>
   <details class="gh" id="ghBox">
     <summary>GitHub-Schlüssel</summary>
@@ -363,7 +380,7 @@ function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("on")
 /* ---------- map ---------- */
 $("base").innerHTML = Object.entries(K.STYLES).map(([k,s])=>`<button data-b="${k}" class="${k==="sat"?"on":""}">${s.name}</button>`).join("");
 $("base").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("base").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); map.setBase(b.dataset.b); });
-$("kartenBtn").onclick = ()=>{ const auf = $("switches").hidden; $("switches").hidden = !auf; $("kartenBtn").setAttribute("aria-expanded", auf); };
+$("kartenBtn").onclick = ()=>{ const auf = $("switches").hidden; $("switches").hidden = !auf; $("kartenBtn").setAttribute("aria-expanded", auf); document.body.classList.toggle("karten-auf", auf); };
 $("view").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("view").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); map.setGlobe(b.dataset.v==="globe"); });
 
 /* Lagedaten-Ebenen (Import) */
@@ -743,10 +760,11 @@ function setTool(t, opt){
 /* Werkzeugknöpfe: NATO und eigene Symbole sind dasselbe Werkzeug, nur mit anderer Art */
 function toolsMarkieren(){ document.querySelectorAll("#spalte [data-t]").forEach(b=>b.classList.toggle("on", b.dataset.t===tool && (!b.dataset.art || (b.dataset.art === "bild") === !!prefs.bild)));
   const akt = document.querySelector("#tools [data-t].on"), la = $("lAktiv"); la.hidden = !akt;
-  if(akt){ la.innerHTML = akt.querySelector("svg").outerHTML; la.title = akt.title; la.style.setProperty("--f", akt.style.getPropertyValue("--f")); } }
+  if(akt){ la.innerHTML = akt.querySelector("svg").outerHTML; la.title = akt.title; } }
 let spalteGenutzt = false;
 function spalteZu(){ if(spalteGenutzt) $("spalte").classList.add("zu"); }
 $("lAktiv").onclick = ()=>$("spalte").classList.toggle("offen");
+$("lMitte").addEventListener("mouseenter", ()=>$("spalte").classList.add("offen"));
 $("spalte").addEventListener("mouseleave", ()=>$("spalte").classList.remove("offen"));
 document.querySelectorAll("#spalte [data-t]").forEach(b=>b.addEventListener("click", ()=>{ spalteGenutzt = true; $("spalte").classList.remove("offen");
   if(b.dataset.art) prefs.bild = b.dataset.art === "bild" ? (prefs.bild || "panzer") : ""; }, true));
@@ -780,9 +798,9 @@ const IC = {ok:'<path d="M5 12l5 5 9-10"/>', zurueck:'<path d="M9 7L4 12l5 5M4 1
 const ic = (k, title, attrs = "")=>`<button ${/class=/.test(attrs) ? "" : 'class="ib"'} ${attrs} title="${title}" aria-label="${title}"><svg viewBox="0 0 24 24">${IC[k]}</svg></button>`;
 const stilWahl = cur=>`<div class="ibs">${ic("voll", "Durchgezogen", `data-st="durchgezogen" class="ib ${cur!=="gestrichelt"?"on":""}"`)}${ic("strich", "Gestrichelt", `data-st="gestrichelt" class="ib ${cur==="gestrichelt"?"on":""}"`)}</div>`;
 function swatches(cur){ return `<div class="swatches">${COLORS.map(([c,n])=>`<button data-c="${c}" class="${c===cur?"on":""}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join("")}</div>`; }
-function symbolFields(s){
+function symbolFields(s, mitArt = true){
   const an = "background:var(--volt);color:var(--ink)";
-  return `<div><div class="sides" style="grid-template-columns:1fr 1fr"><button data-art="nato" style="${s.bild?"":an}">NATO-Zeichen</button><button data-art="bild" style="${s.bild?an:""}">Bildsymbol</button></div></div>
+  return `${mitArt ? `<div><div class="sides" style="grid-template-columns:1fr 1fr"><button data-art="nato" style="${s.bild?"":an}">NATO-Zeichen</button><button data-art="bild" style="${s.bild?an:""}">Bildsymbol</button></div></div>` : ""}
   <div><div class="sides">${Object.entries(K.SIDES).map(([k,v])=>`<button data-side="${k}" class="${s.seite===k?"on":""}" style="${s.seite===k?`background:${v.color}`:""}">${v.short}</button>`).join("")}</div></div>
   ${s.bild ? `<div class="bgrid">${Object.entries(K.BILDER).map(([k,v])=>`<button data-bild="${k}" class="${s.bild===k?"on":""}">${K.symbolSVG({bild:k,seite:s.seite},26).svg}${v.name}</button>`).join("")}</div>
   <div class="row"><label class="check"><input type="checkbox" id="fPlan" ${s.geplant?"checked":""}> Vermutet</label></div>` : `<div class="grid2">
@@ -1032,7 +1050,7 @@ function renderOpts(){
   if(tool==="front"){ frontOpts(o); return; }
   if(tool==="bild"){ shotOpts(o); return; }
   if(tool==="symbol"){
-    o.innerHTML = symbolFields(prefs);
+    o.innerHTML = symbolFields(prefs, false);
     wireSymbolFields(prefs, full=>{ savePrefs(); if(full) renderOpts(); else $("pv").innerHTML = K.symbolSVG(prefs,34).svg; });
     return;
   }
@@ -1259,8 +1277,8 @@ function frontWaehlen(e){
 /* Felder für den gewählten Punkt */
 function vxFelder(){
   if(!vx) return "";
-  const kopf = vx.kind === "front" ? `<div class="eyebrow"><span>Frontlinie bearbeiten</span></div><div class="hint">Punkte ziehen, um die Linie zu korrigieren. Für einen neuen Vorstoß oder Rückgewinn mit Fläche und Datum besser das Werkzeug „Änderung“ nehmen.</div>` : "";
-  if(vx.i == null) return kopf + `<div class="hint">${vx.add ? "Stelle gewählt: rechts <b>Punkt hinzufügen</b>." : "Punkt ziehen zum Verschieben, antippen zum Ändern. Auf die Linie tippen, um dort einen Punkt einzufügen."}</div>`;
+  const kopf = vx.kind === "front" ? `<div class="eyebrow"><span>Frontlinie</span></div>` : "";
+  if(vx.i == null) return kopf;
   const q = vxPts()[vx.i];
   return kopf + `<div class="eyebrow"><span>Punkt ${vx.i + 1} von ${vxN()}</span></div>
     <div class="grid2"><div><label class="lbl" for="vLat">Breite</label><input class="f" id="vLat" type="number" step="0.00001" value="${q[1]}"></div><div><label class="lbl" for="vLng">Länge</label><input class="f" id="vLng" type="number" step="0.00001" value="${q[0]}"></div></div>`;
