@@ -1595,32 +1595,27 @@ async function exportGainVideo(map, f, o = {}){
   const P = ll=>{ const q = m.project(ll); return [q.x*2, q.y*2]; };
   /* kleine Ukraine-Karte für die Ecke, einmal gezeichnet */
   const KB = [22, 44.2, 40.4, 52.5], KW = Math.round((fmt === "9:16" ? 300 : 380)*u), kks = KW/((KB[2]-KB[0])*Math.cos(48.3*Math.PI/180));
-  /* Wappen (vereinfacht) als Bild vorzeichnen: Ukraine blauer Schild mit goldenem Dreizack, Russland roter Schild mit goldenem Doppeladler */
-  const wappenBild = art=>{ const c = document.createElement("canvas"); c.width = 200; c.height = 240; const x = c.getContext("2d");
-    const schild = new Path2D("M10 10H190V120Q190 200 100 232Q10 200 10 120Z");
-    x.fillStyle = art === "ua" ? "#0b5cc4" : "#c8202f"; x.fill(schild); x.lineWidth = 10; x.strokeStyle = "#f2c230"; x.stroke(schild);
-    x.fillStyle = "#f2c230";
-    if(art === "ua"){ x.translate(100, 118); x.beginPath();
-      x.moveTo(0, -88); x.lineTo(9, -66); x.lineTo(9, 52); x.lineTo(-9, 52); x.lineTo(-9, -66); x.closePath();                                  // Mittelspitze
-      [-1, 1].forEach(sg=>{ x.moveTo(sg*52, -64); x.lineTo(sg*62, -44); x.lineTo(sg*62, 40); x.lineTo(sg*44, 52); x.lineTo(sg*44, -44); x.closePath(); });  // Seitenzinken
-      x.rect(-62, 52, 124, 16); x.moveTo(-9, 68); x.lineTo(0, 92); x.lineTo(9, 68); x.closePath(); x.fill(); }
-    else { x.translate(100, 120); x.beginPath();
-      x.ellipse(0, 6, 22, 40, 0, 0, Math.PI*2);                                                                                                 // Rumpf
-      [-1, 1].forEach(sg=>{ x.moveTo(sg*14, -14); x.lineTo(sg*80, -70); x.lineTo(sg*72, -40); x.lineTo(sg*84, -36); x.lineTo(sg*70, -10); x.lineTo(sg*80, 0); x.lineTo(sg*56, 18); x.lineTo(sg*18, 14); x.closePath();  // Flügel
-        x.moveTo(sg*8, -30); x.lineTo(sg*30, -62); x.lineTo(sg*44, -60); x.lineTo(sg*38, -50); x.lineTo(sg*20, -36); x.closePath(); });           // Köpfe
-      x.moveTo(-6, -72); x.lineTo(0, -88); x.lineTo(6, -72); x.closePath(); x.rect(-14, -72, 28, 8);                                                // Krone
-      x.moveTo(-20, 40); x.lineTo(0, 86); x.lineTo(20, 40); x.closePath(); x.fill();                                                              // Schwanz
-      x.fillStyle = "#c8202f"; x.beginPath(); x.ellipse(0, 6, 11, 18, 0, 0, Math.PI*2); x.fill(); }
-    return c; };
-  const WAPPEN = {ua:wappenBild("ua"), ru:wappenBild("ru")};
-  /* Standort im Bild suchen: bei der Kamera nach dem Kippen gut sichtbar, nicht am Rand */
-  m.jumpTo(camAt(6)); await settle(8000);
-  const imBildBereich = q=>{ const p = P(q); return p[0] > W*0.12 && p[0] < W*0.7 && p[1] > H*0.3 && p[1] < H*0.85; };
-  const findeOrt = (test, winkel)=>{ for(const kk of [1.8, 2.4, 3, 3.8]) for(let dw = 0; dw <= 180; dw += 15) for(const sg of dw ? [1, -1] : [1]){
-      const a = (winkel + sg*dw)*Math.PI/180, q = [C[0] + Math.cos(a)*rad*kk, C[1] + Math.sin(a)*rad*kk*kx]; if(test(q) && imBildBereich(q)) return q; } return null; };
-  const blauPolys = flaechen(q=>gvIsBlau(q.fuellung)), dirW = Math.atan2(dir[1], dir[0])*180/Math.PI;
-  const ruSeite = ua ? dirW + 180 : dirW, uaSeite = ruSeite + 180;
-  const wappenOrte = [["ru", findeOrt(q=>gvInPolys(q, besetzt) && !gvInPolys(q, gain), ruSeite + 50)], ["ua", findeOrt(q=>gvInPolys(q, blauPolys) && !gvInPolys(q, besetzt), uaSeite - 30)]].filter(w=>w[1]);
+  /* Wappen der Streitkräfte (Ukraine, Russland): liegen flach auf ihrer Fläche und sind beim Sturzflug von oben zu sehen */
+  const ladeBild = src=>new Promise(res=>{ const i = new Image(); i.onload = ()=>res(i); i.onerror = ()=>res(null); i.src = src; });
+  const WAPPEN = {ua:await ladeBild("bild/wappen-ua.webp"), ru:await ladeBild("bild/wappen-ru.webp")};
+  /* Ort für die Wappen: ein paar Bildbreiten neben dem Gewinn, mitten in der eigenen Fläche (Russland auf der Angreiferseite) */
+  const blauPolys = flaechen(q=>gvIsBlau(q.fuellung)), dirW = Math.atan2(dir[1], dir[0])*180/Math.PI, ruSeite = ua ? dirW + 180 : dirW;
+  const wappenOrt = (test, winkel)=>{ for(const k of [7, 8.5, 10, 12]) for(let dw = 0; dw <= 180; dw += 15) for(const sg of dw ? [1, -1] : [1]){
+      const a = (winkel + sg*dw)*Math.PI/180, q = [C[0] + Math.cos(a)*vw*k, C[1] + Math.sin(a)*vw*k*kx]; if(test(q)) return q; } return null; };
+  const wappenFlach = [["ru", wappenOrt(q=>gvInPolys(q, besetzt) && !gvInPolys(q, gain), ruSeite)], ["ua", wappenOrt(q=>gvInPolys(q, blauPolys) && !gvInPolys(q, besetzt), ruSeite + 180)]]
+    .filter(([art, q])=>q && WAPPEN[art]);
+  /* Lage im Großen für den Sturzflug: ganze Flächen und Fronten, vereinfacht (in Bildnähe übernimmt die genaue Darstellung) */
+  const grob = r=>{ const o = []; let l = null; r.forEach(q=>{ if(!l || Math.abs(q[0]-l[0]) + Math.abs(q[1]-l[1]) > 0.004){ o.push(q); l = q; } }); return o; };
+  const fernRot = besetzt.map(pl=>pl.map(grob).filter(r=>r.length > 2)).filter(pl=>pl.length), fernBlau = blauPolys.map(pl=>pl.map(grob).filter(r=>r.length > 2)).filter(pl=>pl.length);
+  const fernUA = uaFront.map(grob).filter(z=>z.length > 1), fernRU = (()=>{
+    const key = (a, b)=>{ const p = a[0].toFixed(5) + "," + a[1].toFixed(5), q = b[0].toFixed(5) + "," + b[1].toFixed(5); return p < q ? p + "|" + q : q + "|" + p; };
+    const zahl = new Map(); besetzt.forEach(pl=>pl.forEach(r=>{ for(let i=1;i<r.length;i++){ const k = key(r[i-1], r[i]); zahl.set(k, (zahl.get(k)||0) + 1); } }));
+    const nah = new Set(); blauPolys.forEach(pl=>pl[0].forEach(([x, y])=>nah.add(Math.round(x*5) + "," + Math.round(y*5))));
+    const istNah = ([x, y])=>{ const gx = Math.round(x*5), gy = Math.round(y*5); for(let a=-2;a<=2;a++) for(let b=-2;b<=2;b++) if(nah.has((gx+a) + "," + (gy+b))) return true; return false; };
+    const out = []; besetzt.forEach(pl=>pl.forEach(r=>{ let zug = [];
+      for(let i=1;i<=r.length;i++){ const a = r[i-1], b = r[i % r.length], gut = i < r.length && zahl.get(key(a, b)) === 1 && istNah(a);
+        if(gut){ if(!zug.length) zug.push(a); zug.push(b); } else if(zug.length){ out.push(zug); zug = []; } } }));
+    return out.map(grob).filter(z=>z.length > 1); })();
   const kleinPunkt = ([lg, la])=>[(lg - KB[0])*Math.cos(48.3*Math.PI/180)*kks + 10*u, (KB[3] - la)*kks + 10*u];
   const karteKlein = document.createElement("canvas"); karteKlein.width = KW + 20*u; karteKlein.height = Math.round((KB[3]-KB[1])*kks + 20*u);
   { const k = karteKlein.getContext("2d"), zug = polys=>{ k.beginPath(); polys.forEach(pl=>pl.forEach(r=>{ let l = null; r.forEach((q, i)=>{ if(i && l && Math.abs(q[0]-l[0]) + Math.abs(q[1]-l[1]) < 0.03) return; const s = kleinPunkt(q); l = q; i ? k.lineTo(s[0], s[1]) : k.moveTo(s[0], s[1]); }); k.closePath(); })); };
@@ -1658,6 +1653,25 @@ async function exportGainVideo(map, f, o = {}){
       tg.globalCompositeOperation = "source-atop"; raster(tg, B, gstep, linie, 1.2*u);
       g.globalCompositeOperation = "multiply"; g.globalAlpha = da; g.drawImage(tcv, 0, 0);
       g.globalCompositeOperation = "screen"; g.globalAlpha = hell*da; g.drawImage(tcv, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; };
+    /* beim Sturzflug: Wappen flach auf dem Boden, weich und durchscheinend, dreht sich mit der Karte */
+    const wf = ph(t, -3.1, -1.9)*(1 - ph(t, 0.2, 1.8));
+    if(wf > 0) wappenFlach.forEach(([art, q])=>{ const bild = WAPPEN[art], S = vw*(art === "ua" ? 7 : 8.5), hS = S*bild.height/bild.width*kx;
+      const tl = P([q[0] - S/2, q[1] + hS/2]), tr = P([q[0] + S/2, q[1] + hS/2]), bl = P([q[0] - S/2, q[1] - hS/2]);
+      if(![tl, tr, bl].every(v=>isFinite(v[0]) && isFinite(v[1]))) return;
+      g.save(); g.setTransform((tr[0]-tl[0])/bild.width, (tr[1]-tl[1])/bild.width, (bl[0]-tl[0])/bild.height, (bl[1]-tl[1])/bild.height, tl[0], tl[1]);
+      g.filter = `blur(${2.5*u}px)`; g.globalAlpha = .42*wf; g.drawImage(bild, 0, 0); g.restore(); });
+    /* beim Sturzflug: ganze Lage schon von weit oben, rote und blaue Fläche mit leuchtender Front; blendet aus, wenn die genaue Darstellung kommt */
+    const fa = ph(t, -3.0, -2.0)*(1 - da);
+    if(fa > 0.01){ const ex = (sb.getEast()-sb.getWest())*0.3, ey = (sb.getNorth()-sb.getSouth())*0.3, BB = [sb.getWest()-ex, sb.getSouth()-ey, sb.getEast()+ex, sb.getNorth()+ey];
+      const zuschnitt = polys=>polys.map(pl=>pl.map(r=>gvClip(r, BB)).filter(r=>r.length > 2)).filter(pl=>pl.length), rot = zuschnitt(fernRot), blau = zuschnitt(fernBlau);
+      g.save(); g.globalAlpha = fa; g.lineJoin = "round";
+      if(blau.length){ pfad(g, blau); g.fillStyle = "rgba(60,125,235,.2)"; g.fill("evenodd"); }
+      if(rot.length){ pfad(g, rot); g.fillStyle = "rgba(205,28,42,.3)"; g.fill("evenodd"); }
+      g.shadowBlur = 12*u; g.lineWidth = 1.8*u;
+      const linie = (zuege, farbe, hell)=>{ g.shadowColor = rgba(farbe, 1); g.strokeStyle = rgba(hell, .9); g.beginPath();
+        zuege.forEach(z=>{ let an = false; z.forEach(q=>{ if(q[0] < BB[0] || q[0] > BB[2] || q[1] < BB[1] || q[1] > BB[3]){ an = false; return; } const v = P(q); an ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1]); an = true; }); }); g.stroke(); };
+      linie(fernUA, [50,130,255], [130,190,255]); linie(fernRU, [255,45,60], [255,140,150]);
+      g.restore(); }
     /* ukrainisch gehaltene Flächen blau, Grauzone hell, besetztes Gebiet rot (vor dem Gewinn ohne bzw. mit dieser Fläche) */
     if(blauB.length) toenen(()=>blauB.forEach(pl=>{ pfad(tg, [pl]); tg.fill("evenodd"); }), "rgb(125,165,235)", "rgba(120,175,255,.35)", .12);
     if(grauB.length && da > 0){ g.save(); g.globalAlpha = da; pfad(g, grauB); g.fillStyle = "rgba(225,228,232,.16)"; g.fill("evenodd"); g.clip("evenodd"); g.strokeStyle = "rgba(235,238,242,.22)"; g.lineWidth = 1.4*u; g.beginPath();
@@ -1670,25 +1684,15 @@ async function exportGainVideo(map, f, o = {}){
     /* Raster über allem: fein und grob, von oben gesehen deutlicher */
     g.globalAlpha = da; raster(g, B, gstep, `rgba(255,255,255,${.05 + .03*(1-sinP)})`, 1*u); raster(g, B, gstep*4, `rgba(255,255,255,${.1 + .12*(1-sinP)})`, 1.4*u); g.globalAlpha = 1;
     /* Fronten als Leuchtwände: unten kräftig, nach oben ausblendend; russische Front rot, ukrainische blau */
-    const leuchtwand = (linien, farbe)=>{ if(auf <= 0 || !linien.length) return;
+    const leuchtwand = (linien, farbe)=>{ if(da <= 0 || !linien.length) return;
       const zuege = linien.map(z=>{ const fuss = z.map(P); return {fuss, hoch:z.map((q,i)=>wandH*PM(q, fuss[i])*sinP*auf)}; }), N = 7;
-      for(let k=0;k<N;k++){ const a0 = k/N, a1 = (k+1)/N; g.beginPath();
+      if(auf > 0) for(let k=0;k<N;k++){ const a0 = k/N, a1 = (k+1)/N; g.beginPath();
         zuege.forEach(({fuss, hoch})=>{ for(let i=1;i<fuss.length;i++){ g.moveTo(fuss[i-1][0], fuss[i-1][1] - hoch[i-1]*a0); g.lineTo(fuss[i][0], fuss[i][1] - hoch[i]*a0);
           g.lineTo(fuss[i][0], fuss[i][1] - hoch[i]*a1); g.lineTo(fuss[i-1][0], fuss[i-1][1] - hoch[i-1]*a1); g.closePath(); } });
         g.fillStyle = rgba(farbe, 0.42*Math.pow(1 - a0, 1.6)*auf); g.fill(); }
-      g.save(); g.lineJoin = "round"; g.shadowColor = rgba(farbe, 1); g.shadowBlur = 16*u; g.strokeStyle = rgba(farbe.map(c=>Math.min(255, c + 90)), .95*auf); g.lineWidth = 2.2*u;
+      g.save(); g.lineJoin = "round"; g.shadowColor = rgba(farbe, 1); g.shadowBlur = 16*u; g.strokeStyle = rgba(farbe.map(c=>Math.min(255, c + 90)), .95*Math.max(auf, da)); g.lineWidth = 2.2*u;
       g.beginPath(); zuege.forEach(({fuss})=>fuss.forEach((s,i)=>i ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1]))); g.stroke(); g.restore(); };
     leuchtwand(imBild(uaKante), [50,130,255]); leuchtwand(wandB, [255,45,60]);
-    /* Wappen stehen aufrecht im Gelände: wachsen aus dem Boden, mit Pfosten, Bodenschein und etwas Tiefe */
-    const wa = ph(t, 3.0, 4.0);
-    if(wa > 0) wappenOrte.slice().sort((a, b)=>P(a[1])[1] - P(b[1])[1]).forEach(([art, q])=>{ const s0 = P(q); if(s0[0] < -200*u || s0[0] > W + 200*u || s0[1] < H*0.1 || s0[1] > H*1.1) return;
-      const pm = PM(q, s0), hh = Math.min(H*0.24, Math.max(H*0.09, wandH*3.6*pm*(0.5 + 0.5*sinP))), bw = hh*200/240, pf = hh*0.45, col = art === "ua" ? [50,130,255] : [255,45,60];
-      const hoch = smooth(wa), y0 = s0[1] - (pf + hh)*hoch;
-      g.save(); g.globalAlpha = wa; const gr = g.createRadialGradient(s0[0], s0[1], 0, s0[0], s0[1], bw*0.9); gr.addColorStop(0, rgba(col, .55)); gr.addColorStop(1, rgba(col, 0));
-      g.fillStyle = gr; g.beginPath(); g.ellipse(s0[0], s0[1], bw*0.9, bw*0.9*Math.max(0.25, Math.cos(cam.pitch*Math.PI/180)), 0, 0, Math.PI*2); g.fill();
-      g.fillStyle = "rgba(220,225,232,.85)"; g.fillRect(s0[0] - 1.5*u, y0 + hh*0.9, 3*u, s0[1] - (y0 + hh*0.9));
-      g.globalAlpha = wa*0.6; g.filter = "brightness(.35)"; g.drawImage(WAPPEN[art], s0[0] - bw/2 + bw*0.05, y0 + hh*0.03, bw, hh*hoch);   // Tiefe
-      g.filter = "none"; g.globalAlpha = wa; g.shadowColor = rgba(col, .8); g.shadowBlur = 18*u; g.drawImage(WAPPEN[art], s0[0] - bw/2, y0, bw, hh*hoch); g.restore(); });
     /* das neue Gebiet: erst weiß markiert, dann breitet sich die Farbe weich von der Pfeilspitze aus */
     const weiss = ph(t, 2.8, 3.8);
     if(weiss > 0){ const sp = P(A1), r = Math.hypot(W, H)*0.55*ease(fuell), rand = Math.max(40*u, r*0.35);
