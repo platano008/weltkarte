@@ -10,7 +10,8 @@
     "ru": 0,
     "ua": 0,
     "grau": 0
-   }
+   },
+   "cids": []
   },
   {
    "id": "2026-11-07T1802",
@@ -22,7 +23,12 @@
     "ru": 14.2,
     "ua": 0,
     "grau": 0
-   }
+   },
+   "cids": [
+    "c10ccdis",
+    "c1ljelj6",
+    "c17h00ln"
+   ]
   },
   {
    "id": "2026-11-16T1439",
@@ -34,7 +40,8 @@
     "ru": 8.1,
     "ua": 0,
     "grau": 0
-   }
+   },
+   "cids": []
   },
   {
    "id": "2026-12-01T1506",
@@ -46,7 +53,16 @@
     "ru": 56.7,
     "ua": 22.2,
     "grau": 0
-   }
+   },
+   "cids": [
+    "c1qgw9fm",
+    "c1f0squ3",
+    "c1bapydr",
+    "cmwazbiufush2",
+    "cmwb04cbj34mr",
+    "cmwizhzs3pd42",
+    "cmx4tyeeo8an8"
+   ]
   },
   {
    "id": "2026-12-02T0757",
@@ -58,7 +74,17 @@
     "ru": 5.8,
     "ua": 4.5,
     "grau": 0
-   }
+   },
+   "cids": [
+    "cmx5u196d3c23",
+    "cmx5u1i45gesf",
+    "cmx5u1os9duw6",
+    "cmx5u1y4iw3uk",
+    "cmx5u22lm42bn",
+    "cmx5u2as3po4x",
+    "cmx5u2gpxo3yx",
+    "cmx5u2jyodoni"
+   ]
   }
  ]
 }

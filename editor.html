@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612081135">
-<link rel="stylesheet" href="verwaltung.css?v=202612081135">
+<link rel="stylesheet" href="style.css?v=202612101234">
+<link rel="stylesheet" href="verwaltung.css?v=202612101234">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612081135"></script>
-<script src="karte.js?v=202612081135"></script>
+<script defer src="glas.js?v=202612101234"></script>
+<script src="karte.js?v=202612101234"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -148,11 +148,26 @@ body.ed-liste .panel .mehr{display:block}
   .vb-t{display:none}
   .panel{bottom:calc(66px + env(safe-area-inset-bottom))}
 }
-.chg-log{max-height:280px;overflow:auto;display:grid;gap:2px;margin-top:4px}
-.log-mon{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8d8d8d;padding:10px 2px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
-.log-row{display:flex;align-items:center;gap:8px;padding:5px 2px}
-.log-row i{width:10px;height:10px;flex:none}
-.log-row.alt i{opacity:.35}
+/* Log: Updates als aufklappbare Blöcke, darin jede Änderung als Zeile mit Farbstreifen */
+#logBody{overflow:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}
+.log{display:grid;gap:8px}
+.log-up{border-radius:12px!important;background:#141416}
+.log-up.entwurf{box-shadow:inset 0 0 0 1px rgba(255,184,0,.45)}
+.log-up summary{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;cursor:pointer;list-style:none}
+.log-up summary::-webkit-details-marker{display:none}
+.log-kopf{display:grid;gap:2px;min-width:0;flex:1}
+.log-kopf b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-kopf small{font-size:11px;color:var(--muted)}
+.log-kopf em{justify-self:start;border-radius:999px!important;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#09090a;background:#ffb800;padding:1px 6px;border-radius:999px}
+.log-sum{display:grid;gap:2px;justify-items:end;flex:none}
+.log-sum span{font-size:11px;font-weight:600;color:var(--c)}
+.log-row{display:flex;align-items:center;gap:6px;margin:0 6px 6px;padding:5px 5px 5px 10px;border-radius:8px!important;background:#0b0b0c;box-shadow:inset 3px 0 0 var(--c)}
+.log-row.alt{opacity:.5}
+.log-row .ib{width:28px;height:28px;flex:none}
+.log-n{flex:1;min-width:0;display:grid;gap:1px;text-align:left;background:none;border:0;padding:0;color:#fff;font:inherit;cursor:pointer}
+.log-n b{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-n small{font-size:11px;color:var(--muted)}
+.log-n:hover b{text-decoration:underline}
 .log-n{flex:1;min-width:0;text-align:left;border:0;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer;padding:0}
 .log-n small{display:block;font-family:var(--mono);font-size:10px;color:#8d8d8d;letter-spacing:.06em}
 .log-row.alt .log-n{color:#9a9a9a}
@@ -313,6 +328,7 @@ body:not(.ed-auf) .panel .mehr{display:block}
   </div>
   <i class="sp sp-i"></i>
   <button class="k-rund" id="ebenenBtn" title="Ebenen und Elemente" aria-label="Ebenen und Elemente"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+  <button class="k-rund" id="logBtn" title="Log: alle Gewinne und Verluste" aria-label="Log: alle Gewinne und Verluste"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
   <i class="sp sp-a"></i>
   <button class="k-rund" id="saveBtn" title="Speichern" aria-label="Speichern"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg><i class="pkt" id="savePkt" hidden></i></button>
 </nav>
@@ -340,6 +356,7 @@ body:not(.ed-auf) .panel .mehr{display:block}
 <div class="toast" id="toast"></div>
 <div class="hist"><button id="undo" aria-label="Rückgängig" title="Rückgängig" disabled><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -3)"/></svg></button><button id="redo" aria-label="Wiederholen" title="Wiederholen" disabled><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12h2" transform="translate(0 -3)"/></svg></button></div>
 <div class="pop" id="popChg" hidden><div class="pop-k"><b>Änderung hinzufügen</b><button class="pop-x" data-zu="popChg" aria-label="Schließen">✕</button></div><div id="chgBody"></div></div>
+<div class="pop" id="popLog" hidden><div class="pop-k"><b>Log</b><button class="pop-x" data-zu="popLog" aria-label="Schließen">✕</button></div><div id="logBody"></div></div>
 <div class="pop" id="popSave" hidden><div class="pop-k"><b>Speichern</b><button class="pop-x" data-zu="popSave" aria-label="Schließen">✕</button></div>
   <div class="status" id="status">Lädt …</div>
   <input class="f" id="standNote" placeholder="Name des Updates" aria-label="Name des Updates" maxlength="70">
@@ -622,10 +639,11 @@ $("save").onclick = async ()=>{
 
 /* ---------- Verlauf: jeder Speichervorgang legt einen Stand an (oder ersetzt den letzten) ---------- */
 const STAND_IDX = "archiv/index.json";
-let lastStand = null;
+let lastStand = null, staende = [];
 function standDefault(){
   fetch(STAND_IDX, {cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null).then(ix=>{
-    const l = ix && ix.staende && ix.staende[ix.staende.length-1]; lastStand = l || null;
+    staende = (ix && ix.staende) || []; if(!$("popLog").hidden) logRender();
+    const l = staende[staende.length-1]; lastStand = l || null;
     const old = !l || Date.now() - new Date(l.datum).getTime() > 3*3600e3;
     $("standNew").checked = old; standHint();
   });
@@ -647,19 +665,23 @@ async function saveStand(t){
   if(prev){ try{ const r = await ghGetPath(t, prev.datei); prevLage = r.text ? JSON.parse(r.text).lage : null; }catch(e){} }
   const snap = JSON.stringify({datum: now, lage, karte: DATA});
   const sum = K.standSummary(lage, prevLage);
+  /* fürs Log: welche Änderungen in diesem Update dazukamen (alle, die in keinem früheren Update stehen) */
+  K.ensureCids(lage);
+  const frueher = new Set(list.slice(0, neu ? list.length : list.length - 1).flatMap(x=>x.cids || []));
+  const cids = K.changes(lage).map(f=>f.properties.cid).filter(c=>!frueher.has(c));
   if(neu){
     const id = now.slice(0,16).replace(/:/g,""), datei = "archiv/" + id + ".json";
     await ghPutPath(t, datei, snap, null, "Verlauf: neuer Stand");
-    list.push({id, datum: now, titel: note, datei, sum});
+    list.push({id, datum: now, titel: note, datei, sum, cids});
   } else {
     const last = list[list.length-1], r = await ghGetPath(t, last.datei);
     await ghPutPath(t, last.datei, snap, r.sha, "Verlauf: Stand aktualisiert");
-    Object.assign(last, {datum: now, sum}); if(note) last.titel = note;
+    Object.assign(last, {datum: now, sum, cids}); if(note) last.titel = note;
   }
   const text = JSON.stringify(ix, null, 1) + "\n";
   try{ await ghPutPath(t, STAND_IDX, text, ixr.sha, "Verlauf aktualisiert"); }
   catch(e){ if(e.status===409 || e.status===422){ const r = await ghGetPath(t, STAND_IDX); await ghPutPath(t, STAND_IDX, text, r.sha, "Verlauf aktualisiert"); } else throw e; }
-  lastStand = list[list.length-1]; $("standNew").checked = false; $("standNote").value = ""; standHint();
+  staende = list; lastStand = list[list.length-1]; $("standNew").checked = false; $("standNote").value = ""; standHint();
 }
 standDefault();
 
@@ -812,7 +834,7 @@ function placeSymbol(ll){
 /* Symbole statt Text in den Menüs */
 const IC = {ok:'<path d="M5 12l5 5 9-10"/>', zurueck:'<path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-3" transform="translate(0 -3)"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
   stift:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>', muell:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', bild:'<path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15 9h.01"/>',
-  video:'<path d="M3 6h13v12H3zM16 10l5-3v10l-5-3"/>', tausch:'<path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>', link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', plus:'<path d="M12 5v14M5 12h14"/>', voll:'<path d="M4 12h16"/>', strich:'<path d="M3 12h4M10 12h4M17 12h4"/>'};
+  video:'<path d="M3 6h13v12H3zM16 10l5-3v10l-5-3"/>', tausch:'<path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>', auge:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', augeZu:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', plus:'<path d="M12 5v14M5 12h14"/>', voll:'<path d="M4 12h16"/>', strich:'<path d="M3 12h4M10 12h4M17 12h4"/>'};
 const ic = (k, title, attrs = "")=>`<button ${/class=/.test(attrs) ? "" : 'class="ib"'} ${attrs} title="${title}" aria-label="${title}"><svg viewBox="0 0 24 24">${IC[k]}</svg></button>`;
 const stilWahl = cur=>`<div class="ibs">${ic("voll", "Durchgezogen", `data-st="durchgezogen" class="ib ${cur!=="gestrichelt"?"on":""}"`)}${ic("strich", "Gestrichelt", `data-st="gestrichelt" class="ib ${cur==="gestrichelt"?"on":""}"`)}</div>`;
 function swatches(cur){ return `<div class="swatches">${COLORS.map(([c,n])=>`<button data-c="${c}" class="${c===cur?"on":""}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join("")}</div>`; }
@@ -1278,7 +1300,7 @@ function chgOpts(o){
     <button class="btn volt" id="cErw">Mit Front erweitern</button>
     <div class="hint">Zeichnet mit dem Front-Werkzeug weiter. Das Ergebnis wird eine <b>neue Änderung</b> mit gleichem Namen, gleicher Richtung und Gruppe.</div>
     <button class="btn" id="cAlt">Änderung veralten</button>
-    <div class="hint">Danach wird sie nicht mehr kräftig rot bzw. blau gezeigt, sondern wie das übrige Gebiet. Rückgängig: „Änderung hinzufügen“ → Log.</div>
+    <div class="hint">Danach wird sie nicht mehr kräftig rot bzw. blau gezeigt, sondern wie das übrige Gebiet. Rückgängig: im Log (linke Spalte) das Auge antippen.</div>
     <div class="row"><button class="btn sm" id="cFront">Frontlinie hier bearbeiten</button><button class="btn sm" id="cZu">Schließen</button></div>`;
   $("cNm").oninput = e=>{ const v = e.target.value.trim(); if(v) p.name = v; else delete p.name; impChange(); };
   $("cErw").onclick = ()=>{ frontMeta = {name:p.name||"", direktion:p.direktion||"", gruppe:p.gruppe||""}; frontMode = p.richtung === "ua" ? "zurueck" : "vor"; chgE = null; chgMarkieren(); setTool("front"); toast("Front-Werkzeug: an die Kante tippen und weiterzeichnen. Wird als neue Änderung gespeichert."); };
@@ -1325,8 +1347,7 @@ function chgRender(){
     : `<div class="hint">Noch keine neue Änderung. Zeichne sie zuerst mit dem Werkzeug <b>Änderung</b>, dann ordnest du sie hier einer Gruppe zu.</div><button class="btn sm" id="chgTool">Werkzeug „Änderung“ öffnen</button>`)
     + `<div class="eyebrow" style="margin-top:6px"><span>Gruppe für die nächsten Änderungen</span></div><select class="f" id="chgNext">${auswahl(frontMeta.gruppe)}</select>
     <div class="eyebrow" style="margin-top:6px"><span>Neue Gruppe erstellen</span></div><div class="row" style="flex-wrap:nowrap"><input class="f" id="chgGName" placeholder="z. B. Offensive Pokrowsk" maxlength="50"><button class="btn sm" id="chgGNeu">Erstellen</button></div>
-    ${grp.length ? `<div class="hint">Vorhandene Gruppen: ${grp.map(g=>esc(g.name)).join(", ")}</div>` : ""}
-    <div class="eyebrow" style="margin-top:10px"><span>Log · alle Änderungen (${K.changes(d).length})</span></div><div class="chg-log">${logHTML(d)}</div>`;
+    ${grp.length ? `<div class="hint">Vorhandene Gruppen: ${grp.map(g=>esc(g.name)).join(", ")}</div>` : ""}`;
   const gruppeNeu = (name)=>{ const n = (name || prompt("Name der neuen Gruppe:") || "").trim(); if(!n) return null; const g = {id:"g" + Date.now().toString(36), name:n}; K.gruppen(d).push(g); impChange(); return g; };
   b.querySelectorAll("[data-cn]").forEach(x=>x.oninput = ()=>{ neu[+x.dataset.cn].properties.name = x.value.trim() || undefined; if(!x.value.trim()) delete neu[+x.dataset.cn].properties.name; impChange(); });
   b.querySelectorAll("[data-cg]").forEach(x=>x.onchange = ()=>{ const c = neu[+x.dataset.cg]; let v = x.value; if(v === "__neu"){ const g = gruppeNeu(); v = g ? g.id : (c.properties.gruppe || ""); }
@@ -1334,28 +1355,43 @@ function chgRender(){
   $("chgNext").onchange = ()=>{ let v = $("chgNext").value; if(v === "__neu"){ const g = gruppeNeu(); v = g ? g.id : ""; } frontMeta.gruppe = v; chgRender(); };
   $("chgGNeu").onclick = ()=>{ const g = gruppeNeu($("chgGName").value); if(g){ frontMeta.gruppe = g.id; chgRender(); toast("Gruppe erstellt"); } };
   if($("chgTool")) $("chgTool").onclick = ()=>{ popAuf(null); setTool("front"); };
-  b.querySelectorAll("[data-alt]").forEach(x=>x.onclick = ()=>{ const f = K.changes(d).find(c=>c.properties.cid === x.dataset.alt); if(!f) return;
-    if(f.properties.alt) delete f.properties.alt; else f.properties.alt = true; impChange(); chgRender(); });
-  b.querySelectorAll("[data-flieg]").forEach(x=>x.onclick = ()=>{ const f = K.changes(d).find(c=>c.properties.cid === x.dataset.flieg); if(!f) return;
-    const r = chgRing(f), bb = r.reduce((q,p)=>q.extend(p), new maplibregl.LngLatBounds(r[0], r[0])); map.fitBounds(bb, {padding:80, maxZoom:12, duration:800}); });
 }
-/* Log: alle Änderungen nach Monat, neueste zuerst; veralten / wieder hervorheben */
-function logHTML(d){
+/* ================= Log: jeder Gewinn und Verlust, gruppiert nach Updates ================= */
+/* Ein Update ist ein veröffentlichter Stand (archiv/index.json, mit den cids der Änderungen, die darin neu waren).
+   Was in keinem Update steckt, ist noch nicht veröffentlicht und steht oben als Entwurf. */
+const FARBE_R = {ru:"#d8344a", ua:"#2f7fe0", grau:"#d6d6d6", frei:"#5a5a5f"};
+const km = x=>x.toLocaleString("de-DE", {minimumFractionDigits:1, maximumFractionDigits:1});
+const tagKurz = s=>s ? s.split("-").reverse().join(".") : "";
+function logRender(){
+  const d = K.importData(), b = $("logBody"); if(!d){ b.innerHTML = `<div class="hint">Lagedaten werden geladen …</div>`; return; }
   K.ensureCids(d);
-  const all = K.changes(d).slice().sort((a,b)=>(b.properties.datum||"").localeCompare(a.properties.datum||""));
-  if(!all.length) return `<div class="hint">Noch keine Änderungen.</div>`;
-  let html = "", mon = "";
-  for(const f of all){ const p = f.properties, m = (p.datum||"").slice(0,7);
-    if(m !== mon){ mon = m; const dt = new Date(m + "-01T12:00:00"); html += `<div class="log-mon">${isNaN(dt) ? "Ohne Datum" : dt.toLocaleDateString("de-DE",{month:"long", year:"numeric"})}</div>`; }
-    const col = p.richtung==="ua" ? "#2f7fe0" : p.richtung==="grau" ? "#d6d6d6" : p.richtung==="frei" ? "#5a5a5f" : "#d8344a", neu = K.istNeu(p);
-    html += `<div class="log-row${p.alt ? " alt" : ""}"><i style="background:${col}"></i><button class="log-n" data-flieg="${esc(p.cid)}">${esc(p.name || RICHT_TXT[p.richtung] || "Änderung")}<small>${esc((p.datum||"").split("-").reverse().join("."))} · ${K.changeArea(f).toFixed(1).replace(".",",")} km²${neu ? " · neu" : p.alt ? " · veraltet" : ""}</small></button><button class="btn sm" data-alt="${esc(p.cid)}">${p.alt ? "Wieder neu" : "Veralten"}</button></div>`;
-  }
-  return html;
+  const alle = K.changes(d), nachCid = new Map(alle.map(f=>[f.properties.cid, f])), vergeben = new Set(), gruppen = [];
+  staende.forEach(st=>{ const fs = (st.cids || []).map(c=>nachCid.get(c)).filter(f=>f && !vergeben.has(f.properties.cid)); fs.forEach(f=>vergeben.add(f.properties.cid));
+    if(fs.length) gruppen.push({titel:st.titel || "Update ohne Namen", wann:new Date(st.datum).toLocaleString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}), fs}); });
+  gruppen.reverse();
+  const offen = alle.filter(f=>!vergeben.has(f.properties.cid));
+  if(offen.length) gruppen.unshift({entwurf:true, titel:$("standNote").value.trim() || "Nächstes Update", wann:hasDraft ? "Entwurf gespeichert" : "noch nicht gespeichert", fs:offen});
+  if(!gruppen.length){ b.innerHTML = `<div class="hint">Noch keine Gewinne oder Verluste eingetragen.</div>`; return; }
+  const summe = fs=>{ const s = {}; fs.forEach(f=>{ const r = f.properties.richtung in FARBE_R ? f.properties.richtung : "grau"; s[r] = (s[r] || 0) + K.changeArea(f); }); return s; };
+  b.innerHTML = `<div class="log">${gruppen.map((gr, i)=>{ const s = summe(gr.fs);
+    return `<details class="log-up${gr.entwurf ? " entwurf" : ""}" ${i < 2 ? "open" : ""}><summary>
+        <span class="log-kopf">${gr.entwurf ? `<em>Entwurf</em>` : ""}<b>${esc(gr.titel)}</b><small>${esc(gr.wann)} · ${gr.fs.length} ${gr.fs.length === 1 ? "Änderung" : "Änderungen"}</small></span>
+        <span class="log-sum">${Object.entries(s).map(([r, a])=>`<span style="--c:${FARBE_R[r]}">${r === "frei" ? "−" : "+"}${km(a)} km²</span>`).join("")}</span></summary>
+      ${gr.fs.slice().sort((x, y)=>(y.properties.datum||"").localeCompare(x.properties.datum||"")).map(f=>{ const p = f.properties;
+        return `<div class="log-row${p.alt ? " alt" : ""}" style="--c:${FARBE_R[p.richtung] || FARBE_R.grau}"><button class="log-n" data-flieg="${esc(p.cid)}" title="Auf der Karte zeigen"><b>${esc(RICHT_TXT[p.richtung] || "Änderung")}${p.name ? ` · ${esc(p.name)}` : ""}</b>
+          <small>${tagKurz(p.datum)} · ${km(K.changeArea(f))} km²${p.direktion ? " · Richtung " + esc(p.direktion) : ""}${p.alt ? " · veraltet" : ""}</small></button>
+          ${ic(p.alt ? "augeZu" : "auge", p.alt ? "Veraltet – wieder hervorheben" : "Hervorgehoben – veralten", `data-alt="${esc(p.cid)}"`)}</div>`; }).join("")}</details>`; }).join("")}</div>`;
+  b.querySelectorAll("[data-alt]").forEach(x=>x.onclick = ()=>{ const f = nachCid.get(x.dataset.alt); if(!f) return;
+    if(f.properties.alt) delete f.properties.alt; else f.properties.alt = true; impChange(); logRender(); });
+  b.querySelectorAll("[data-flieg]").forEach(x=>x.onclick = ()=>{ const f = nachCid.get(x.dataset.flieg); if(!f) return;
+    const r = chgRing(f), bb = r.reduce((q, p)=>q.extend(p), new maplibregl.LngLatBounds(r[0], r[0])); map.fitBounds(bb, {padding:80, maxZoom:12, duration:800}); });
 }
-function popAuf(id){ ["popChg","popSave"].forEach(x=>{ $(x).hidden = x !== id ? true : !$(x).hidden; }); if(id === "popChg" && !$("popChg").hidden) chgRender();
-  document.body.classList.toggle("pop-auf", !$("popChg").hidden || !$("popSave").hidden); }
-$("chgBtn").onclick = ()=>popAuf("popChg"); $("saveBtn").onclick = ()=>popAuf("popSave");
-document.querySelectorAll("[data-zu]").forEach(b=>b.onclick = ()=>{ $(b.dataset.zu).hidden = true; document.body.classList.toggle("pop-auf", !$("popChg").hidden || !$("popSave").hidden); });
+const POPS = ["popChg", "popLog", "popSave"];
+function popsMarkieren(){ document.body.classList.toggle("pop-auf", POPS.some(x=>!$(x).hidden)); $("logBtn").classList.toggle("on", !$("popLog").hidden); }
+function popAuf(id){ POPS.forEach(x=>{ $(x).hidden = x !== id ? true : !$(x).hidden; });
+  if(id === "popChg" && !$("popChg").hidden) chgRender(); if(id === "popLog" && !$("popLog").hidden) logRender(); popsMarkieren(); }
+$("chgBtn").onclick = ()=>popAuf("popChg"); $("logBtn").onclick = ()=>popAuf("popLog"); $("saveBtn").onclick = ()=>popAuf("popSave");
+document.querySelectorAll("[data-zu]").forEach(b=>b.onclick = ()=>{ $(b.dataset.zu).hidden = true; popsMarkieren(); });
 </script>
 </body>
 </html>
