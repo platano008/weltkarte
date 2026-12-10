@@ -655,29 +655,22 @@ function setImportHidden(map, ids){
   importHidden.clear(); ids.forEach(i=>importHidden.add(i));
   applyImportFilters(map);
 }
+/* Legende der Lagedaten: dieselben Teile, Namen und Farben wie in den Ebenen und auf der Karte */
 function importLegend(project, inView){
   if(!importData) return [];
-  const out = [];
-  for(const L of (importData.meta && importData.meta.ebenen) || []){
-    if(L.id==="aenderungen" && importHidden.has("aenderungen")) continue;
-    if(L.id==="aenderungen"){
-      const cut = changeCutoff();
-      const rec = importData.features.filter(f=>f.properties.art==="aenderung" && !f.properties.alt && (f.properties.datum||"") >= cut && f.geometry.coordinates[0].some(inView));
-      const lab = {ru:"Neu russisch kontrolliert", ua:"Neu ukrainisch kontrolliert", grau:"Neu Grauzone", frei:"Von Russland geräumt"};
-      for(const k of ["ru","ua","grau","frei"]) if(rec.some(f=>f.properties.richtung===k)) out.push({kind:"flaeche", color:CHANGE_COL[k], dash:k === "frei", label:lab[k]});
-      continue;
-    }
-    const fs = importData.features.filter(f=>f.properties.ebene===L.id && !importHidden.has(impTeil(f.properties)) && (f.geometry.type==="Point" ? inView(f.geometry.coordinates) : f.geometry.coordinates[0].some ? (f.geometry.type==="Polygon" ? f.geometry.coordinates[0] : f.geometry.coordinates).some(inView) : false));
-    if(!fs.length) continue;
-    const areas = fs.filter(f=>f.properties.art==="flaeche");
-    if(areas.length){
-      const cnt = {}; areas.forEach(f=>cnt[f.properties.fuellung]=(cnt[f.properties.fuellung]||0)+1);
-      const col = Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
-      out.push({kind:"flaeche", color:col, dash:false, label:L.name});
-    }
-    const syms = fs.filter(f=>f.properties.art==="symbol");
-    if(syms.length) out.push({kind:"symbol", el:{typ:"symbol", sidc:syms[0].properties.sidc}, label:L.name});
-  }
+  const sicht = f=>{ const g = f.geometry; if(!g) return false; if(g.type === "Point") return inView(g.coordinates);
+    const ringe = g.type === "Polygon" ? [g.coordinates[0]] : g.type === "MultiPolygon" ? g.coordinates.map(p=>p[0]) : [g.coordinates]; return ringe.some(r=>r.some(inView)); };
+  const fs = importData.features.filter(f=>f.properties && !importHidden.has(impTeil(f.properties)) && sicht(f)), teil = k=>fs.filter(f=>impTeil(f.properties) === k);
+  const haupt = (arr, key)=>{ const n = {}; arr.forEach(f=>{ const v = f.properties[key]; if(v) n[v] = (n[v]||0) + 1; }); return (Object.entries(n).sort((a,b)=>b[1]-a[1])[0] || [])[0]; };
+  const out = [], ua = teil("ua"), gr = teil("grau"), ru = teil("ru").filter(f=>f.properties.art === "flaeche");
+  if(ua.length) out.push({kind:"flaeche", color:"#0070c0", line:"#0070c0", alpha:.32, label:"Ukrainisch kontrolliert"});
+  if(gr.length) out.push({kind:"flaeche", color:"#000", line:"rgba(255,255,255,.35)", alpha:0, label:"Grauzone"});   /* auf der Karte ungefärbt zwischen den Fronten */
+  if(ru.length) out.push({kind:"flaeche", color:haupt(ru, "fuellung") || "#ff7676", line:haupt(ru, "linie") || "#ff3b3b", alpha:.32, label:"Russisch kontrolliert"});
+  const cut = changeCutoff(), neu = teil("aenderungen").filter(f=>!f.properties.alt && (f.properties.datum||"") >= cut);
+  const lab = {ru:"Neu russisch kontrolliert", ua:"Neu ukrainisch kontrolliert", grau:"Neu Grauzone", frei:"Von Russland geräumt"};
+  for(const k of ["ru","ua","grau","frei"]) if(neu.some(f=>f.properties.richtung===k)) out.push({kind:"flaeche", color:CHANGE_COL[k], line:CHANGE_COL[k], alpha:k === "frei" ? 0 : .3, dash:k === "frei", label:lab[k]});
+  [["units","Großverbände"],["units-lower","Verbände"],["base","Stützpunkte"]].forEach(([k, label])=>{ const sy = teil(k).filter(f=>f.properties.art === "symbol");
+    if(sy.length) out.push({kind:"symbol", el:{typ:"symbol", sidc:sy[0].properties.sidc}, label}); });
   return out;
 }
 
@@ -913,7 +906,6 @@ function introRings(map, els){
 /* Aufbau wie eine Lagekarte zum Teilen: Karte links (bzw. oben), Seitenleiste mit Titel, Legende,
    Übersichtskarte und Quellen. Die Ausgabegröße hängt nur von Format und Qualität ab, nicht vom Bildschirm. */
 /* Logo: gekörntes Plus. Als Bild geladen; bis es da ist (oder falls es fehlt) ein schlichtes Plus. */
-const LOGO_IMG = new Image(); LOGO_IMG.src = "bild/plus.png";
 /* PLYUS-Schriftzug (wie im Seitenkopf), Höhe h, links oben bei x,y; teile(i) liefert je Buchstabe [Versatz x, Deckkraft] für Einblendungen */
 const WORT_W = 558.8, WORT = ["M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z",
   "M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z",
@@ -927,9 +919,17 @@ function drawWortmarke(g, x, y, h, col, teile){
   WORT_P.forEach((p, i)=>{ const [dx, a] = teile ? teile(i) : [0, 1]; if(a <= 0) return; g.save(); g.globalAlpha *= a; g.translate(dx, 0); g.fill(p, "evenodd"); g.restore(); });
   g.restore();
 }
+/* Plus aus dem Logo (bild/logo.svg), schräg, als Vektor: s = Höhe */
+let PLUS_P = null;
 function drawLogo(g, x, y, s, col){
-  if(LOGO_IMG.complete && LOGO_IMG.naturalWidth){ g.drawImage(LOGO_IMG, x - s*0.08, y - s*0.08, s*1.16, s*1.16); return; }
-  g.save(); g.fillStyle = col; g.fillRect(x + s*0.38, y + s*0.06, s*0.24, s*0.88); g.fillRect(x + s*0.06, y + s*0.38, s*0.88, s*0.24); g.restore();
+  if(!PLUS_P) PLUS_P = new Path2D("M17.08 0L25.62 0L23.06 10.5L35.87 10.5L34.16 17.5L21.35 17.5L18.79 28L10.25 28L12.81 17.5L0 17.5L1.71 10.5L14.52 10.5Z");
+  g.save(); g.translate(x, y); g.scale(s/28, s/28); g.fillStyle = col; g.fill(PLUS_P); g.restore();
+}
+/* Absender oben bzw. unten: bei PLYUS der echte Schriftzug in Weiß, sonst Plus und eigener Name. h = Höhe, gibt die Breite zurück */
+function drawAbsender(g, text, x, y, h, col){
+  if(/^\s*plyus\s*$/i.test(text)){ drawWortmarke(g, x, y, h, col); return WORT_W*h/100*1.22; }
+  drawLogo(g, x, y, h, col); g.fillStyle = col; g.font = `${h*0.9}px "Plyus Sans Display", Arial, sans-serif`; g.textBaseline = "middle";
+  g.fillText(text.toUpperCase(), x + h*1.6, y + h/2); return h*1.6 + g.measureText(text.toUpperCase()).width;
 }
 const QUAL = {2:1920, 3:2880, 4:3840};
 function exportLayout(ratio, q, layout){
@@ -1004,7 +1004,11 @@ function legendItems(shown){
 }
 async function drawLegendRow(g, it, x, y, u, maxW){
   const sw = 26*u, cy = y + 11*u;
-  if(it.kind==="flaeche"){ g.fillStyle = it.color; g.globalAlpha = .35; g.fillRect(x, cy-7*u, sw, 14*u); g.globalAlpha = 1; g.strokeStyle = it.color; g.lineWidth = 1.5*u; g.setLineDash([4*u,3*u]); g.strokeRect(x, cy-7*u, sw, 14*u); g.setLineDash([]); }
+  /* Flächen wie auf der Karte: Füllung durchscheinend auf dunklem Grund, Rand durchgezogen (geräumt: gestrichelt) */
+  if(it.kind==="flaeche"){ const bx = x, by = cy-8*u, bw = sw, bh = 16*u, rr = 3*u;
+    g.save(); g.beginPath(); g.roundRect(bx, by, bw, bh, rr); g.fillStyle = "#2a2d30"; g.fill();
+    g.globalAlpha = it.alpha == null ? .35 : it.alpha; g.fillStyle = it.color; g.fill(); g.globalAlpha = 1;
+    g.strokeStyle = it.line || it.color; g.lineWidth = 2*u; if(it.dash) g.setLineDash([4*u,3*u]); g.stroke(); g.restore(); }
   else if(it.kind==="pfeil"){
     g.beginPath(); g.moveTo(x, cy+1*u); g.lineTo(x+4*u, cy+3.5*u); g.lineTo(x, cy+6*u); g.lineTo(x+16*u, cy+4*u); g.lineTo(x+16*u, cy+7*u); g.lineTo(x+sw, cy); g.lineTo(x+16*u, cy-7*u); g.lineTo(x+16*u, cy-4*u); g.closePath();
     g.fillStyle = it.color; g.globalAlpha = it.dash ? .3 : .6; g.fill(); g.globalAlpha = 1;
@@ -1018,7 +1022,7 @@ async function drawLegendRow(g, it, x, y, u, maxW){
     const s = await symbolImg(it.el, 22);
     if(s){ const sc = Math.min(sw/s.r.w, 20*u/s.r.h); g.drawImage(s.img, x + (sw - s.r.w*sc)/2, cy - s.r.h*sc/2, s.r.w*sc, s.r.h*sc); }
   }
-  g.fillStyle = "#e6e8eb"; g.font = `500 ${12*u}px "Archivo", Arial, sans-serif`; g.textBaseline = "middle";
+  g.fillStyle = "#e6e8eb"; g.font = `500 ${12*u}px "Plyus Sans", Arial, sans-serif`; g.textBaseline = "middle";
   let t = it.label; while(g.measureText(t).width > maxW - sw - 12*u && t.length > 4) t = t.slice(0,-2);
   if(t !== it.label) t = t.replace(/\s*$/,"") + "…";
   g.fillText(t, x + sw + 12*u, cy);
@@ -1855,7 +1859,7 @@ async function exportImage(map, o){
     await Promise.all([main.ready, inset ? inset.ready : null]);
     const out = document.createElement("canvas"); out.width = L.TW; out.height = L.TH;
     const g = out.getContext("2d");
-    try{ if(document.fonts) await Promise.all([document.fonts.load(`${40*u}px "Plyus Sans Display"`), document.fonts.load(`500 ${12*u}px "IBM Plex Mono"`), document.fonts.load(`500 ${12*u}px "Archivo"`)]); }catch(e){}
+    try{ if(document.fonts) await Promise.all([document.fonts.load(`${40*u}px "Plyus Sans Display"`), document.fonts.load(`500 ${12*u}px "Plyus Sans"`), document.fonts.load(`500 ${12*u}px "IBM Plex Mono"`)]); }catch(e){}
     g.fillStyle = "#000000"; g.fillRect(0, 0, L.TW, L.TH);
 
     /* Karte */
@@ -1898,9 +1902,7 @@ async function exportImage(map, o){
       let y = pad + 8*u; const x0 = pad + 8*u;
       g.textBaseline = "middle";
       if(o.credit){
-        g.save(); g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 6*u; drawLogo(g, x0 - 2*u, y - 3*u, 26*u, "#ffffff"); g.restore();
-        g.font = `${22*u}px "Plyus Sans Display", "Archivo", Arial, sans-serif`;
-        shadowText(o.credit.toUpperCase(), x0 + 34*u, y + 11*u, "#f2f3f5"); y += 42*u;
+        g.save(); g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 6*u; drawAbsender(g, o.credit, x0, y - 4*u, 22*u, "#ffffff"); g.restore(); y += 42*u;
       }
       if(o.title){
         const maxW = Math.min(TW*0.55, 600*u); let fs = 56*u, lines;
@@ -2010,7 +2012,7 @@ async function exportImage(map, o){
     const footW = L.portrait ? colW : S.w - 2*ip, attrLines = wrapText(g, attr, footW, 3);
     const creditH = o.credit ? 26*u : 0, footH = attrLines.length*13*u + creditH;
     const footY = S.y + S.h - ip - footH;
-    if(o.credit){ drawLogo(g, x0, footY - 2*u, 22*u, "#f2f3f5"); g.fillStyle = "#f2f3f5"; g.font = `${20*u}px "Plyus Sans Display", "Archivo", Arial, sans-serif`; g.textBaseline = "top"; g.fillText(o.credit.toUpperCase(), x0 + 30*u, footY); }
+    if(o.credit) drawAbsender(g, o.credit, x0, footY - 2*u, 20*u, "#ffffff");
     g.fillStyle = "#7b818a"; g.font = `${9.5*u}px "IBM Plex Mono", Menlo, monospace`; g.textBaseline = "top";
     attrLines.forEach((l,i)=>g.fillText(l, x0, footY + creditH + i*13*u));
 
