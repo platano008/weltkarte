@@ -559,9 +559,20 @@ const ebenenAus = new Set();
 const UKR = ["any",["in",["get","ebene"],["literal",["ukraine-terr","gray-zone"]]],["==",["get","fuellung"],"#0070c0"]];
 /* russisch: Ebene „russian-terr“ oder rot gefüllt (MilX-Rottöne beginnen mit #f…/#e…, z. B. rote Basen) */
 const RUS = ["all", ["!", UKR], ["any", ["==",["get","ebene"],"russian-terr"], ["in", ["slice", ["coalesce",["get","fuellung"],""], 0, 2], ["literal",["#f","#e"]]]]];
+/* Ausblendbare Teile der Lagedaten im Editor, nach Bedeutung statt nach Herkunftsebene
+   (in "russian-terr" stecken z. B. auch ukrainisch gehaltene, blau gefüllte Flächen) */
+const FLAECHE = ["==",["get","art"],"flaeche"], BLAU = ["==",["get","fuellung"],"#0070c0"], GRAU = ["==",["get","ebene"],"gray-zone"];
+const IMP_TEILE = {
+  ua: ["all", FLAECHE, ["!", GRAU], ["any", BLAU, ["==",["get","ebene"],"ukraine-terr"]]],
+  grau: ["all", FLAECHE, GRAU],
+  ru: ["all", FLAECHE, ["!", GRAU], ["!", BLAU], ["!=",["get","ebene"],"ukraine-terr"], ["!=",["get","ebene"],"base"]],
+  base: ["==",["get","ebene"],"base"], units: ["==",["get","ebene"],"units"], "units-lower": ["==",["get","ebene"],"units-lower"], aenderungen: ["==",["get","art"],"aenderung"]};
+/* dasselbe für einzelne Objekte (Legende, Zählen) */
+function impTeil(p){ if(p.art === "aenderung") return "aenderungen"; if(p.ebene === "base") return "base";
+  if(p.art === "flaeche") return p.ebene === "gray-zone" ? "grau" : (p.fuellung === "#0070c0" || p.ebene === "ukraine-terr") ? "ua" : "ru"; return p.ebene; }
 function importFilter(extra, id){
   const f = ["all", extra];
-  if(importHidden.size) f.push(["!", ["in", ["get","ebene"], ["literal", [...importHidden]]]]);
+  importHidden.forEach(k=>f.push(["!", IMP_TEILE[k] || ["==",["get","ebene"],k]]));
   if(id === "imp-fill" || id === "imp-line"){
     if(ebenenAus.has("ukraine")) f.push(["!", UKR]);
     if(ebenenAus.has("russland")) f.push(["!", RUS]);
@@ -648,7 +659,7 @@ function importLegend(project, inView){
   if(!importData) return [];
   const out = [];
   for(const L of (importData.meta && importData.meta.ebenen) || []){
-    if(importHidden.has(L.id)) continue;
+    if(L.id==="aenderungen" && importHidden.has("aenderungen")) continue;
     if(L.id==="aenderungen"){
       const cut = changeCutoff();
       const rec = importData.features.filter(f=>f.properties.art==="aenderung" && !f.properties.alt && (f.properties.datum||"") >= cut && f.geometry.coordinates[0].some(inView));
@@ -656,7 +667,7 @@ function importLegend(project, inView){
       for(const k of ["ru","ua","grau","frei"]) if(rec.some(f=>f.properties.richtung===k)) out.push({kind:"flaeche", color:CHANGE_COL[k], dash:k === "frei", label:lab[k]});
       continue;
     }
-    const fs = importData.features.filter(f=>f.properties.ebene===L.id && (f.geometry.type==="Point" ? inView(f.geometry.coordinates) : f.geometry.coordinates[0].some ? (f.geometry.type==="Polygon" ? f.geometry.coordinates[0] : f.geometry.coordinates).some(inView) : false));
+    const fs = importData.features.filter(f=>f.properties.ebene===L.id && !importHidden.has(impTeil(f.properties)) && (f.geometry.type==="Point" ? inView(f.geometry.coordinates) : f.geometry.coordinates[0].some ? (f.geometry.type==="Polygon" ? f.geometry.coordinates[0] : f.geometry.coordinates).some(inView) : false));
     if(!fs.length) continue;
     const areas = fs.filter(f=>f.properties.art==="flaeche");
     if(areas.length){
@@ -2041,6 +2052,6 @@ async function exportImage(map, o){
 function emptyData(){ return {version:1, aktualisiert:null, elemente:[]}; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-window.Karte = {istNeu, changeCutoff, snapInsert, introRings, markerScale, BILDER, medienHTML, exportWeekVideo, exportGainVideo, weekChanges, videoMime, canVideo, setRefDate, standSummary, SEITE, changes, gruppen, ensureCids, changeArea, changeBounds, STYLES, START, SIDES, UNITS, ECHELONS, sidcOf, symbolSVG, describe, lineKm, areaKm2, toFeatures,
+window.Karte = {impTeil, istNeu, changeCutoff, snapInsert, introRings, markerScale, BILDER, medienHTML, exportWeekVideo, exportGainVideo, weekChanges, videoMime, canVideo, setRefDate, standSummary, SEITE, changes, gruppen, ensureCids, changeArea, changeBounds, STYLES, START, SIDES, UNITS, ECHELONS, sidcOf, symbolSVG, describe, lineKm, areaKm2, toFeatures,
   addDataLayers, DATA_LAYERS, createMap, symbolMarker, emptyData, esc, applyTheme, exportImage, exportLayout, farbe, loadImport, replaceFront, nearestEdge, applyFrontEdit, undoFrontEdit, setImportData, refreshImport, importData: ()=>importData, importMeta: ()=>importData && importData.meta};
 })();

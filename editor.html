@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612101234">
-<link rel="stylesheet" href="verwaltung.css?v=202612101234">
+<link rel="stylesheet" href="style.css?v=202612101241">
+<link rel="stylesheet" href="verwaltung.css?v=202612101241">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612101234"></script>
-<script src="karte.js?v=202612101234"></script>
+<script defer src="glas.js?v=202612101241"></script>
+<script src="karte.js?v=202612101241"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -94,8 +94,20 @@ details.gh[open] summary{color:var(--fg)}
 .toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:50;background:var(--fg);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;transition:.2s;pointer-events:none;box-shadow:inset 3px 0 0 var(--volt);max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .imp{display:flex;flex-direction:column;gap:6px}
-.imp .eyebrow{display:flex;justify-content:space-between}
-.chip i{width:10px;height:10px;display:inline-block;border:1px solid rgba(0,0,0,.5)}
+.imp .eyebrow,.list > .eyebrow{display:flex;justify-content:space-between}
+.list > .eyebrow{margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.flyout{position:fixed;z-index:9;transform:translateY(-50%);display:flex;align-items:center;flex-wrap:wrap;gap:8px;max-width:calc(100vw - 80px);padding:6px;border-radius:20px!important;background:#09090a;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.flyout[hidden],body.flyout-an .panel{display:none}
+.flyout .swatches{flex-wrap:nowrap;gap:6px}
+.flyout .swatches button{width:26px;height:26px}
+.flyout .ibs{flex-wrap:nowrap}
+.flyout .ib{width:30px;height:30px}
+.flyout .trenn{width:1px;height:20px;background:rgba(255,255,255,.16)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:0!important;border-radius:999px!important;background:#1c1c1f!important;color:#fff!important;font:inherit;font-size:12px;cursor:pointer;box-shadow:none!important}
+.chip i{width:10px;height:10px;display:inline-block;border:0;border-radius:3px!important;flex:none}
+.chip small{color:var(--muted);font-size:11px}
+.chip:not(.on){opacity:.45;text-decoration:line-through}
 /* ----- neue Aufteilung: Werkzeuge oben links (schmal), Speichern unten links, Zurück/Vor oben rechts ----- */
 .opts:empty{display:none}
 .mehr{border-top:1px solid var(--line-2)}
@@ -332,6 +344,8 @@ body:not(.ed-auf) .panel .mehr{display:block}
   <i class="sp sp-a"></i>
   <button class="k-rund" id="saveBtn" title="Speichern" aria-label="Speichern"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg><i class="pkt" id="savePkt" hidden></i></button>
 </nav>
+<!-- Farbe und Stil für Linie, Pfeil und Fläche: klappt direkt neben dem Werkzeug auf -->
+<div class="flyout" id="flyout" hidden></div>
 
 <section class="panel" id="panel" aria-label="Werkzeugmenü">
   <div class="p-kopf" id="pKopf"><span id="pIco"></span><button class="p-zu" id="pZu" aria-label="Menü ein- oder ausfahren"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
@@ -422,18 +436,18 @@ $("view").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("view").queryS
 
 /* Lagedaten-Ebenen (Import) */
 const impOff = new Set();
+/* Teile der Lage zum Ein- und Ausblenden: nach Bedeutung, mit echter Anzahl aus den Daten */
+const IMP_TEILE = [["ua","Ukrainisch kontrolliert","#2f7fe0"],["grau","Grauzone","#9a9a8f"],["ru","Russisch kontrolliert","#d8344a"],
+  ["aenderungen","Änderungen","linear-gradient(135deg,#d8344a 50%,#2f7fe0 50%)"],["units","Großverbände",null],["units-lower","Verbände",null],["base","Stützpunkte",null]];
 function renderImp(d){
-  const meta = d && d.meta; if(!meta || !meta.ebenen || !meta.ebenen.length) return;
-  const col = id=>{ if(id==="aenderungen") return "linear-gradient(135deg,#ff1f3d 50%,#1f8bff 50%)";
-    const fs = d.features.filter(x=>x.properties.ebene===id); if(!fs.length) return "#888";
-    const area = fs.find(x=>x.properties.art==="flaeche");
-    if(area && fs.every(x=>x.properties.art!=="symbol")) return area.properties.fuellung;
-    const sides = [...new Set(fs.filter(x=>x.properties.art==="symbol").map(x=>x.properties.sidc[1]))].map(k=>(K.SIDES[k]||K.SIDES.U).color);
-    return sides.length > 1 ? `linear-gradient(135deg,${sides[0]} 50%,${sides[1]} 50%)` : sides[0]; };
+  if(!d || !d.features) return;
+  const zahl = {}, seiten = {}; d.features.forEach(f=>{ const p = f.properties || {}, k = K.impTeil(p); zahl[k] = (zahl[k] || 0) + 1;
+    if(p.art === "symbol" && p.sidc) (seiten[k] = seiten[k] || new Set()).add(p.sidc[1]); });
+  const farbe = (k, c)=>{ if(c) return c; const sd = [...(seiten[k] || [])].map(x=>(K.SIDES[x] || K.SIDES.U).color); return sd.length > 1 ? `linear-gradient(135deg,${sd[0]} 50%,${sd[1]} 50%)` : sd[0] || "#888"; };
   $("imp").hidden = false;
-  $("impSrc").textContent = meta.quelle || "";
-  $("impChips").innerHTML = meta.ebenen.map(l=>`<button class="chip${impOff.has(l.id)?"":" on"}" data-imp="${esc(l.id)}" aria-pressed="${!impOff.has(l.id)}"><i style="background:${esc(col(l.id))}"></i>${esc(l.name)}</button>`).join("");
-  $("impChips").querySelectorAll("[data-imp]").forEach(b=>b.onclick=()=>{ const id=b.dataset.imp; impOff.has(id)?impOff.delete(id):impOff.add(id); map.setImportHidden([...impOff]); renderImp(d); });
+  $("impSrc").textContent = (d.meta && d.meta.quelle) || "";
+  $("impChips").innerHTML = IMP_TEILE.filter(([k])=>zahl[k]).map(([k, n, c])=>`<button class="chip${impOff.has(k)?"":" on"}" data-imp="${k}" aria-pressed="${!impOff.has(k)}" title="${impOff.has(k) ? "Einblenden" : "Ausblenden"}"><i style="background:${farbe(k, c)}"></i>${n}<small>${zahl[k]}</small></button>`).join("");
+  $("impChips").querySelectorAll("[data-imp]").forEach(b=>b.onclick=()=>{ const k = b.dataset.imp; impOff.has(k) ? impOff.delete(k) : impOff.add(k); map.setImportHidden([...impOff]); renderImp(d); });
 }
 const map = K.createMap({importLayers:false, onNotice: t=>toast(t), container:"map", style:"sat", globe:false, doubleClickZoom:false, onStyle: m=>{
   K.addDataLayers(m, "lage", K.toFeatures(DATA.elemente));
@@ -761,8 +775,8 @@ function renderChgList(){
 }
 function renderList(){
   if(tool==="front"){ renderChgList(); return; }
-  $("list").innerHTML = DATA.elemente.slice().reverse().map(el=>`<button class="item${sel&&sel.id===el.id?" sel":""}" data-id="${esc(el.id)}">${icon(el)}<span><b>${esc(el.name||K.describe(el))}</b>${el.name?`<span class="c">${esc(K.describe(el))}</span>`:""}</span><span class="km">${measure(el)}</span></button>`).join("")
-    || `<div class="empty">Noch nichts auf der Karte. Wähle oben ein Werkzeug.</div>`;
+  $("list").innerHTML = `<div class="eyebrow"><span>Eigene Elemente</span><span>${DATA.elemente.length}</span></div>` + (DATA.elemente.slice().reverse().map(el=>`<button class="item${sel&&sel.id===el.id?" sel":""}" data-id="${esc(el.id)}">${icon(el)}<span><b>${esc(el.name||K.describe(el))}</b>${el.name?`<span class="c">${esc(K.describe(el))}</span>`:""}</span><span class="km">${measure(el)}</span></button>`).join("")
+    || `<div class="empty">Noch nichts auf der Karte. Wähle links ein Werkzeug.</div>`);
   $("list").querySelectorAll(".item[data-id]").forEach(b=>b.onclick=()=>{ setTool("select"); select(DATA.elemente.find(x=>x.id===b.dataset.id), true); });
 }
 function highlight(){
@@ -797,7 +811,7 @@ function setTool(t, opt){
   front = t==="front" ? {start:null, pts:[]} : null; ensureFrontEdge();
   document.body.classList.toggle("drawing", DRAW.includes(t) || t==="symbol" || t==="front");
   $("frame").hidden = true;
-  toolsMarkieren(); if(t !== "select") menuAuf();
+  toolsMarkieren(); if(t !== "select" && !DRAW.includes(t)) menuAuf();
   if(t!=="select"){ vx = null; chgE = null; chgMarkieren(); select(null, false, true); }
   updateDraft(); renderOpts(); renderList();
 }
@@ -1090,8 +1104,23 @@ function panelZustand(){ document.body.classList.toggle("ed-auf", tool !== "sele
   $("pIco").innerHTML = (akt ? akt : ed ? document.querySelector('#spalte [data-t="select"]') : $("ebenenBtn")).querySelector("svg").outerHTML; }
 const menuAuf = ()=>document.body.classList.remove("p-ein"), menuZu = ()=>document.body.classList.add("p-ein");
 $("pKopf").onclick = ()=>{ document.body.classList.toggle("p-ein"); if(tool === "bild") placeFrame(); };
+/* Linie, Pfeil, Fläche: Farben, Stil und Fertig/Zurück/Abbrechen in einer kleinen Leiste neben dem Werkzeug, kein Menü unten rechts */
+function flyoutRender(){
+  const fl = $("flyout"), an = DRAW.includes(tool); fl.hidden = !an; document.body.classList.toggle("flyout-an", an); if(!an) return;
+  const n = draft ? draft.pts.length : 0, neuZeichnen = draft && draft.replaceId, what = {linie:"Linie", pfeil:"Pfeil", flaeche:"Fläche"}[tool];
+  fl.innerHTML = (neuZeichnen ? "" : swatches(prefs.farbe) + (tool !== "flaeche" ? `<i class="trenn"></i>` + stilWahl(prefs.stil) : "") + `<i class="trenn"></i>`)
+    + `<div class="ibs">${ic("ok", what + " fertig", `id="dDone" class="ib on" ${n<(tool==="flaeche"?3:2)?"disabled":""}`)}${ic("zurueck", "Letzten Punkt weg", `id="dUndo" ${n?"":"disabled"}`)}${ic("x", "Abbrechen", 'id="dCancel"')}</div>`;
+  fl.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ prefs.farbe = b.dataset.c; savePrefs(); flyoutRender(); });
+  fl.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ prefs.stil = b.dataset.st; savePrefs(); flyoutRender(); });
+  $("dDone").onclick = finishDraft;
+  $("dUndo").onclick = ()=>{ draft.pts.pop(); updateDraft(); flyoutRender(); };
+  $("dCancel").onclick = ()=>setTool("select");
+  const knopf = document.querySelector(`#tools [data-t="${tool}"]`); if(!knopf) return;
+  const k = knopf.getBoundingClientRect(); fl.style.left = Math.round(k.right + 10) + "px"; fl.style.top = Math.round(k.top + k.height/2) + "px";
+}
+addEventListener("resize", ()=>{ if(DRAW.includes(tool)) flyoutRender(); });
 function renderOpts(){
-  const o = $("opts"); setTimeout(panelZustand, 0);
+  const o = $("opts"); setTimeout(panelZustand, 0); flyoutRender();
   if(tool==="front"){ frontOpts(o); return; }
   if(tool==="bild"){ shotOpts(o); return; }
   if(tool==="symbol"){
@@ -1099,18 +1128,7 @@ function renderOpts(){
     wireSymbolFields(prefs, full=>{ savePrefs(); if(full) renderOpts(); else $("pv").innerHTML = K.symbolSVG(prefs,34).svg; });
     return;
   }
-  if(DRAW.includes(tool)){
-    const n = draft ? draft.pts.length : 0, what = {linie:"Linie", pfeil:"Pfeil", flaeche:"Fläche"}[tool];
-    o.innerHTML = `${draft&&draft.replaceId?"":swatches(prefs.farbe)}
-      ${tool!=="flaeche" && !(draft&&draft.replaceId) ? stilWahl(prefs.stil) : ""}
-      <div class="ibs">${ic("ok", what + " fertig", `id="dDone" class="ib on" ${n<(tool==="flaeche"?3:2)?"disabled":""}`)}${ic("zurueck", "Letzten Punkt weg", `id="dUndo" ${n?"":"disabled"}`)}${ic("x", "Abbrechen", 'id="dCancel"')}</div>`;
-    o.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ prefs.farbe=b.dataset.c; savePrefs(); renderOpts(); });
-    o.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ prefs.stil=b.dataset.st; savePrefs(); renderOpts(); });
-    $("dDone").onclick = finishDraft;
-    $("dUndo").onclick = ()=>{ draft.pts.pop(); updateDraft(); renderOpts(); };
-    $("dCancel").onclick = ()=>setTool("select");
-    return;
-  }
+  if(DRAW.includes(tool)){ o.innerHTML = ""; return; }
   /* select tool */
   if(!sel && chgE){ chgOpts(o); return; }
   if(!sel){ o.innerHTML = vxFelder(); vxFelderVerbinden(); return; }
