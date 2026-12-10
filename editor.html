@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612101241">
-<link rel="stylesheet" href="verwaltung.css?v=202612101241">
+<link rel="stylesheet" href="style.css?v=202612101253">
+<link rel="stylesheet" href="verwaltung.css?v=202612101253">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612101241"></script>
-<script src="karte.js?v=202612101241"></script>
+<script defer src="glas.js?v=202612101253"></script>
+<script src="karte.js?v=202612101253"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -97,13 +97,12 @@ details.gh[open] summary{color:var(--fg)}
 .imp .eyebrow,.list > .eyebrow{display:flex;justify-content:space-between}
 .list > .eyebrow{margin-top:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.flyout{position:fixed;z-index:9;transform:translateY(-50%);display:flex;align-items:center;flex-wrap:wrap;gap:8px;max-width:calc(100vw - 80px);padding:6px;border-radius:20px!important;background:#09090a;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.flyout{position:fixed;z-index:9;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 6px;border-radius:999px!important;background:#09090a;box-shadow:0 10px 28px rgba(0,0,0,.5)}
 .flyout[hidden],body.flyout-an .panel{display:none}
-.flyout .swatches{flex-wrap:nowrap;gap:6px}
+.flyout .swatches,.flyout .ibs{flex-direction:column;flex-wrap:nowrap;gap:6px}
 .flyout .swatches button{width:26px;height:26px}
-.flyout .ibs{flex-wrap:nowrap}
 .flyout .ib{width:30px;height:30px}
-.flyout .trenn{width:1px;height:20px;background:rgba(255,255,255,.16)}
+.flyout .trenn{width:20px;height:1px;background:rgba(255,255,255,.16)}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:0!important;border-radius:999px!important;background:#1c1c1f!important;color:#fff!important;font:inherit;font-size:12px;cursor:pointer;box-shadow:none!important}
 .chip i{width:10px;height:10px;display:inline-block;border:0;border-radius:3px!important;flex:none}
 .chip small{color:var(--muted);font-size:11px}
@@ -141,9 +140,6 @@ body.ed-liste .panel .mehr{display:block}
 .pop-x{width:30px;height:30px;border:1px solid var(--line-2);color:var(--fg)}
 .pop .row.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pop .gh{border-top:1px solid var(--line-2);padding-top:8px}
-.chg-row{display:grid;gap:6px;padding:10px;border:1px solid var(--line-2)}
-.chg-row .k{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
-.chg-row .k i{width:10px;height:10px;flex:none}
 .ptbar{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:grid;gap:6px;width:150px;padding:8px;background:rgba(0,0,0,.95);border:1px solid var(--line-2)}
 .vb-t{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:2px 2px 4px}
 .ptbar button{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border:1px solid var(--line-2);color:var(--fg);font-size:13px;font-weight:600;text-align:left}
@@ -192,8 +188,8 @@ body.ed-liste .panel .mehr{display:block}
 .sides button,.seg2 button{border-right-color:rgba(255,255,255,.08)!important}
 .seg2 button.on{background:#fff;color:#000}
 .swatches button{border-radius:50%!important}
-.chg-row,.preview,.confirm,.bgrid button,.ptbar button,.medl img,.medl button{border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle}
-.chg-row,.ptbar button,.bgrid button{border-color:var(--rand)!important}
+.preview,.confirm,.bgrid button,.ptbar button,.medl img,.medl button{border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle}
+.ptbar button,.bgrid button{border-color:var(--rand)!important}
 .mehr{border-top-color:rgba(255,255,255,.08)!important}
 /* ===== Linke Spalte: kleine schwarze Rundknöpfe; Zurück oben, Speichern unten, dazwischen Auswahl, Werkzeuglasche, Ebenen.
    Die Spalte bleibt immer gleich, damit jedes Werkzeug immer an derselben Stelle ist. ===== */
@@ -335,7 +331,6 @@ body:not(.ed-auf) .panel .mehr{display:block}
     <button data-t="flaeche" title="Fläche"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 7l9-4 8 7-3 10-12-2z"/></svg></span><span class="l-name">Fläche</span></button>
     <button data-t="front" title="Änderung"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 20V9l5 3 4-6 4 5 5-4v13z" opacity=".35" fill="currentColor"/><path d="M3 9l5 3 4-6 4 5 5-4"/></svg></span><span class="l-name">Änderung</span></button>
     <button data-t="bild" title="Bild"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg></span><span class="l-name">Bild</span></button>
-    <button class="l-extra" id="chgBtn" title="Änderung hinzufügen"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M12 5v14M5 12h14"/></svg></span><span class="l-name">Neu</span></button>
     </div></div>
   </div>
   <i class="sp sp-i"></i>
@@ -369,7 +364,6 @@ body:not(.ed-auf) .panel .mehr{display:block}
 <div class="card" id="card" hidden></div>
 <div class="toast" id="toast"></div>
 <div class="hist"><button id="undo" aria-label="Rückgängig" title="Rückgängig" disabled><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -3)"/></svg></button><button id="redo" aria-label="Wiederholen" title="Wiederholen" disabled><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12h2" transform="translate(0 -3)"/></svg></button></div>
-<div class="pop" id="popChg" hidden><div class="pop-k"><b>Änderung hinzufügen</b><button class="pop-x" data-zu="popChg" aria-label="Schließen">✕</button></div><div id="chgBody"></div></div>
 <div class="pop" id="popLog" hidden><div class="pop-k"><b>Log</b><button class="pop-x" data-zu="popLog" aria-label="Schließen">✕</button></div><div id="logBody"></div></div>
 <div class="pop" id="popSave" hidden><div class="pop-k"><b>Speichern</b><button class="pop-x" data-zu="popSave" aria-label="Schließen">✕</button></div>
   <div class="status" id="status">Lädt …</div>
@@ -431,7 +425,7 @@ function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("on")
 /* ---------- map ---------- */
 $("base").innerHTML = Object.entries(K.STYLES).map(([k,s])=>`<button data-b="${k}" class="${k==="sat"?"on":""}">${s.name}</button>`).join("");
 $("base").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("base").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); map.setBase(b.dataset.b); });
-$("kartenBtn").onclick = ()=>{ const auf = $("switches").hidden; $("switches").hidden = !auf; $("kartenBtn").setAttribute("aria-expanded", auf); };
+$("kartenBtn").onclick = ()=>{ const auf = $("switches").hidden; if(auf) popsZu(); $("switches").hidden = !auf; $("kartenBtn").setAttribute("aria-expanded", auf); };
 $("view").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("view").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); map.setGlobe(b.dataset.v==="globe"); });
 
 /* Lagedaten-Ebenen (Import) */
@@ -811,7 +805,7 @@ function setTool(t, opt){
   front = t==="front" ? {start:null, pts:[]} : null; ensureFrontEdge();
   document.body.classList.toggle("drawing", DRAW.includes(t) || t==="symbol" || t==="front");
   $("frame").hidden = true;
-  toolsMarkieren(); if(t !== "select" && !DRAW.includes(t)) menuAuf();
+  toolsMarkieren(); if(t !== "select") DRAW.includes(t) ? (popsZu(), kartenZu()) : menuAuf();
   if(t!=="select"){ vx = null; chgE = null; chgMarkieren(); select(null, false, true); }
   updateDraft(); renderOpts(); renderList();
 }
@@ -1102,7 +1096,7 @@ function panelZustand(){ document.body.classList.toggle("ed-auf", tool !== "sele
   /* Kopf des Menüs zeigt, worum es gerade geht: Werkzeug, Auswahl oder Ebenen */
   const akt = document.querySelector("#tools [data-t].on"), ed = document.body.classList.contains("ed-auf") && !document.body.classList.contains("ed-liste");
   $("pIco").innerHTML = (akt ? akt : ed ? document.querySelector('#spalte [data-t="select"]') : $("ebenenBtn")).querySelector("svg").outerHTML; }
-const menuAuf = ()=>document.body.classList.remove("p-ein"), menuZu = ()=>document.body.classList.add("p-ein");
+const menuAuf = ()=>{ document.body.classList.remove("p-ein"); popsZu(); kartenZu(); }, menuZu = ()=>document.body.classList.add("p-ein");
 $("pKopf").onclick = ()=>{ document.body.classList.toggle("p-ein"); if(tool === "bild") placeFrame(); };
 /* Linie, Pfeil, Fläche: Farben, Stil und Fertig/Zurück/Abbrechen in einer kleinen Leiste neben dem Werkzeug, kein Menü unten rechts */
 function flyoutRender(){
@@ -1116,7 +1110,8 @@ function flyoutRender(){
   $("dUndo").onclick = ()=>{ draft.pts.pop(); updateDraft(); flyoutRender(); };
   $("dCancel").onclick = ()=>setTool("select");
   const knopf = document.querySelector(`#tools [data-t="${tool}"]`); if(!knopf) return;
-  const k = knopf.getBoundingClientRect(); fl.style.left = Math.round(k.right + 10) + "px"; fl.style.top = Math.round(k.top + k.height/2) + "px";
+  const k = knopf.getBoundingClientRect(), h = fl.offsetHeight/2 + 8;
+  fl.style.left = Math.round(k.right + 10) + "px"; fl.style.top = Math.round(Math.min(Math.max(k.top + k.height/2, h), innerHeight - h)) + "px";
 }
 addEventListener("resize", ()=>{ if(DRAW.includes(tool)) flyoutRender(); });
 function renderOpts(){
@@ -1353,27 +1348,6 @@ function vxFelderVerbinden(){
   $("vLat").onchange = neu; $("vLng").onchange = neu;
 }
 
-/* ================= Änderung hinzufügen: Gruppen ================= */
-function chgRender(){
-  const d = K.importData(), b = $("chgBody"); if(!d){ b.innerHTML = `<div class="hint">Keine Lagedaten geladen.</div>`; return; }
-  const grp = K.gruppen(d), neu = undoStack.map(u=>u.change).filter(Boolean);
-  const auswahl = (cur)=>`<option value="">Keine Gruppe</option>${grp.map(g=>`<option value="${esc(g.id)}" ${g.id===cur?"selected":""}>${esc(g.name)}</option>`).join("")}<option value="__neu">+ Neue Gruppe …</option>`;
-  b.innerHTML = (neu.length ? `<div class="hint">Neue Änderungen seit dem letzten Veröffentlichen:</div>` + neu.map((c,i)=>{ const p = c.properties;
-      return `<div class="chg-row"><div class="k"><i style="background:${p.richtung==="ua"?"#2f7fe0":p.richtung==="grau"?"#d6d6d6":p.richtung==="frei"?"#5a5a5f":"#d8344a"}"></i>${esc(RICHTUNG[p.richtung]||"")} · ${(K.changeArea(c)).toFixed(1).replace(".",",")} km² · ${esc(p.datum||"")}</div>
-        <input class="f" data-cn="${i}" placeholder="Name, z. B. Vorstoß bei Myrnohrad" maxlength="60" value="${esc(p.name||"")}">
-        <select class="f" data-cg="${i}">${auswahl(p.gruppe||"")}</select></div>`; }).join("")
-    : `<div class="hint">Noch keine neue Änderung. Zeichne sie zuerst mit dem Werkzeug <b>Änderung</b>, dann ordnest du sie hier einer Gruppe zu.</div><button class="btn sm" id="chgTool">Werkzeug „Änderung“ öffnen</button>`)
-    + `<div class="eyebrow" style="margin-top:6px"><span>Gruppe für die nächsten Änderungen</span></div><select class="f" id="chgNext">${auswahl(frontMeta.gruppe)}</select>
-    <div class="eyebrow" style="margin-top:6px"><span>Neue Gruppe erstellen</span></div><div class="row" style="flex-wrap:nowrap"><input class="f" id="chgGName" placeholder="z. B. Offensive Pokrowsk" maxlength="50"><button class="btn sm" id="chgGNeu">Erstellen</button></div>
-    ${grp.length ? `<div class="hint">Vorhandene Gruppen: ${grp.map(g=>esc(g.name)).join(", ")}</div>` : ""}`;
-  const gruppeNeu = (name)=>{ const n = (name || prompt("Name der neuen Gruppe:") || "").trim(); if(!n) return null; const g = {id:"g" + Date.now().toString(36), name:n}; K.gruppen(d).push(g); impChange(); return g; };
-  b.querySelectorAll("[data-cn]").forEach(x=>x.oninput = ()=>{ neu[+x.dataset.cn].properties.name = x.value.trim() || undefined; if(!x.value.trim()) delete neu[+x.dataset.cn].properties.name; impChange(); });
-  b.querySelectorAll("[data-cg]").forEach(x=>x.onchange = ()=>{ const c = neu[+x.dataset.cg]; let v = x.value; if(v === "__neu"){ const g = gruppeNeu(); v = g ? g.id : (c.properties.gruppe || ""); }
-    if(v) c.properties.gruppe = v; else delete c.properties.gruppe; impChange(); chgRender(); toast(v ? "Änderung der Gruppe zugeordnet" : "Gruppe entfernt"); });
-  $("chgNext").onchange = ()=>{ let v = $("chgNext").value; if(v === "__neu"){ const g = gruppeNeu(); v = g ? g.id : ""; } frontMeta.gruppe = v; chgRender(); };
-  $("chgGNeu").onclick = ()=>{ const g = gruppeNeu($("chgGName").value); if(g){ frontMeta.gruppe = g.id; chgRender(); toast("Gruppe erstellt"); } };
-  if($("chgTool")) $("chgTool").onclick = ()=>{ popAuf(null); setTool("front"); };
-}
 /* ================= Log: jeder Gewinn und Verlust, gruppiert nach Updates ================= */
 /* Ein Update ist ein veröffentlichter Stand (archiv/index.json, mit den cids der Änderungen, die darin neu waren).
    Was in keinem Update steckt, ist noch nicht veröffentlicht und steht oben als Entwurf. */
@@ -1404,11 +1378,15 @@ function logRender(){
   b.querySelectorAll("[data-flieg]").forEach(x=>x.onclick = ()=>{ const f = nachCid.get(x.dataset.flieg); if(!f) return;
     const r = chgRing(f), bb = r.reduce((q, p)=>q.extend(p), new maplibregl.LngLatBounds(r[0], r[0])); map.fitBounds(bb, {padding:80, maxZoom:12, duration:800}); });
 }
-const POPS = ["popChg", "popLog", "popSave"];
-function popsMarkieren(){ document.body.classList.toggle("pop-auf", POPS.some(x=>!$(x).hidden)); $("logBtn").classList.toggle("on", !$("popLog").hidden); }
-function popAuf(id){ POPS.forEach(x=>{ $(x).hidden = x !== id ? true : !$(x).hidden; });
-  if(id === "popChg" && !$("popChg").hidden) chgRender(); if(id === "popLog" && !$("popLog").hidden) logRender(); popsMarkieren(); }
-$("chgBtn").onclick = ()=>popAuf("popChg"); $("logBtn").onclick = ()=>popAuf("popLog"); $("saveBtn").onclick = ()=>popAuf("popSave");
+/* Es ist immer nur ein Fenster offen: Log oder Speichern beendet das Werkzeug und schließt Menü und Kartenauswahl */
+const POPS = ["popLog", "popSave"];
+function popsMarkieren(){ document.body.classList.toggle("pop-auf", [...document.querySelectorAll(".pop")].some(x=>!x.hidden)); $("logBtn").classList.toggle("on", !$("popLog").hidden); }
+function popsZu(){ document.querySelectorAll(".pop").forEach(x=>{ x.hidden = true; }); popsMarkieren(); }
+function kartenZu(){ $("switches").hidden = true; $("kartenBtn").setAttribute("aria-expanded", false); }
+function popAuf(id){ const auf = $(id).hidden;
+  if(auf){ if(tool !== "select") setTool("select"); vx = null; chgE = null; chgMarkieren(); vxDraw(); listeAuf = false; select(null, false, true); menuZu(); kartenZu(); }
+  POPS.forEach(x=>{ $(x).hidden = x !== id ? true : !auf; }); if(id === "popLog" && auf) logRender(); popsMarkieren(); }
+$("logBtn").onclick = ()=>popAuf("popLog"); $("saveBtn").onclick = ()=>popAuf("popSave");
 document.querySelectorAll("[data-zu]").forEach(b=>b.onclick = ()=>{ $(b.dataset.zu).hidden = true; popsMarkieren(); });
 </script>
 </body>
