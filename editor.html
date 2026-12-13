@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612132037">
-<link rel="stylesheet" href="verwaltung.css?v=202612132037">
+<link rel="stylesheet" href="style.css?v=202612132104">
+<link rel="stylesheet" href="verwaltung.css?v=202612132104">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612132037"></script>
-<script src="karte.js?v=202612132037"></script>
+<script defer src="glas.js?v=202612132104"></script>
+<script src="karte.js?v=202612132104"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -162,7 +162,8 @@ body.ed-liste .panel .mehr{display:block}
   .panel{bottom:calc(66px + env(safe-area-inset-bottom))}
 }
 /* Log: Updates als aufklappbare Blöcke, darin jede Änderung als Zeile mit Farbstreifen */
-#logBody{overflow:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}
+#popLog:not([hidden]){display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+#logBody{min-height:0;overflow:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}
 .log{display:grid;gap:8px}
 .log-up{border-radius:12px!important;background:#141416}
 .log-up.entwurf{box-shadow:inset 0 0 0 1px rgba(255,184,0,.45)}
@@ -181,6 +182,13 @@ body.ed-liste .panel .mehr{display:block}
 .log-n b{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .log-n small{font-size:11px;color:var(--muted)}
 .log-n:hover b{text-decoration:underline}
+/* Videos: Updates zum Antippen im selben Stil wie das Log */
+.upd-wahl{display:grid;gap:6px}
+.upd-k{display:block;width:100%;padding:0;border:0;text-align:left;color:#fff;font:inherit;cursor:pointer}
+.upd-s{display:flex;align-items:flex-start;gap:8px;padding:10px 12px}
+.upd-k.on,.upd-g.on{box-shadow:inset 0 0 0 2px #fff}
+.upd-k.entwurf.on{box-shadow:inset 0 0 0 2px #fff}
+.upd-g{width:calc(100% - 12px);border:0;text-align:left;cursor:pointer;font:inherit}
 .log-dl{display:inline-flex;align-items:center;gap:4px;flex:none;align-self:center;padding:5px 9px;border:0;border-radius:999px!important;background:#1c1c1f;color:#fff;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
 .log-dl svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .log-dl:hover{background:#fff;color:#09090a}
@@ -232,7 +240,15 @@ body.ed-liste .panel .mehr{display:block}
 .hist{right:calc(max(14px,env(safe-area-inset-right)) + 42px);top:max(14px,env(safe-area-inset-top));gap:8px}
 .hist button{width:34px!important;height:34px!important;border:0!important;border-radius:50%!important;background:#09090a!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 .hist svg{width:16px;height:16px}
-.switches{position:fixed;z-index:8;left:auto;right:calc(max(14px,env(safe-area-inset-right)) + 46px);top:calc(max(14px,env(safe-area-inset-top)) + 44px);display:grid;gap:6px;justify-items:end}
+.switches{position:fixed;z-index:8;left:auto;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 44px);width:270px;display:grid;gap:10px;padding:14px;border-radius:16px!important;background:#09090a;box-shadow:0 18px 40px -18px rgba(0,0,0,.9);font-size:13px}
+.switches .seg{display:flex;flex-wrap:wrap}
+.switches .seg button{flex:1 1 auto}
+.ein-t{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ein-z{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);cursor:pointer}
+.ein-z small{color:var(--muted)}
+.ein-s{flex-wrap:wrap}.ein-s input{width:100%;accent-color:#fff}
+.ein-z input[type=checkbox]{width:18px;height:18px;accent-color:#fff}
+.ein-h{color:var(--muted);font-size:11px}
 .switches[hidden]{display:none}
 .switches .seg{background:#09090a!important;border:0!important;border-radius:999px!important;overflow:hidden;-webkit-backdrop-filter:none;backdrop-filter:none}
 .switches .seg button{border:0!important}
@@ -250,7 +266,7 @@ body.ed-liste .panel .mehr{display:block}
 .p-zu{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%!important;background:#1c1c1f;color:#fff;cursor:pointer}
 .p-zu svg{transition:transform .3s}
 body.p-ein .p-zu svg{transform:rotate(180deg)}
-.p-inhalt{min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:0 14px 14px;font-size:13px}
+.p-inhalt{flex:1 1 auto!important;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:0 14px 14px;font-size:13px}
 .p-inhalt .f,.pop .f{font-size:13px;padding:7px 10px}
 .p-inhalt .btn,.pop .btn{min-height:34px;font-size:13px;padding:0 12px}
 .p-inhalt .sides button,.p-inhalt .seg2 button{font-size:11px;padding:7px 1px;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -318,10 +334,15 @@ body:not(.ed-auf) .panel .mehr{display:block}
 <div id="map"></div>
 <a class="mt-logo" id="mtLogo" href="https://www.maptiler.com" target="_blank" rel="noopener"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler logo"></a>
 
-<button class="k-rund k-karte" id="kartenBtn" title="Kartenansicht" aria-label="Kartenansicht" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
+<button class="k-rund k-karte" id="kartenBtn" title="Einstellungen" aria-label="Einstellungen" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+<!-- Einstellungen: Kartenansicht, Zoom-Knöpfe und Kompass, Empfindlichkeit -->
 <div class="switches" id="switches" hidden>
+  <b class="ein-t">Kartenansicht</b>
   <div class="seg" id="base"></div>
   <div class="seg" id="view"><button data-v="globe">Globus</button><button data-v="flat" class="on">Flach</button></div>
+  <label class="ein-z"><span>Zoom-Knöpfe und Kompass</span><input type="checkbox" id="einNav"></label>
+  <label class="ein-z ein-s"><span>Empfindlichkeit <small id="einTempoW"></small></span><input type="range" id="einTempo" min="0.2" max="1.5" step="0.1"></label>
+  <small class="ein-h">Karte verschieben: Maus, Pfeiltasten oder W A S D</small>
 </div>
 
 <!-- Werkzeuge am linken Rand: Zurück oben, Auswahl, schwarze Lasche mit den Werkzeugen, Ebenen, Speichern unten. Immer sichtbar. -->
@@ -332,12 +353,12 @@ body:not(.ed-auf) .panel .mehr{display:block}
   <i class="sp sp-i"></i>
   <div class="l-mitte">
     <div class="leiste" id="leiste"><div class="l-tools" id="tools">
-    <button data-t="symbol" data-art="nato" title="NATO-Zeichen"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M3 6h18v12H3zM3 6l18 12M21 6L3 18"/></svg></span><span class="l-name">NATO</span></button>
-    <button data-t="symbol" data-art="bild" title="Eigene Symbole"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15h11l3-3h2v3l-2 3H6zM9 15v-3h5l1 3M13 12l6-5"/></svg></span><span class="l-name">Eigene</span></button>
-    <button data-t="linie" title="Linie"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 18l6-8 5 4 7-9"/></svg></span><span class="l-name">Linie</span></button>
+    <button data-t="symbol" data-art="nato" title="NATO-Symbol"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M3 6h18v12H3zM3 6l18 12M21 6L3 18"/></svg></span><span class="l-name">NATO</span></button>
+    <button data-t="symbol" data-art="bild" title="Eigene Symbole"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M12 7.6l1.3 2.8 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="currentColor" stroke="none"/></svg></span><span class="l-name">Eigene</span></button>
+    <button data-t="linie" title="Linie"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5.5 18.5C8 9 16 15 18.5 5.5"/><circle cx="5" cy="19" r="2" fill="currentColor" stroke="none"/><circle cx="19" cy="5" r="2" fill="currentColor" stroke="none"/></svg></span><span class="l-name">Linie</span></button>
     <button data-t="pfeil" title="Pfeil"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 19L19 5M10 5h9v9"/></svg></span><span class="l-name">Pfeil</span></button>
-    <button data-t="flaeche" title="Fläche"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 7l9-4 8 7-3 10-12-2z"/></svg></span><span class="l-name">Fläche</span></button>
-    <button data-t="front" title="Änderung"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 20V9l5 3 4-6 4 5 5-4v13z" opacity=".35" fill="currentColor"/><path d="M3 9l5 3 4-6 4 5 5-4"/></svg></span><span class="l-name">Änderung</span></button>
+    <button data-t="flaeche" title="Fläche"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 7l9-4 8 7-3 10-12-2z" fill="currentColor" fill-opacity=".3"/></svg></span><span class="l-name">Fläche</span></button>
+    <button data-t="front" title="Front verschieben"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h8l-2.5 4.5L12 12l-3.5 4.5L11 21H3z" fill="currentColor" fill-opacity=".3" stroke="none"/><path d="M11 3L8.5 7.5 12 12l-3.5 4.5L11 21"/><path d="M14.5 12h6.5M18 9l3 3-3 3"/></svg></span><span class="l-name">Front</span></button>
     <button data-t="bild" title="Bild"><span class="l-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg></span><span class="l-name">Bild</span></button>
     </div></div>
   </div>
@@ -433,6 +454,13 @@ function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("on")
 /* ---------- map ---------- */
 $("base").innerHTML = Object.entries(K.STYLES).map(([k,s])=>`<button data-b="${k}" class="${k==="sat"?"on":""}">${s.name}</button>`).join("");
 $("base").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("base").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); map.setBase(b.dataset.b); });
+/* Einstellungen anwenden und merken (Standard: ohne Zoom-Knöpfe, ruhigere Karte) */
+const TEMPO_TXT = t=>t < .45 ? "langsam" : t < .85 ? "mittel" : t < 1.15 ? "normal" : "schnell";
+function einstellungen(){ const nav = !!prefs.nav, t = prefs.tempo ?? .6;
+  $("einNav").checked = nav; $("einTempo").value = t; $("einTempoW").textContent = TEMPO_TXT(t);
+  map.zeigeNavigation(nav); map.setTempo(t); }
+$("einNav").onchange = e=>{ prefs.nav = e.target.checked; savePrefs(); einstellungen(); };
+$("einTempo").oninput = e=>{ prefs.tempo = +e.target.value; savePrefs(); einstellungen(); };
 $("kartenBtn").onclick = ()=>{ const auf = $("switches").hidden; if(auf){ popsZu(); if(tool !== "select") setTool("select"); vx = null; vxDraw(); select(null, false, true); menuZu(); } $("switches").hidden = !auf; $("kartenBtn").setAttribute("aria-expanded", auf); };
 $("view").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("view").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); map.setGlobe(b.dataset.v==="globe"); });
 
@@ -451,7 +479,7 @@ function renderImp(d){
   $("impChips").innerHTML = IMP_TEILE.filter(([k])=>zahl[k]).map(([k, n, c])=>`<button class="chip${impOff.has(k)?"":" on"}" data-imp="${k}" aria-pressed="${!impOff.has(k)}" title="${impOff.has(k) ? "Einblenden" : "Ausblenden"}"><i style="background:${farbe(k, c)}"></i>${n}<small>${zahl[k]}</small></button>`).join("");
   $("impChips").querySelectorAll("[data-imp]").forEach(b=>b.onclick=()=>{ const k = b.dataset.imp; impOff.has(k) ? impOff.delete(k) : impOff.add(k); map.setImportHidden([...impOff]); renderImp(d); });
 }
-const map = K.createMap({importLayers:false, onNotice: t=>toast(t), container:"map", style:"sat", globe:false, doubleClickZoom:false, onStyle: m=>{
+const map = K.createMap({importLayers:false, navigation:!!prefs.nav, onNotice: t=>toast(t), container:"map", style:"sat", globe:false, doubleClickZoom:false, onStyle: m=>{
   K.addDataLayers(m, "lage", K.toFeatures(DATA.elemente));
   m.addSource("draft", {type:"geojson", data:{type:"FeatureCollection", features:[]}});
   m.addLayer({id:"draft-fill", type:"fill", source:"draft", filter:["==",["geometry-type"],"Polygon"], paint:{"fill-color":"#ffffff","fill-opacity":0.12}});
@@ -460,6 +488,7 @@ const map = K.createMap({importLayers:false, onNotice: t=>toast(t), container:"m
   m.on("click","lage-hit", onHit); m.on("click","lage-area-fill", onHit);
   updateDraft(); highlight();
 }});
+einstellungen();
 let hitAt = 0;
 function onHit(e){
   if(tool!=="select") return;
@@ -929,14 +958,18 @@ function shotOpts(o){
     <input class="f" id="sCredit" value="${esc(shot.credit)}" placeholder="Logo / Blogname" aria-label="Logo / Blogname" maxlength="40">
     <div class="row"><label class="check"><input type="checkbox" id="sLeg" ${shot.legend?"checked":""}> Legende</label><label class="check"><input type="checkbox" id="sOv" ${shot.overview!==false?"checked":""}> Übersicht</label></div>
     <button class="btn volt" id="sGo">Bild erstellen</button>`,
-    woche: `<div class="grid2"><input class="f" type="date" id="vVon" aria-label="Von" value="${esc(vid.von)}"><input class="f" type="date" id="vBis" aria-label="Bis" value="${esc(vid.bis)}"></div>
+    woche: (()=>{ const u = updateGruppen(), gr = u && u.gruppen.filter(g=>g.fs.length); if(!gr || !gr.length) return `<div class="hint">Noch keine Updates mit Gebietsänderungen.</div>`;
+      if(!gr.some(g=>g.key === vid.upd)) vid.upd = gr[0].key;
+      return `<div class="upd-wahl">${gr.map(g=>`<button class="log-up upd-k${g.entwurf ? " entwurf" : ""}${g.key === vid.upd ? " on" : ""}" data-upd="${esc(g.key)}"><span class="upd-s">${updKopf(g)}</span></button>`).join("")}</div>
     <input class="f" id="vTitle" value="${esc(vid.title)}" placeholder="Titel" aria-label="Titel" maxlength="40">
     <div class="hint" id="vCount"></div>
-    <button class="btn volt" id="vGo">Video erstellen</button>${prog("v")}`,
-    gewinn: `<select class="f" id="gSel" aria-label="Gewinn">${gvListe().map((f,i)=>{ const p = f.properties;
-        return `<option value="${i}" ${i===gv.idx?"selected":""}>${esc([p.datum || "–", p.richtung==="ua" ? "UA" : p.richtung==="ru" ? "RU" : "Grau", p.name || p.direktion || "ohne Namen", K.changeArea(f).toFixed(1).replace(".",",") + " km²"].join(" · "))}</option>`; }).join("")}</select>
+    <button class="btn volt" id="vGo">Video erstellen</button>${prog("v")}`; })(),
+    gewinn: (()=>{ const u = updateGruppen(), gr = u && u.gruppen.filter(g=>g.fs.length); if(!gr || !gr.length) return `<div class="hint">Noch keine Gewinne eingetragen.</div>`;
+      if(!u.nachCid.has(gv.cid)) gv.cid = gr[0].fs[0].properties.cid;
+      return `<div class="upd-wahl">${gr.map(g=>`<details class="log-up${g.entwurf ? " entwurf" : ""}" ${g.fs.some(f=>f.properties.cid === gv.cid) ? "open" : ""}><summary>${updKopf(g)}</summary>
+        ${g.fs.map(f=>{ const p = f.properties; return `<button class="log-row upd-g${p.cid === gv.cid ? " on" : ""}" data-gcid="${esc(p.cid)}" style="--c:${FARBE_R[p.richtung] || FARBE_R.grau}"><span class="log-n">${aendTitel(p)}${aendZeile(f)}</span></button>`; }).join("")}</details>`).join("")}</div>
     ${seg("gfmt", {"16:9":"16:9 quer", "9:16":"9:16 hoch"}, gv.format, "Format")}
-    <button class="btn volt" id="gGo">Video erstellen</button>${prog("g")}`};
+    <button class="btn volt" id="gGo">Video erstellen</button>${prog("g")}`; })()};
   o.innerHTML = `<div class="reiter">${tab("bild", "bild", "Bild")}${tab("woche", "video", "Woche")}${tab("gewinn", "video", "Gewinn")}</div>` + teil[shotTab];
   $("frame").hidden = shotTab !== "bild"; if(shotTab === "bild") placeFrame();
   o.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ shotTab = b.dataset.tab; shotOpts(o); });
@@ -952,23 +985,24 @@ function shotOpts(o){
     $("sOv").onchange = e=>{ shot.overview=e.target.checked; saveShot(); };
     $("sGo").onclick = makeShot;
   }
-  if(shotTab === "woche"){
-    const cnt = ()=>{ const n = K.weekChanges(vid.von, vid.bis).length; $("vCount").textContent = n ? `${n} Änderung${n===1?"":"en"} im Zeitraum · Video etwa ${Math.round(32 + n*12)} Sekunden` : "Keine Änderungen in diesem Zeitraum."; $("vGo").disabled = !n || busyVid; };
-    $("vVon").onchange = e=>{ vid.von = e.target.value || vid.von; cnt(); };
-    $("vBis").onchange = e=>{ vid.bis = e.target.value || vid.bis; cnt(); };
+  if(shotTab === "woche" && $("vGo")){
+    const cnt = ()=>{ const n = vidAuswahl().length; $("vCount").textContent = n ? `${n} Änderung${n===1?"":"en"} · Video etwa ${Math.round(32 + n*12)} Sekunden` : "Dieses Update hat keine Gebietsänderungen."; $("vGo").disabled = !n || busyVid; };
+    o.querySelectorAll("[data-upd]").forEach(b=>b.onclick=()=>{ vid.upd = b.dataset.upd; shotOpts(o); });
     $("vTitle").oninput = e=>{ vid.title = e.target.value; };
     $("vGo").onclick = makeVideo;
     if(!K.canVideo()){ $("vCount").textContent = "Dieser Browser kann das Video nicht erstellen. Bitte Chrome oder Edge am PC nutzen."; $("vGo").disabled = true; } else cnt();
   }
-  if(shotTab === "gewinn"){
-    $("gSel").onchange = e=>{ gv.idx = +e.target.value; };
+  if(shotTab === "gewinn" && $("gGo")){
+    o.querySelectorAll("[data-gcid]").forEach(b=>b.onclick=()=>{ gv.cid = b.dataset.gcid; o.querySelectorAll("[data-gcid]").forEach(x=>x.classList.toggle("on", x === b)); });
     o.querySelectorAll("[data-gfmt]").forEach(b=>b.onclick=()=>{ gv.format = b.dataset.gfmt; shotOpts(o); });
-    $("gGo").onclick = makeGainVideo; $("gGo").disabled = busyVid || !gvListe().length || !K.canVideo();
+    $("gGo").onclick = makeGainVideo; $("gGo").disabled = busyVid || !K.canVideo();
   }
 }
 /* Wochenvideo */
 const vidIso = d=>new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const vid = {von: vidIso(new Date(Date.now() - 6*864e5)), bis: vidIso(new Date()), format:"16:9", title:"Wochenrückblick"};
+const vid = {upd:null, format:"16:9", title:"Wochenrückblick"};
+/* Änderungen des gewählten Updates, ältestes zuerst */
+const vidAuswahl = ()=>{ const u = updateGruppen(), g = u && u.gruppen.find(x=>x.key === vid.upd); return g ? g.fs.slice().reverse() : []; };
 let busyVid = false;
 const fmtT = sec=>sec < 90 ? `${Math.max(1, Math.round(sec))} s` : `${Math.round(sec/60)} min`;
 /* gemeinsamer Ablauf für beide Videoarten: Fortschrittsbalken mit Restzeit, Ergebnis anzeigen, Fehler melden */
@@ -995,13 +1029,13 @@ async function videoErstellen(btnId, prefix, label, dateiname, erstellen){
   }
   busyVid = false; btn.disabled = false; btn.textContent = label; const pb = $(prefix + "Prog"); if(pb) pb.hidden = true;
 }
-const makeVideo = ()=>videoErstellen("vGo", "v", "Video erstellen", `wochenrueckblick-${vid.von}_${vid.bis}`,
-  prog=>K.exportWeekVideo(map, {von:vid.von, bis:vid.bis, format:"16:9", title:(vid.title||"").trim() || "Wochenrückblick", elements:DATA.elemente, credit:(shot.credit||"").trim() || "Plyus", onProgress:prog}));
+const makeVideo = ()=>{ const fs = vidAuswahl(); if(!fs.length) return; const von = fs[0].properties.datum, bis = fs[fs.length-1].properties.datum;
+  return videoErstellen("vGo", "v", "Video erstellen", `wochenrueckblick-${von}_${bis}`,
+  prog=>K.exportWeekVideo(map, {cids:fs.map(f=>f.properties.cid), von, bis, format:"16:9", title:(vid.title||"").trim() || "Wochenrückblick", elements:DATA.elemente, credit:(shot.credit||"").trim() || "Plyus", onProgress:prog})); };
 /* Gewinn-Video: eine einzelne Änderung als kurzer Film */
-const gv = {idx:0, format:"16:9"};
-const gvListe = ()=>K.changes(K.importData()).slice().sort((a,b)=>(b.properties.datum||"").localeCompare(a.properties.datum||"")).slice(0, 60);
+const gv = {cid:null, format:"16:9"};
 function makeGainVideo(){
-  const f = gvListe()[gv.idx]; if(!f) return;
+  const u = updateGruppen(), f = u && u.nachCid.get(gv.cid); if(!f) return;
   const p = f.properties, name = (p.name || p.direktion || "gewinn").toLowerCase().replace(/[^a-z0-9äöüß]+/g, "-").replace(/^-|-$/g, "");
   return videoErstellen("gGo", "g", "Video erstellen", `gewinn-${p.datum || "ohne-datum"}-${name}`, prog=>K.exportGainVideo(map, f, {format:gv.format, onProgress:prog}));
 }
@@ -1379,26 +1413,34 @@ function vxFelderVerbinden(){
 const FARBE_R = {ru:"#d8344a", ua:"#2f7fe0", grau:"#d6d6d6", frei:"#5a5a5f"};
 const km = x=>x.toLocaleString("de-DE", {minimumFractionDigits:1, maximumFractionDigits:1});
 const tagKurz = s=>s ? s.split("-").reverse().join(".") : "";
-function logRender(){
-  const d = K.importData(), b = $("logBody"); if(!d){ b.innerHTML = `<div class="hint">Lagedaten werden geladen …</div>`; return; }
+/* Alle Updates (neueste zuerst) mit ihren Gewinnen und Verlusten; Unveröffentlichtes oben als Entwurf. Für Log und Videos */
+function updateGruppen(){
+  const d = K.importData(); if(!d) return null;
   K.ensureCids(d);
   const alle = K.changes(d), nachCid = new Map(alle.map(f=>[f.properties.cid, f])), vergeben = new Set(), gruppen = [];
   staende.forEach(st=>{ const fs = (st.cids || []).map(c=>nachCid.get(c)).filter(f=>f && !vergeben.has(f.properties.cid)); fs.forEach(f=>vergeben.add(f.properties.cid));
-    gruppen.push({st, titel:st.titel || "Update ohne Namen", wann:new Date(st.datum).toLocaleString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}), fs}); });
+    gruppen.push({st, key:st.id, titel:st.titel || "Update ohne Namen", wann:new Date(st.datum).toLocaleString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}), fs}); });
   gruppen.reverse();
   const offen = alle.filter(f=>!vergeben.has(f.properties.cid));
-  if(offen.length || impDirty || hasDraft) gruppen.unshift({entwurf:true, titel:$("standNote").value.trim() || "Nächstes Update", wann:hasDraft ? "Entwurf gespeichert" : "noch nicht gespeichert", fs:offen});
+  if(offen.length || impDirty || hasDraft) gruppen.unshift({entwurf:true, key:"entwurf", titel:$("standNote").value.trim() || "Nächstes Update", wann:hasDraft ? "Entwurf gespeichert" : "noch nicht gespeichert", fs:offen});
+  gruppen.forEach(gr=>gr.fs.sort((x, y)=>(y.properties.datum||"").localeCompare(x.properties.datum||"")));
+  return {gruppen, nachCid};
+}
+const summe = fs=>{ const s = {}; fs.forEach(f=>{ const r = f.properties.richtung in FARBE_R ? f.properties.richtung : "grau"; s[r] = (s[r] || 0) + K.changeArea(f); }); return s; };
+const updKopf = gr=>`<span class="log-kopf">${gr.entwurf ? `<em>Entwurf</em>` : ""}<b>${esc(gr.titel)}</b><small>${esc(gr.wann)} · ${gr.fs.length ? gr.fs.length + (gr.fs.length === 1 ? " Änderung" : " Änderungen") : "keine Gebietsänderung"}</small></span>
+  <span class="log-sum">${Object.entries(summe(gr.fs)).map(([r, a])=>`<span style="--c:${FARBE_R[r]}">${r === "frei" ? "−" : "+"}${km(a)} km²</span>`).join("")}</span>`;
+const aendTitel = p=>`<b>${esc(RICHT_TXT[p.richtung] || "Änderung")}${p.name ? ` · ${esc(p.name)}` : ""}</b>`;
+const aendZeile = f=>{ const p = f.properties; return `<small>${tagKurz(p.datum)} · ${km(K.changeArea(f))} km²${p.direktion ? " · Richtung " + esc(p.direktion) : ""}${p.alt ? " · veraltet" : ""}</small>`; };
+function logRender(){
+  const b = $("logBody"), u = updateGruppen(); if(!u){ b.innerHTML = `<div class="hint">Lagedaten werden geladen …</div>`; return; }
+  const {gruppen, nachCid} = u;
   if(!gruppen.length){ b.innerHTML = `<div class="hint">Noch keine Gewinne oder Verluste eingetragen.</div>`; return; }
-  const summe = fs=>{ const s = {}; fs.forEach(f=>{ const r = f.properties.richtung in FARBE_R ? f.properties.richtung : "grau"; s[r] = (s[r] || 0) + K.changeArea(f); }); return s; };
-  b.innerHTML = `<div class="log">${gruppen.map((gr, i)=>{ const s = summe(gr.fs);
-    return `<details class="log-up${gr.entwurf ? " entwurf" : ""}" ${i < 2 ? "open" : ""}><summary>
-        <span class="log-kopf">${gr.entwurf ? `<em>Entwurf</em>` : ""}<b>${esc(gr.titel)}</b><small>${esc(gr.wann)} · ${gr.fs.length ? gr.fs.length + (gr.fs.length === 1 ? " Änderung" : " Änderungen") : "keine Gebietsänderung"}</small></span>
-        <span class="log-sum">${Object.entries(s).map(([r, a])=>`<span style="--c:${FARBE_R[r]}">${r === "frei" ? "−" : "+"}${km(a)} km²</span>`).join("")}</span>
+  b.innerHTML = `<div class="log">${gruppen.map((gr, i)=>
+    `<details class="log-up${gr.entwurf ? " entwurf" : ""}" ${i < 2 ? "open" : ""}><summary>${updKopf(gr)}
         <button class="log-dl" data-dl="${i}" title="Kartenstand dieses Updates als MilX-Datei speichern" aria-label="Kartenstand speichern"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Speichern</button></summary>
-      ${gr.fs.slice().sort((x, y)=>(y.properties.datum||"").localeCompare(x.properties.datum||"")).map(f=>{ const p = f.properties;
-        return `<div class="log-row${p.alt ? " alt" : ""}" style="--c:${FARBE_R[p.richtung] || FARBE_R.grau}"><button class="log-n" data-flieg="${esc(p.cid)}" title="Auf der Karte zeigen"><b>${esc(RICHT_TXT[p.richtung] || "Änderung")}${p.name ? ` · ${esc(p.name)}` : ""}</b>
-          <small>${tagKurz(p.datum)} · ${km(K.changeArea(f))} km²${p.direktion ? " · Richtung " + esc(p.direktion) : ""}${p.alt ? " · veraltet" : ""}</small></button>
-          ${ic(p.alt ? "augeZu" : "auge", p.alt ? "Veraltet – wieder hervorheben" : "Hervorgehoben – veralten", `data-alt="${esc(p.cid)}"`)}</div>`; }).join("")}</details>`; }).join("")}</div>`;
+      ${gr.fs.map(f=>{ const p = f.properties;
+        return `<div class="log-row${p.alt ? " alt" : ""}" style="--c:${FARBE_R[p.richtung] || FARBE_R.grau}"><button class="log-n" data-flieg="${esc(p.cid)}" title="Auf der Karte zeigen">${aendTitel(p)}${aendZeile(f)}</button>
+          ${ic(p.alt ? "augeZu" : "auge", p.alt ? "Veraltet – wieder hervorheben" : "Hervorgehoben – veralten", `data-alt="${esc(p.cid)}"`)}</div>`; }).join("")}</details>`).join("")}</div>`;
   b.querySelectorAll("[data-dl]").forEach(x=>x.onclick = e=>{ e.preventDefault(); e.stopPropagation(); milxSpeichern(gruppen[+x.dataset.dl], x); });
   b.querySelectorAll("[data-alt]").forEach(x=>x.onclick = ()=>{ const f = nachCid.get(x.dataset.alt); if(!f) return;
     if(f.properties.alt) delete f.properties.alt; else f.properties.alt = true; impChange(); logRender(); });

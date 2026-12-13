@@ -642,7 +642,7 @@ function addImportLayers(map){
   map.addLayer({id:"imp-change-label", type:"symbol", source:"imp", minzoom:8, filter:isRecentChange(), layout:{"text-field":["coalesce",["get","name"],["get","datum"],""], "text-font":font, "text-size":11, "symbol-placement":"point"},
     paint:{"text-color":"#ffffff","text-halo-color":"rgba(0,0,0,0.9)","text-halo-width":1.5}}, before);
   const sym = (id, minzoom, size)=>({id, type:"symbol", source:"imp", minzoom, layout:{
-      "icon-image":["concat","imp-",["get","sidc"]], "icon-size":["interpolate",["linear"],["zoom"],4,size*0.26,6,size*0.36,8,size*0.5,11,size*0.66,14,size*0.74],
+      "icon-image":["concat","imp-",["get","sidc"]], "icon-size":["interpolate",["linear"],["zoom"],4,size*0.14,6,size*0.24,8,size*0.41,10,size*0.57,12,size*0.74],
       "icon-allow-overlap":false, "text-optional":true,
       "text-field":["step",["zoom"],"",7.5,["coalesce",["get","name"],""]], "text-font":font, "text-size":11,
       "text-offset":[0,1.5], "text-anchor":"top", "text-max-width":9},
@@ -793,13 +793,31 @@ function setImportData(map, d){
 }
 function refreshImport(map){ const src = map.getSource && map.getSource("imp"); if(src) src.setData(importData); }
 
+/* Karte mit W, A, S, D verschieben (gedrückt halten = weiter), nicht beim Schreiben in Feldern */
+function wasdSteuerung(map){
+  const tasten = new Set(); let lauf = 0;
+  const schritt = ()=>{ const dx = tasten.has("d") - tasten.has("a"), dy = tasten.has("s") - tasten.has("w");
+    if(!dx && !dy){ lauf = 0; return; } const v = 10*(map._tempo || 1)**.5; map.panBy([dx*v, dy*v], {duration:0}); lauf = requestAnimationFrame(schritt); };
+  addEventListener("keydown", e=>{ const k = e.key.toLowerCase();
+    if(k.length !== 1 || !"wasd".includes(k) || e.ctrlKey || e.metaKey || e.altKey || e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if(!map.getContainer().offsetWidth) return; e.preventDefault(); tasten.add(k); if(!lauf) lauf = requestAnimationFrame(schritt); });
+  addEventListener("keyup", e=>tasten.delete(e.key.toLowerCase()));
+  addEventListener("blur", ()=>tasten.clear());
+}
 function createMap(opts){
   let current = opts.style || "sat", free = false, errs = 0, globe = opts.globe!==false;
   /* Leistung: Auflösung auf Handys mit sehr hoher Pixeldichte begrenzen, kürzere Überblendung, abgelaufene Kacheln nicht ständig neu laden */
   const map = new maplibregl.Map({container:opts.container, style:styleOf(current), center:START.center, zoom:START.zoom,
     attributionControl:false, doubleClickZoom: opts.doubleClickZoom!==false,
     pixelRatio: Math.min(window.devicePixelRatio || 1, matchMedia("(hover:none),(pointer:coarse)").matches ? 1.5 : 2), fadeDuration: 120, clickTolerance: 8, refreshExpiredTiles: false, maxTileCacheZoomLevels: 3});
-  map.addControl(new maplibregl.NavigationControl(), "top-right");
+  const nav = new maplibregl.NavigationControl(); let navAn = opts.navigation !== false;
+  if(navAn) map.addControl(nav, "top-right");
+  /* Plus, Minus und Kompass ein- oder ausblenden */
+  map.zeigeNavigation = an=>{ if(an === navAn) return; navAn = an; an ? map.addControl(nav, "top-right") : map.removeControl(nav); };
+  /* Empfindlichkeit von Mausrad, Touchpad und Ziehen: 1 = Standard, kleiner = ruhiger */
+  map.setTempo = f=>{ map._tempo = f; map.scrollZoom.setWheelZoomRate(f/450); map.scrollZoom.setZoomRate(f/100);
+    map.dragPan.enable({linearity:.3, maxSpeed:1400*f, deceleration:2500/Math.max(f, .2)}); };
+  if(opts.wasd !== false) wasdSteuerung(map);
   map.addControl(new maplibregl.AttributionControl({compact:true}), "bottom-left");
   if(opts.massstab !== false) map.addControl(new maplibregl.ScaleControl({unit:"metric", maxWidth:90}), "bottom-left");
   map.on("error", e=>{
@@ -847,7 +865,8 @@ function createMap(opts){
 
 /* ---------------- NATO-Symbole als Marker ---------------- */
 /* Zeichen werden beim Herauszoomen kleiner (Zoom 5: knapp halb so gross), damit sie die Karte nicht zudecken */
-function markerScale(z){ return Math.max(0.3, Math.min(0.74, 0.3 + (z - 5)*0.075)); }
+/* Symbolgröße nach Zoom: weit draußen klein, nah dran normal (eigene Symbole und Lagedaten gleich) */
+function markerScale(z){ return Math.max(0.16, Math.min(0.74, 0.16 + (z - 5)*0.083)); }
 function hookMarkerZoom(map){
   if(map._nzHook) return; map._nzHook = true;
   const f = ()=>{ try{ map.getContainer().style.setProperty("--nz", markerScale(map.getZoom()).toFixed(3)); }catch(e){} };
@@ -1144,7 +1163,10 @@ function waitIdle(m){ return new Promise(res=>{ let done = false; const fin = ()
 
 function unmerc(x, y, z){ const s = 512*Math.pow(2, z); return [x/s*360 - 180, Math.atan(Math.sinh(Math.PI*(1 - 2*y/s)))*180/Math.PI]; }
 async function exportWeekVideo(map, o){
-  const list = weekChanges(o.von, o.bis); if(!list.length) throw Object.assign(new Error("leer"), {code:"empty"});
+  /* entweder die Änderungen eines Updates (cids) oder alle in einem Zeitraum */
+  const nur = o.cids && new Set(o.cids);
+  const list = nur ? changes().filter(f=>nur.has(f.properties.cid)).sort((a,b)=>(a.properties.datum||"").localeCompare(b.properties.datum||"")) : weekChanges(o.von, o.bis);
+  if(!list.length) throw Object.assign(new Error("leer"), {code:"empty"});
   const [W,H] = VIDEO_SIZES["16:9"], portrait = false, u = Math.min(W,H)/1080, FPS = 30;
   const codec = await avcCodec(W, H);
   if(codec && !window.Mp4Muxer){ try{ await loadScript(MUX_URL); }catch(e){} }
@@ -1959,10 +1981,11 @@ async function exportImage(map, o){
     };
     g.save(); g.beginPath(); g.rect(M.x, M.y, M.w, M.h); g.clip();
     for(const el of shown.filter(e=>e.typ==="symbol")){
-      const p = main.m.project(el.koordinaten), s = await symbolImg(el, 30);
+      /* so groß wie auf der Karte bei diesem Zoom: von weit weg kleiner */
+      const p = main.m.project(el.koordinaten), s = await symbolImg(el, 60), k = sx*(cssW/fw)*markerScale(map.getZoom())/2;
       if(!s) continue;
       g.save(); g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 3*sx; g.shadowOffsetY = 1*sx;
-      g.drawImage(s.img, M.x + (p.x - s.r.ax)*sx, M.y + (p.y - s.r.ay)*sx, s.r.w*sx, s.r.h*sx); g.restore();
+      g.drawImage(s.img, M.x + p.x*sx - s.r.ax*k, M.y + p.y*sx - s.r.ay*k, s.r.w*k, s.r.h*k); g.restore();
     }
     /* Maßstab */
     const mpp = 40075016.686*Math.cos(c.lat*Math.PI/180)/(512*Math.pow(2,zoom)) / sx;
