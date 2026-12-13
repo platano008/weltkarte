@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612132226">
-<link rel="stylesheet" href="verwaltung.css?v=202612132226">
+<link rel="stylesheet" href="style.css?v=202612132239">
+<link rel="stylesheet" href="verwaltung.css?v=202612132239">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612132226"></script>
-<script src="karte.js?v=202612132226"></script>
+<script defer src="glas.js?v=202612132239"></script>
+<script src="karte.js?v=202612132239"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -428,6 +428,7 @@ const API = `https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.p
 let impSel = null, impKlick = 0;   /* gewähltes Truppenzeichen der Lagedaten (siehe unten) */
 const COLORS = [["#e5383b","Rot · Feind"],["#2f7cf6","Blau · Freund"],["#ffffff","Weiß"]];
 const DRAW = ["linie","pfeil","flaeche"];
+const NEUSTART = Date.parse("2026-12-13T21:45:00Z");   /* offizieller Neustart mit ukv3.71: ältere lokale Entwürfe sind Tests */
 const LS = {token:"lage-gh-token", draft:"lage-draft", prefs:"lage-prefs", imp:"lage-imp-draft"};
 const store = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
@@ -669,7 +670,9 @@ async function load(){
     try{ const r = await fetch("karte.json",{cache:"no-cache"}); if(r.ok) DATA = await r.json(); }catch(_){}
   }
   if(!DATA.elemente) DATA = K.emptyData();
-  const d = JSON.parse(store.get(LS.draft)||"null");
+  let d = JSON.parse(store.get(LS.draft)||"null");
+  /* lokale Entwürfe von vor dem offiziellen Neustart (ukv3.71) nicht mehr laden, nur als Sicherung behalten */
+  if(d && !(d.at >= NEUSTART)){ store.set(LS.draft + "-alt", JSON.stringify(d)); store.del(LS.draft); d = null; }
   let fern = null;
   if(t){ try{ const r = await ghGetPath(t, DRAFT_PATH); if(r.text){ fern = JSON.parse(r.text); hasDraft = true; } }catch(e){} }
   if(fern && fern.data && fern.data.elemente && !(d && d.at > new Date(fern.at).getTime())){ DATA = fern.data; dirty = true; pendingLage = fern.lage || null; if(fern.name) $("standNote").value = fern.name; toast("Gespeicherter Entwurf geladen"); }
