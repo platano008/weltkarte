@@ -1,10 +1,10 @@
 {
  "staende": [
   {
-   "id": "2026-11-07T1346",
-   "datum": "2026-11-07T13:46:16.000Z",
-   "titel": "MilX-Import ukv3.65",
-   "datei": "archiv/2026-11-07T1346.json",
+   "id": "2026-12-13T2126",
+   "datum": "2026-12-13T21:26:20.000Z",
+   "titel": "MilX-Import ukv3.71",
+   "datei": "archiv/2026-12-13T2126.json",
    "sum": {
     "n": 0,
     "ru": 0,
@@ -12,79 +12,6 @@
     "grau": 0
    },
    "cids": []
-  },
-  {
-   "id": "2026-11-07T1802",
-   "datum": "2026-11-07T18:02:50.000Z",
-   "titel": "Frontlinie angepasst",
-   "datei": "archiv/2026-11-07T1802.json",
-   "sum": {
-    "n": 3,
-    "ru": 14.2,
-    "ua": 0,
-    "grau": 0
-   },
-   "cids": [
-    "c10ccdis",
-    "c1ljelj6",
-    "c17h00ln"
-   ]
-  },
-  {
-   "id": "2026-11-16T1439",
-   "datum": "2026-11-16T14:39:17.069Z",
-   "titel": "",
-   "datei": "archiv/2026-11-16T1439.json",
-   "sum": {
-    "n": 1,
-    "ru": 8.1,
-    "ua": 0,
-    "grau": 0
-   },
-   "cids": []
-  },
-  {
-   "id": "2026-12-01T1506",
-   "datum": "2026-12-01T15:06:58.957Z",
-   "titel": "Aerhgaeqh",
-   "datei": "archiv/2026-12-01T1506.json",
-   "sum": {
-    "n": 7,
-    "ru": 56.7,
-    "ua": 22.2,
-    "grau": 0
-   },
-   "cids": [
-    "c1qgw9fm",
-    "c1f0squ3",
-    "c1bapydr",
-    "cmwazbiufush2",
-    "cmwb04cbj34mr",
-    "cmwizhzs3pd42",
-    "cmx4tyeeo8an8"
-   ]
-  },
-  {
-   "id": "2026-12-02T0757",
-   "datum": "2026-12-02T07:57:56.416Z",
-   "titel": ".k<fsöjaJSH<DKVJHSAÖD",
-   "datei": "archiv/2026-12-02T0757.json",
-   "sum": {
-    "n": 8,
-    "ru": 5.8,
-    "ua": 4.5,
-    "grau": 0
-   },
-   "cids": [
-    "cmx5u196d3c23",
-    "cmx5u1i45gesf",
-    "cmx5u1os9duw6",
-    "cmx5u1y4iw3uk",
-    "cmx5u22lm42bn",
-    "cmx5u2as3po4x",
-    "cmx5u2gpxo3yx",
-    "cmx5u2jyodoni"
-   ]
   }
  ]
 }

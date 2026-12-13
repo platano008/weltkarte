@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MilX-Layerdatei (.milxly oder .zip) -> GeoJSON für die Lagekarte.
 
-Aufruf:  python3 tools/milx2geojson.py Layer.milxly import/lage.geojson "ukv3.65"
+Aufruf:  python3 tools/milx2geojson.py Layer.milxly import/lage.geojson "ukv3.71"   (.milxlyz vorher entpacken)
 Danach tools/russland.sh ausführen: passt die Flächen an die echte Grenze an (Grauzone = Lücke zwischen Blau und Rot).
 Zurück ins MilX-Format: im Editor im Log beim Update auf „Speichern“.
 """

@@ -21,5 +21,5 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
-          git add daten/russland.geojson import/lage.geojson entwurf/karte.json
+          git add daten/russland.geojson import/lage.geojson; [ ! -f entwurf/karte.json ] || git add entwurf/karte.json
           git diff --cached --quiet || (git commit -m "Grenzdaten: Russland und Lagedaten an derselben Grenze" && git pull --rebase && git push)

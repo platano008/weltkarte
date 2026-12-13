@@ -626,7 +626,7 @@ function applyImportFilters(map){
 function addRussland(map){
   if(map.getSource("russland")) return;
   const before = map.getLayer("lage-area-fill") ? "lage-area-fill" : undefined;
-  map.addSource("russland", {type:"geojson", data:"daten/russland.geojson?grenze=2"});
+  map.addSource("russland", {type:"geojson", data:"daten/russland.geojson?grenze=3"});
   const v = ebenenAus.has("russland") ? "none" : "visible";      /* etwas heller als die besetzten Gebiete der Ukraine */
   map.addLayer({id:"ru-fill", type:"fill", source:"russland", layout:{visibility:v}, paint:{"fill-color":"#ffa0a0", "fill-opacity":0.26}}, before);
   map.addLayer({id:"ru-line", type:"line", source:"russland", layout:{"line-join":"round", visibility:v},
