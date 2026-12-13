@@ -2,16 +2,18 @@
  "staende": [
   {
    "id": "2026-12-13T2126",
-   "datum": "2026-12-13T21:26:20.000Z",
+   "datum": "2026-12-13T22:34:11.225Z",
    "titel": "MilX-Import ukv3.71",
    "datei": "archiv/2026-12-13T2126.json",
    "sum": {
-    "n": 0,
+    "n": 1,
     "ru": 0,
-    "ua": 0,
+    "ua": 2.1,
     "grau": 0
    },
-   "cids": []
+   "cids": [
+    "cmxmf6cgly3ul"
+   ]
   }
  ]
 }
