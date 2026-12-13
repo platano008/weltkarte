@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612101311">
-<link rel="stylesheet" href="verwaltung.css?v=202612101311">
+<link rel="stylesheet" href="style.css?v=202612132037">
+<link rel="stylesheet" href="verwaltung.css?v=202612132037">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612101311"></script>
-<script src="karte.js?v=202612101311"></script>
+<script defer src="glas.js?v=202612132037"></script>
+<script src="karte.js?v=202612132037"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -101,6 +101,11 @@ details.gh[open] summary{color:var(--fg)}
 .flyout[hidden],body.flyout-an .panel{display:none}
 .flyout .swatches,.flyout .ibs{flex-direction:column;flex-wrap:nowrap;gap:6px}
 .flyout .swatches button{width:26px;height:26px}
+/* Farbspektrum: waagrecht im Menü, senkrecht in der Leiste neben dem Werkzeug; Strich zeigt die gewählte eigene Farbe */
+.spektrum{position:relative;height:22px;border-radius:999px!important;cursor:crosshair;touch-action:none}
+.spektrum.senk{width:22px;height:120px}
+.spektrum i{position:absolute;top:-3px;bottom:-3px;left:calc(var(--t)*100%);width:10px;margin-left:-5px;border-radius:999px!important;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.6);pointer-events:none}
+.spektrum.senk i{top:calc(var(--t)*100%);bottom:auto;left:-3px;right:-3px;width:auto;height:10px;margin:-5px 0 0}
 .flyout .ib{width:30px;height:30px}
 .flyout .trenn{width:20px;height:1px;background:rgba(255,255,255,.16)}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:0!important;border-radius:999px!important;background:#1c1c1f!important;color:#fff!important;font:inherit;font-size:12px;cursor:pointer;box-shadow:none!important}
@@ -176,6 +181,9 @@ body.ed-liste .panel .mehr{display:block}
 .log-n b{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .log-n small{font-size:11px;color:var(--muted)}
 .log-n:hover b{text-decoration:underline}
+.log-dl{display:inline-flex;align-items:center;gap:4px;flex:none;align-self:center;padding:5px 9px;border:0;border-radius:999px!important;background:#1c1c1f;color:#fff;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.log-dl svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.log-dl:hover{background:#fff;color:#09090a}
 .log-n{flex:1;min-width:0;text-align:left;border:0;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer;padding:0}
 .log-n small{display:block;font-family:var(--mono);font-size:10px;color:#8d8d8d;letter-spacing:.06em}
 .log-row.alt .log-n{color:#9a9a9a}
@@ -396,7 +404,7 @@ body:not(.ed-auf) .panel .mehr{display:block}
 const K = Karte, $ = id => document.getElementById(id), esc = K.esc;
 const GH = {owner:"platano008", repo:"weltkarte", path:"karte.json", branch:"main"};
 const API = `https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`;
-const COLORS = [["#e5383b","Rot · Feind"],["#2f7cf6","Blau · Freund"],["#c9c9c9","Grau · Grauzone"],["#45c46b","Grün · Neutral"],["#ffb800","Bernstein · Hinweis"],["#ffffff","Weiß"]];
+const COLORS = [["#e5383b","Rot · Feind"],["#2f7cf6","Blau · Freund"],["#ffffff","Weiß"]];
 const DRAW = ["linie","pfeil","flaeche"];
 const LS = {token:"lage-gh-token", draft:"lage-draft", prefs:"lage-prefs", imp:"lage-imp-draft"};
 const store = {
@@ -425,13 +433,13 @@ function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("on")
 /* ---------- map ---------- */
 $("base").innerHTML = Object.entries(K.STYLES).map(([k,s])=>`<button data-b="${k}" class="${k==="sat"?"on":""}">${s.name}</button>`).join("");
 $("base").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("base").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); map.setBase(b.dataset.b); });
-$("kartenBtn").onclick = ()=>{ const auf = $("switches").hidden; if(auf) popsZu(); $("switches").hidden = !auf; $("kartenBtn").setAttribute("aria-expanded", auf); };
+$("kartenBtn").onclick = ()=>{ const auf = $("switches").hidden; if(auf){ popsZu(); if(tool !== "select") setTool("select"); vx = null; vxDraw(); select(null, false, true); menuZu(); } $("switches").hidden = !auf; $("kartenBtn").setAttribute("aria-expanded", auf); };
 $("view").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("view").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); map.setGlobe(b.dataset.v==="globe"); });
 
 /* Lagedaten-Ebenen (Import) */
 const impOff = new Set();
 /* Teile der Lage zum Ein- und Ausblenden: nach Bedeutung, mit echter Anzahl aus den Daten */
-const IMP_TEILE = [["ua","Ukrainisch kontrolliert","#2f7fe0"],["grau","Grauzone","#9a9a8f"],["ru","Russisch kontrolliert","#d8344a"],
+const IMP_TEILE = [["ua","Ukrainisch kontrolliert","#2f7fe0"],["ru","Russisch kontrolliert","#d8344a"],
   ["aenderungen","Änderungen","linear-gradient(135deg,#d8344a 50%,#2f7fe0 50%)"],["units","Großverbände",null],["units-lower","Verbände",null],["base","Stützpunkte",null]];
 function renderImp(d){
   if(!d || !d.features) return;
@@ -477,7 +485,7 @@ document.addEventListener("keydown", e=>{
   if(e.target.matches("input,textarea,select")) return;
   if(tool==="front"){
     if(e.key==="Enter") finishFront();
-    if(e.key==="Escape"){ front = {start:null, pts:[]}; updateDraft(); renderOpts(); }
+    if(e.key==="Escape"){ if(front.start){ front = {start:null, pts:[]}; updateDraft(); renderOpts(); } else { setTool("select"); select(null); } }
     if(e.key==="Backspace" && front){ if(front.pts.length) front.pts.pop(); else front.start = null; updateDraft(); renderOpts(); }
     return;
   }
@@ -845,7 +853,22 @@ const IC = {ok:'<path d="M5 12l5 5 9-10"/>', zurueck:'<path d="M9 7L4 12l5 5M4 1
   video:'<path d="M3 6h13v12H3zM16 10l5-3v10l-5-3"/>', tausch:'<path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>', auge:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', augeZu:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', plus:'<path d="M12 5v14M5 12h14"/>', voll:'<path d="M4 12h16"/>', strich:'<path d="M3 12h4M10 12h4M17 12h4"/>'};
 const ic = (k, title, attrs = "")=>`<button ${/class=/.test(attrs) ? "" : 'class="ib"'} ${attrs} title="${title}" aria-label="${title}"><svg viewBox="0 0 24 24">${IC[k]}</svg></button>`;
 const stilWahl = cur=>`<div class="ibs">${ic("voll", "Durchgezogen", `data-st="durchgezogen" class="ib ${cur!=="gestrichelt"?"on":""}"`)}${ic("strich", "Gestrichelt", `data-st="gestrichelt" class="ib ${cur==="gestrichelt"?"on":""}"`)}</div>`;
-function swatches(cur){ return `<div class="swatches">${COLORS.map(([c,n])=>`<button data-c="${c}" class="${c===cur?"on":""}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join("")}</div>`; }
+/* Farbwahl: drei feste Farben und darunter ein Farbspektrum für jede andere Farbe.
+   Spektrum von 0 bis 1: erst alle Farbtöne, am Ende Weiß bis Dunkelgrau */
+const spekFarbe = t=>{ const hex = (h, s, l)=>{ const a = s*Math.min(l, 1-l), f = n=>{ const k = (n + h/30) % 12; return Math.round(255*(l - a*Math.max(-1, Math.min(k-3, 9-k, 1)))).toString(16).padStart(2, "0"); }; return "#" + f(0) + f(8) + f(4); };
+  return t < .84 ? hex(t/.84*330, .85, .55) : hex(0, 0, 1 - (t-.84)/.16*.85); };
+const SPEK_STOPS = Array.from({length:25}, (_, i)=>spekFarbe(i/24) + " " + (i/24*100).toFixed(1) + "%").join(",");
+const spekStelle = c=>{ const rgb = h=>[1,3,5].map(i=>parseInt(h.slice(i, i+2), 16)), z = rgb(c); let best = 0, bd = 1e9;
+  for(let i = 0; i <= 200; i++){ const d = rgb(spekFarbe(i/200)).reduce((s, v, j)=>s + (v - z[j])**2, 0); if(d < bd){ bd = d; best = i/200; } } return best; };
+function swatches(cur, senkrecht){ const fest = COLORS.some(([c])=>c === cur);
+  return `<div class="swatches">${COLORS.map(([c,n])=>`<button data-c="${c}" class="${c===cur?"on":""}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join("")}</div>
+    <div class="spektrum${senkrecht ? " senk" : ""}" data-spek role="slider" aria-label="Farbspektrum" title="Beliebige Farbe" style="background:linear-gradient(${senkrecht ? "180deg" : "90deg"},${SPEK_STOPS})">${fest ? "" : `<i style="--t:${spekStelle(cur)};background:${cur}"></i>`}</div>`; }
+/* Spektrum bedienen: tippen oder ziehen; die Farbe gilt beim Loslassen */
+function spekVerbinden(root, setzen){ const sp = root.querySelector("[data-spek]"); if(!sp) return;
+  const bei = e=>{ const r = sp.getBoundingClientRect(), senk = sp.classList.contains("senk"); return Math.min(1, Math.max(0, senk ? (e.clientY - r.top)/r.height : (e.clientX - r.left)/r.width)); };
+  const zeigen = t=>{ let m = sp.querySelector("i"); if(!m){ m = document.createElement("i"); sp.appendChild(m); } m.style.setProperty("--t", t); m.style.background = spekFarbe(t); };
+  sp.onpointerdown = e=>{ sp.setPointerCapture(e.pointerId); zeigen(bei(e));
+    sp.onpointermove = ev=>zeigen(bei(ev)); sp.onpointerup = ev=>{ sp.onpointermove = sp.onpointerup = null; setzen(spekFarbe(bei(ev))); }; }; }
 function symbolFields(s, mitArt = true, vorschau = true){
   const an = "background:var(--volt);color:var(--ink)";
   return `${mitArt ? `<div><div class="sides" style="grid-template-columns:1fr 1fr"><button data-art="nato" style="${s.bild?"":an}">NATO-Zeichen</button><button data-art="bild" style="${s.bild?an:""}">Bildsymbol</button></div></div>` : ""}
@@ -1102,9 +1125,10 @@ $("pKopf").onclick = ()=>{ document.body.classList.toggle("p-ein"); if(tool === 
 function flyoutRender(){
   const fl = $("flyout"), an = DRAW.includes(tool); fl.hidden = !an; document.body.classList.toggle("flyout-an", an); if(!an) return;
   const n = draft ? draft.pts.length : 0, neuZeichnen = draft && draft.replaceId, what = {linie:"Linie", pfeil:"Pfeil", flaeche:"Fläche"}[tool];
-  fl.innerHTML = (neuZeichnen ? "" : swatches(prefs.farbe) + (tool !== "flaeche" ? `<i class="trenn"></i>` + stilWahl(prefs.stil) : "") + `<i class="trenn"></i>`)
+  fl.innerHTML = (neuZeichnen ? "" : swatches(prefs.farbe, true) + (tool !== "flaeche" ? `<i class="trenn"></i>` + stilWahl(prefs.stil) : "") + `<i class="trenn"></i>`)
     + `<div class="ibs">${ic("ok", what + " fertig", `id="dDone" class="ib on" ${n<(tool==="flaeche"?3:2)?"disabled":""}`)}${ic("zurueck", "Letzten Punkt weg", `id="dUndo" ${n?"":"disabled"}`)}${ic("x", "Abbrechen", 'id="dCancel"')}</div>`;
   fl.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ prefs.farbe = b.dataset.c; savePrefs(); flyoutRender(); });
+  spekVerbinden(fl, c=>{ prefs.farbe = c; savePrefs(); flyoutRender(); });
   fl.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ prefs.stil = b.dataset.st; savePrefs(); flyoutRender(); });
   $("dDone").onclick = finishDraft;
   $("dUndo").onclick = ()=>{ draft.pts.pop(); updateDraft(); flyoutRender(); };
@@ -1147,6 +1171,7 @@ function renderOpts(){
     wireSymbolFields(el, full=>{ change(); if(full) renderOpts(); });
   } else {
     o.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ el.farbe=b.dataset.c; change(); renderOpts(); });
+    spekVerbinden(o, c=>{ el.farbe = c; change(); renderOpts(); });
     o.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ el.stil=b.dataset.st; change(); renderOpts(); });
     $("fRedraw").onclick = ()=>{ setTool(el.typ, {replaceId:el.id}); toast("Tippe die neuen Punkte. Die alte Form wird ersetzt."); };
   }
@@ -1359,24 +1384,71 @@ function logRender(){
   K.ensureCids(d);
   const alle = K.changes(d), nachCid = new Map(alle.map(f=>[f.properties.cid, f])), vergeben = new Set(), gruppen = [];
   staende.forEach(st=>{ const fs = (st.cids || []).map(c=>nachCid.get(c)).filter(f=>f && !vergeben.has(f.properties.cid)); fs.forEach(f=>vergeben.add(f.properties.cid));
-    if(fs.length) gruppen.push({titel:st.titel || "Update ohne Namen", wann:new Date(st.datum).toLocaleString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}), fs}); });
+    gruppen.push({st, titel:st.titel || "Update ohne Namen", wann:new Date(st.datum).toLocaleString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}), fs}); });
   gruppen.reverse();
   const offen = alle.filter(f=>!vergeben.has(f.properties.cid));
-  if(offen.length) gruppen.unshift({entwurf:true, titel:$("standNote").value.trim() || "Nächstes Update", wann:hasDraft ? "Entwurf gespeichert" : "noch nicht gespeichert", fs:offen});
+  if(offen.length || impDirty || hasDraft) gruppen.unshift({entwurf:true, titel:$("standNote").value.trim() || "Nächstes Update", wann:hasDraft ? "Entwurf gespeichert" : "noch nicht gespeichert", fs:offen});
   if(!gruppen.length){ b.innerHTML = `<div class="hint">Noch keine Gewinne oder Verluste eingetragen.</div>`; return; }
   const summe = fs=>{ const s = {}; fs.forEach(f=>{ const r = f.properties.richtung in FARBE_R ? f.properties.richtung : "grau"; s[r] = (s[r] || 0) + K.changeArea(f); }); return s; };
   b.innerHTML = `<div class="log">${gruppen.map((gr, i)=>{ const s = summe(gr.fs);
     return `<details class="log-up${gr.entwurf ? " entwurf" : ""}" ${i < 2 ? "open" : ""}><summary>
-        <span class="log-kopf">${gr.entwurf ? `<em>Entwurf</em>` : ""}<b>${esc(gr.titel)}</b><small>${esc(gr.wann)} · ${gr.fs.length} ${gr.fs.length === 1 ? "Änderung" : "Änderungen"}</small></span>
-        <span class="log-sum">${Object.entries(s).map(([r, a])=>`<span style="--c:${FARBE_R[r]}">${r === "frei" ? "−" : "+"}${km(a)} km²</span>`).join("")}</span></summary>
+        <span class="log-kopf">${gr.entwurf ? `<em>Entwurf</em>` : ""}<b>${esc(gr.titel)}</b><small>${esc(gr.wann)} · ${gr.fs.length ? gr.fs.length + (gr.fs.length === 1 ? " Änderung" : " Änderungen") : "keine Gebietsänderung"}</small></span>
+        <span class="log-sum">${Object.entries(s).map(([r, a])=>`<span style="--c:${FARBE_R[r]}">${r === "frei" ? "−" : "+"}${km(a)} km²</span>`).join("")}</span>
+        <button class="log-dl" data-dl="${i}" title="Kartenstand dieses Updates als MilX-Datei speichern" aria-label="Kartenstand speichern"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Speichern</button></summary>
       ${gr.fs.slice().sort((x, y)=>(y.properties.datum||"").localeCompare(x.properties.datum||"")).map(f=>{ const p = f.properties;
         return `<div class="log-row${p.alt ? " alt" : ""}" style="--c:${FARBE_R[p.richtung] || FARBE_R.grau}"><button class="log-n" data-flieg="${esc(p.cid)}" title="Auf der Karte zeigen"><b>${esc(RICHT_TXT[p.richtung] || "Änderung")}${p.name ? ` · ${esc(p.name)}` : ""}</b>
           <small>${tagKurz(p.datum)} · ${km(K.changeArea(f))} km²${p.direktion ? " · Richtung " + esc(p.direktion) : ""}${p.alt ? " · veraltet" : ""}</small></button>
           ${ic(p.alt ? "augeZu" : "auge", p.alt ? "Veraltet – wieder hervorheben" : "Hervorgehoben – veralten", `data-alt="${esc(p.cid)}"`)}</div>`; }).join("")}</details>`; }).join("")}</div>`;
+  b.querySelectorAll("[data-dl]").forEach(x=>x.onclick = e=>{ e.preventDefault(); e.stopPropagation(); milxSpeichern(gruppen[+x.dataset.dl], x); });
   b.querySelectorAll("[data-alt]").forEach(x=>x.onclick = ()=>{ const f = nachCid.get(x.dataset.alt); if(!f) return;
     if(f.properties.alt) delete f.properties.alt; else f.properties.alt = true; impChange(); logRender(); });
   b.querySelectorAll("[data-flieg]").forEach(x=>x.onclick = ()=>{ const f = nachCid.get(x.dataset.flieg); if(!f) return;
     const r = chgRing(f), bb = r.reduce((q, p)=>q.extend(p), new maplibregl.LngLatBounds(r[0], r[0])); map.fitBounds(bb, {padding:80, maxZoom:12, duration:800}); });
+}
+/* ================= Kartenstand als MilX-Datei (Format der Quelle, zum Einfügen in die andere Kartenseite) =================
+   Eine ZIP mit „Layer.milxly“ wie die Originaldatei: Ebenen Ukraine Terr, Russian Terr, Base, Units, Units lower.
+   Frontänderungen stecken schon in den Flächen; die Änderungs-Markierungen selbst gibt es dort nicht. */
+const MILX_EBENEN = [["ukraine-terr","Ukraine Terr"],["gray-zone","Gray zone"],["base","Base"],["russian-terr","Russian Terr"],["units","Units"],["units-lower","Units lower"]];
+const xmlEsc = t=>String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const delphi = hex=>{ const h = String(hex || "#888888").replace("#", "").padEnd(6, "0"); return ("$00" + h.slice(4, 6) + h.slice(2, 4) + h.slice(0, 2)).toUpperCase(); };
+function milxText(lage){
+  const name = Object.fromEntries(MILX_EBENEN), orig = Object.fromEntries(((lage.meta && lage.meta.ebenen) || []).map(L=>[L.id, L.original]));
+  const nachEbene = {}; lage.features.forEach(f=>{ const p = f.properties || {}; if(p.art === "aenderung" || !p.ebene) return; (nachEbene[p.ebene] = nachEbene[p.ebene] || []).push(f); });
+  const reihe = MILX_EBENEN.map(([id])=>id).concat(Object.keys(nachEbene).filter(id=>!name[id]));
+  const punkt = ([x, y])=>`\t\t\t\t\t<Point>\n\t\t\t\t\t\t<X>${x}</X>\n\t\t\t\t\t\t<Y>${y}</Y>\n\t\t\t\t\t</Point>\n`;
+  const grafik = f=>{ const p = f.properties, g = f.geometry; let mss, pts;
+    if(p.art === "flaeche" || p.art === "linie"){
+      pts = g.type === "Polygon" ? g.coordinates[0].slice(0, -1) : g.coordinates;
+      mss = `<Symbol ID="${p.sidc || (p.art === "flaeche" ? "GF9PAP---------" : "GFGPGLF--------")}"><Attribute ID="XM"><Line Color="${delphi(p.linie)}"/>`
+        + (p.art === "flaeche" ? `<Fill Color="${delphi(p.fuellung)}" StyleEx="bsSolidGS" Transparency="${Math.round((1 - (p.deckkraft ?? .3))*100)}"/>` : "") + `<Text Color="clBlack"/></Attribute></Symbol>`;
+    } else if(p.art === "symbol"){ pts = [g.coordinates]; mss = p.name ? `<Symbol ID="${p.sidc}"><Attribute ID="T">${xmlEsc(p.name)}</Attribute></Symbol>` : `<Symbol ID="${p.sidc}"/>`; }
+    else return "";
+    return `\t\t\t<MilXGraphic>\n\t\t\t\t<MssStringXML>${xmlEsc(mss)}</MssStringXML>\n\t\t\t\t<PointList>\n${pts.map(punkt).join("")}\t\t\t\t</PointList>\n\t\t\t</MilXGraphic>\n`; };
+  const ebenen = reihe.filter(id=>nachEbene[id]).map(id=>`\t<MilXLayer>\n\t\t<Name>${xmlEsc(orig[id] || name[id] || id)}</Name>\n\t\t<LayerType>Normal</LayerType>\n\t\t<GraphicList>\n${nachEbene[id].map(grafik).join("")}\t\t</GraphicList>\n\t\t<CoordSystemType>WGS84</CoordSystemType>\n\t\t<ViewScale>0.1</ViewScale>\n\t\t<SymbolSize>1</SymbolSize>\n\t</MilXLayer>\n`);
+  return `\ufeff<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<MilXDocument_Layer xmlns="http://gs-soft.com/MilX/V3.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n\t<MssLibraryVersionTag>2026.03.03</MssLibraryVersionTag>\n${ebenen.join("")}</MilXDocument_Layer>`;
+}
+/* ZIP mit einer Datei, ungepackt (Stored) */
+function zipEine(name, daten){
+  const crcT = zipEine.t || (zipEine.t = Array.from({length:256}, (_, n)=>{ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; }));
+  let crc = 0xffffffff; for(const b of daten) crc = crcT[(crc ^ b) & 255] ^ (crc >>> 8); crc = (crc ^ 0xffffffff) >>> 0;
+  const nm = new TextEncoder().encode(name), d = new Date(), zeit = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), tag = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const kopf = (zentral)=>{ const v = new DataView(new ArrayBuffer(zentral ? 46 : 30)); let o = 0; const u32 = x=>{ v.setUint32(o, x, true); o += 4; }, u16 = x=>{ v.setUint16(o, x, true); o += 2; };
+    u32(zentral ? 0x02014b50 : 0x04034b50); if(zentral) u16(20); u16(20); u16(0x0800); u16(0); u16(zeit); u16(tag); u32(crc); u32(daten.length); u32(daten.length); u16(nm.length); u16(0);
+    if(zentral){ u16(0); u16(0); u16(0); u32(0); u32(0); } return new Uint8Array(v.buffer); };
+  const lokal = kopf(false), zentral = kopf(true), ende = new DataView(new ArrayBuffer(22));
+  ende.setUint32(0, 0x06054b50, true); ende.setUint16(8, 1, true); ende.setUint16(10, 1, true); ende.setUint32(12, zentral.length + nm.length, true); ende.setUint32(16, lokal.length + nm.length + daten.length, true);
+  return new Blob([lokal, nm, daten, zentral, nm, ende], {type:"application/zip"});
+}
+async function milxSpeichern(gr, knopf){
+  knopf.disabled = true;
+  try{
+    const lage = gr.entwurf ? K.importData() : (await (await fetch(gr.st.datei, {cache:"no-cache"})).json()).lage;
+    const tag = (gr.entwurf ? new Date().toISOString() : gr.st.datum).slice(0, 10);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(zipEine("Layer.milxly", new TextEncoder().encode(milxText(lage))));
+    a.download = `Plyus-Lage-${tag}.zip`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+    toast("Kartenstand vom " + tagKurz(tag) + " gespeichert");
+  }catch(e){ toast("Speichern hat nicht geklappt: " + e.message); }
+  knopf.disabled = false;
 }
 /* Es ist immer nur ein Fenster offen: Log oder Speichern beendet das Werkzeug und schließt Menü und Kartenauswahl */
 const POPS = ["popLog", "popSave"];

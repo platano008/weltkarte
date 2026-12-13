@@ -19,16 +19,16 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612101311">
-<link rel="stylesheet" href="bogen.css?v=202612101311">
+<link rel="stylesheet" href="style.css?v=202612132037">
+<link rel="stylesheet" href="bogen.css?v=202612132037">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612101311"></script>
-<script defer src="bogen.js?v=202612101311"></script>
-<script defer src="sicht.js?v=202612101311"></script>
-<script defer src="fz-bild.js?v=202612101311"></script>
-<script defer src="werkzeuge.js?v=202612101311"></script>
-<script defer src="beta.js?v=202612101311"></script>
+<script defer src="karte.js?v=202612132037"></script>
+<script defer src="bogen.js?v=202612132037"></script>
+<script defer src="sicht.js?v=202612132037"></script>
+<script defer src="fz-bild.js?v=202612132037"></script>
+<script defer src="werkzeuge.js?v=202612132037"></script>
+<script defer src="beta.js?v=202612132037"></script>
 <style>
 .item.chg .ic{width:22px}
 .item .fl{display:block;width:16px;height:16px;border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
@@ -307,7 +307,7 @@ body.d-ebenen .ebenen{display:flex}
 .wz-lbl.ring b{font-size:11px}
 .wz-lbl.ring.fahr{border-style:dashed}
 </style>
-<script src="lang.js?v=202612101311" defer></script>
+<script src="lang.js?v=202612132037" defer></script>
 </head>
 <body>
 <div id="map"></div>
@@ -403,12 +403,12 @@ $("dock").querySelector("[data-aufnahme]").onclick = ()=>{
   toast(aufnahme ? "Aufnahmefenster offen – im Aufnahmeprogramm das Fenster „Plyus · Aufnahme“ wählen" : "Das Fenster wurde blockiert – bitte Pop-ups für diese Seite erlauben");
 };
 /* Ansicht: Vorschaubilder der Kartenarten (fertige Bilder, bild/ansicht); nach der Wahl Globus/Flach, 3D und bei Mix Hell/Dunkel als Symbole */
-$("base").innerHTML = Object.entries(K.STYLES).map(([k,s])=>`<button data-b="${k}" class="${k==="sat"?"on":""}"><span class="an-bild"><img src="bild/ansicht/${k}.jpg?v=1" alt="" loading="lazy"></span>${s.name}</button>`).join("");
-$("anJetzt").firstElementChild.src = "bild/ansicht/sat.jpg?v=1";
+$("base").innerHTML = Object.entries(K.STYLES).map(([k,s])=>`<button data-b="${k}" class="${k==="satsw"?"on":""}"><span class="an-bild"><img src="bild/ansicht/${k}.jpg?v=1" alt="" loading="lazy"></span>${s.name}</button>`).join("");
+$("anJetzt").firstElementChild.src = "bild/ansicht/satsw.jpg?v=1";
 const dunkelMix = ()=>$("licht").classList.contains("dunkel");
 $("base").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   const k = b.dataset.b; $("base").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); map.setBase(k);
-  $("licht").hidden = k !== "mix"; document.body.classList.toggle("hell", k === "mix" ? !dunkelMix() : k !== "sat");
+  $("licht").hidden = k !== "mix"; document.body.classList.toggle("hell", k === "mix" ? !dunkelMix() : K.STYLES[k].theme !== "sat");
   $("anJetzt").firstElementChild.src = b.querySelector("img").src; $("ansicht").classList.add("gewaehlt"); });
 $("anJetzt").onclick = ()=>$("ansicht").classList.remove("gewaehlt");
 $("ansicht").querySelector("[data-x=zurueck]").onclick = ()=>setDock(null);
@@ -440,7 +440,7 @@ function renderImp(){
 const startGlobe = !window.matchMedia("(max-width:720px)").matches;
 globusZeigen(startGlobe);
 let introDone = false;
-const map = K.createMap({massstab:false, onImport: ()=>renderImp(), onNotice: t=>toast(t), globe:startGlobe, container:"map", style:"sat", onStyle: m=>{
+const map = K.createMap({massstab:false, onImport: ()=>renderImp(), onNotice: t=>toast(t), globe:startGlobe, container:"map", style:"satsw", onStyle: m=>{
   K.addDataLayers(m, "lage", K.toFeatures(visible())); ebenenLage();
   m.on("click","lage-hit", onHit); m.on("click","lage-area-fill", onHit);
   ["lage-hit","lage-area-fill"].forEach(l=>{ m.on("mouseenter",l,()=>m.getCanvas().style.cursor="pointer"); m.on("mouseleave",l,()=>m.getCanvas().style.cursor=""); });
@@ -749,6 +749,6 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sel) select(nul
 })();
 });
 </script>
-<script src="zaehler.js?v=202612101311" defer></script>
+<script src="zaehler.js?v=202612132037" defer></script>
 </body>
 </html>

@@ -2,6 +2,8 @@
 """MilX-Layerdatei (.milxly oder .zip) -> GeoJSON für die Lagekarte.
 
 Aufruf:  python3 tools/milx2geojson.py Layer.milxly import/lage.geojson "ukv3.65"
+Danach tools/russland.sh ausführen: passt die Flächen an die echte Grenze an (Grauzone = Lücke zwischen Blau und Rot).
+Zurück ins MilX-Format: im Editor im Log beim Update auf „Speichern“.
 """
 import sys, re, json, html, zipfile, io
 import xml.etree.ElementTree as ET
@@ -62,7 +64,6 @@ def convert(data, version):
             if sidc.startswith("G") and len(pts) >= 3:
                 if pts[0] != pts[-1]: pts.append(pts[0])
                 props.update({"art": "flaeche", "linie": line or "#888888", "fuellung": fill or line or "#888888", "deckkraft": fop})
-                if lid == "gray-zone": props.update({"linie": "#b9b9ae", "fuellung": "#9a9a8f", "deckkraft": 0.35})
                 feats.append({"type": "Feature", "properties": props, "geometry": {"type": "Polygon", "coordinates": [pts]}})
             elif sidc.startswith("G") and len(pts) >= 2:
                 props.update({"art": "linie", "linie": line or "#888888"})

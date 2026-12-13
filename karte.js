@@ -10,6 +10,7 @@
 const MAPTILER_KEY = "4TDQhzPsZwABTFDNshhB";
 const MT = n => `https://api.maptiler.com/maps/${n}/style.json?key=${MAPTILER_KEY}`;
 const STYLES = {
+  satsw:{name:"Satellit S/W", url:MT("hybrid-v4"), theme:"sat", sw:true},
   sat:  {name:"Satellit", url:MT("hybrid-v4"), theme:"sat"},
   karte:{name:"Karte",    url:()=>hellStyle(), theme:null, own:true},
   topo: {name:"Gelände",  url:()=>hellStyle(true), theme:null, own:true},
@@ -559,17 +560,16 @@ const ebenenAus = new Set();
 const UKR = ["any",["in",["get","ebene"],["literal",["ukraine-terr","gray-zone"]]],["==",["get","fuellung"],"#0070c0"]];
 /* russisch: Ebene „russian-terr“ oder rot gefüllt (MilX-Rottöne beginnen mit #f…/#e…, z. B. rote Basen) */
 const RUS = ["all", ["!", UKR], ["any", ["==",["get","ebene"],"russian-terr"], ["in", ["slice", ["coalesce",["get","fuellung"],""], 0, 2], ["literal",["#f","#e"]]]]];
-/* Ausblendbare Teile der Lagedaten im Editor, nach Bedeutung statt nach Herkunftsebene
-   (in "russian-terr" stecken z. B. auch ukrainisch gehaltene, blau gefüllte Flächen) */
-const FLAECHE = ["==",["get","art"],"flaeche"], BLAU = ["==",["get","fuellung"],"#0070c0"], GRAU = ["==",["get","ebene"],"gray-zone"];
+/* Ausblendbare Teile der Lagedaten im Editor, nach Bedeutung statt nach Herkunftsebene:
+   blau = ukrainisch (auch die "Gray zone" der Quelle ist blau), rot = russisch; die Grauzone ist die Lücke dazwischen */
+const FLAECHE = ["==",["get","art"],"flaeche"], BLAU_UA = ["any",["==",["get","fuellung"],"#0070c0"],["in",["get","ebene"],["literal",["ukraine-terr","gray-zone"]]]];
 const IMP_TEILE = {
-  ua: ["all", FLAECHE, ["!", GRAU], ["any", BLAU, ["==",["get","ebene"],"ukraine-terr"]]],
-  grau: ["all", FLAECHE, GRAU],
-  ru: ["all", FLAECHE, ["!", GRAU], ["!", BLAU], ["!=",["get","ebene"],"ukraine-terr"], ["!=",["get","ebene"],"base"]],
+  ua: ["all", FLAECHE, BLAU_UA],
+  ru: ["all", FLAECHE, ["!", BLAU_UA], ["!=",["get","ebene"],"base"]],
   base: ["==",["get","ebene"],"base"], units: ["==",["get","ebene"],"units"], "units-lower": ["==",["get","ebene"],"units-lower"], aenderungen: ["==",["get","art"],"aenderung"]};
 /* dasselbe für einzelne Objekte (Legende, Zählen) */
 function impTeil(p){ if(p.art === "aenderung") return "aenderungen"; if(p.ebene === "base") return "base";
-  if(p.art === "flaeche") return p.ebene === "gray-zone" ? "grau" : (p.fuellung === "#0070c0" || p.ebene === "ukraine-terr") ? "ua" : "ru"; return p.ebene; }
+  if(p.art === "flaeche") return (p.fuellung === "#0070c0" || p.ebene === "ukraine-terr" || p.ebene === "gray-zone") ? "ua" : "ru"; return p.ebene; }
 function importFilter(extra, id){
   const f = ["all", extra];
   importHidden.forEach(k=>f.push(["!", IMP_TEILE[k] || ["==",["get","ebene"],k]]));
@@ -662,9 +662,10 @@ function importLegend(project, inView){
     const ringe = g.type === "Polygon" ? [g.coordinates[0]] : g.type === "MultiPolygon" ? g.coordinates.map(p=>p[0]) : [g.coordinates]; return ringe.some(r=>r.some(inView)); };
   const fs = importData.features.filter(f=>f.properties && !importHidden.has(impTeil(f.properties)) && sicht(f)), teil = k=>fs.filter(f=>impTeil(f.properties) === k);
   const haupt = (arr, key)=>{ const n = {}; arr.forEach(f=>{ const v = f.properties[key]; if(v) n[v] = (n[v]||0) + 1; }); return (Object.entries(n).sort((a,b)=>b[1]-a[1])[0] || [])[0]; };
-  const out = [], ua = teil("ua"), gr = teil("grau"), ru = teil("ru").filter(f=>f.properties.art === "flaeche");
+  const out = [], ua = teil("ua"), ru = teil("ru").filter(f=>f.properties.art === "flaeche");
   if(ua.length) out.push({kind:"flaeche", color:"#0070c0", line:"#0070c0", alpha:.32, label:"Ukrainisch kontrolliert"});
-  if(gr.length) out.push({kind:"flaeche", color:"#000", line:"rgba(255,255,255,.35)", alpha:0, label:"Grauzone"});   /* auf der Karte ungefärbt zwischen den Fronten */
+  /* Grauzone ist keine Fläche, sondern die ungefärbte Lücke zwischen Blau und Rot */
+  if(ua.length && ru.length) out.push({kind:"flaeche", color:"#000", line:"rgba(255,255,255,.35)", alpha:0, label:"Grauzone"});
   if(ru.length) out.push({kind:"flaeche", color:haupt(ru, "fuellung") || "#ff7676", line:haupt(ru, "linie") || "#ff3b3b", alpha:.32, label:"Russisch kontrolliert"});
   const cut = changeCutoff(), neu = teil("aenderungen").filter(f=>!f.properties.alt && (f.properties.datum||"") >= cut);
   const lab = {ru:"Neu russisch kontrolliert", ua:"Neu ukrainisch kontrolliert", grau:"Neu Grauzone", frei:"Von Russland geräumt"};
@@ -820,7 +821,9 @@ function createMap(opts){
     const logo = document.getElementById("mtLogo"); if(logo) logo.hidden = free || !!STYLES[current].own;
     const th = free ? "dark" : STYLES[current].theme;
     if(th){ try{ applyTheme(map, th); }catch(e){ console.warn("Farbschema:", e); } }
-    if(!free && current==="sat") addEsri(map);
+    if(!free && STYLES[current].theme==="sat") addEsri(map);
+    /* Satellit schwarz-weiß: alle Luftbilder ohne Farbe, Lagedaten bleiben farbig */
+    if(!free && STYLES[current].sw) map.getStyle().layers.forEach(l=>{ if(l.type==="raster") try{ map.setPaintProperty(l.id, "raster-saturation", -1); }catch(e){} });
     if(drei){ try{ an3D(map, globe); }catch(e){ console.warn("3D:", e); } }
     try{ addRussland(map); }catch(e){ console.warn("Russland:", e); }
     if(importData){ try{ addImportLayers(map); }catch(e){ console.warn("Lagedaten:", e); } }
@@ -961,7 +964,7 @@ function attributionFor(map, center, zoom){
   if(map.currentBase && map.currentBase()==="hoehe") return "Karte: © OpenTopoMap (CC-BY-SA), © OpenStreetMap-Mitwirkende";
   let a = "Karte: © MapTiler, © OpenStreetMap-Mitwirkende";
   const [w,s,e,n] = ESRI_BOUNDS;
-  if(map.currentBase()==="sat" && !esriOff && zoom >= 7 && center[0]>w && center[0]<e && center[1]>s && center[1]<n)
+  if(STYLES[map.currentBase()] && STYLES[map.currentBase()].theme==="sat" && !esriOff && zoom >= 7 && center[0]>w && center[0]<e && center[1]>s && center[1]<n)
     a += ". Satellit: Powered by Esri (Esri, Maxar, Earthstar Geographics)";
   return a;
 }
