@@ -639,10 +639,10 @@ function addImportLayers(map){
   map.addLayer({id:"imp-change-fill", type:"fill", source:"imp", filter:isRecentChange(), paint:{"fill-color":chCol, "fill-opacity":["case",FREI,0,0.3]}}, before);
   map.addLayer({id:"imp-change-line", type:"line", source:"imp", filter:recentLine(), layout:{"line-join":"round"}, paint:{"line-color":chCol, "line-width":["interpolate",["linear"],["zoom"],5,1.5,10,3]}}, before);
   map.addLayer({id:"imp-change-dash", type:"line", source:"imp", filter:recentDash(), layout:{"line-join":"round"}, paint:{"line-color":CHANGE_COL.frei, "line-width":["interpolate",["linear"],["zoom"],5,1.2,10,2.2], "line-dasharray":[2,1.6]}}, before);
-  map.addLayer({id:"imp-change-label", type:"symbol", source:"imp", minzoom:8, filter:isRecentChange(), layout:{"text-field":["coalesce",["get","name"],["get","datum"],""], "text-font":font, "text-size":11, "symbol-placement":"point"},
+  map.addLayer({id:"imp-change-label", type:"symbol", source:"imp", minzoom:8, filter:isRecentChange(), layout:{"text-field":["case",["==",["get","nameAuto"],true],"",["coalesce",["get","name"],""]], "text-font":font, "text-size":11, "symbol-placement":"point"},
     paint:{"text-color":"#ffffff","text-halo-color":"rgba(0,0,0,0.9)","text-halo-width":1.5}}, before);
   const sym = (id, minzoom, size)=>({id, type:"symbol", source:"imp", minzoom, layout:{
-      "icon-image":["concat","imp-",["get","sidc"]], "icon-size":["interpolate",["linear"],["zoom"],4,size*0.14,6,size*0.24,8,size*0.41,10,size*0.57,12,size*0.74],
+      "icon-image":["concat","imp-",["get","sidc"]], "icon-size":["interpolate",["linear"],["zoom"], ...SYM_ZOOM.flatMap(([z, f])=>[z, size*f])],
       "icon-allow-overlap":false, "text-optional":true,
       "text-field":["step",["zoom"],"",7.5,["coalesce",["get","name"],""]], "text-font":font, "text-size":11,
       "text-offset":[0,1.5], "text-anchor":"top", "text-max-width":9},
@@ -866,7 +866,8 @@ function createMap(opts){
 /* ---------------- NATO-Symbole als Marker ---------------- */
 /* Zeichen werden beim Herauszoomen kleiner (Zoom 5: knapp halb so gross), damit sie die Karte nicht zudecken */
 /* Symbolgröße nach Zoom: weit draußen klein, nah dran normal (eigene Symbole und Lagedaten gleich) */
-function markerScale(z){ return Math.max(0.16, Math.min(0.74, 0.16 + (z - 5)*0.083)); }
+const SYM_ZOOM = [[4,.14],[6,.24],[8,.41],[10,.57],[12,.74]];      /* gleiche Kurve wie die Truppenzeichen der Lagedaten (icon-size) */
+function markerScale(z){ const S = SYM_ZOOM; if(z <= S[0][0]) return S[0][1]*26/30; for(let i=1;i<S.length;i++) if(z <= S[i][0]){ const [z0,a] = S[i-1], [z1,b] = S[i]; return (a + (b-a)*(z-z0)/(z1-z0))*26/30; } return S[S.length-1][1]*26/30; }
 function hookMarkerZoom(map){
   if(map._nzHook) return; map._nzHook = true;
   const f = ()=>{ try{ map.getContainer().style.setProperty("--nz", markerScale(map.getZoom()).toFixed(3)); }catch(e){} };
@@ -1012,12 +1013,22 @@ function wrapText(g, text, maxW, maxLines){
   if(maxLines && lines.length > maxLines){ lines.length = maxLines; lines[maxLines-1] += " …"; }
   return lines;
 }
+/* Legende auf Englisch: feste Wörter und Teile der Symbolbeschreibung (eigene Namen bleiben, wie sie sind) */
+const EN = {"Ukrainisch kontrolliert":"Ukrainian-held", "Grauzone":"Gray zone", "Russisch kontrolliert":"Russian-held", "Neu russisch kontrolliert":"New Russian gains",
+  "Neu ukrainisch kontrolliert":"New Ukrainian gains", "Neu Grauzone":"New gray zone", "Von Russland geräumt":"Abandoned by Russia", "Großverbände":"Formations", "Verbände":"Units",
+  "Stützpunkte":"Bases", "Linie":"Line", "Bewegung":"Movement", "Gebiet":"Area", "Freund":"Friendly", "Feind":"Enemy", "Neutral":"Neutral", "Unbekannt":"Unknown",
+  "Infanterie":"Infantry", "Mechanisierte Infanterie":"Mechanized infantry", "Motorisierte Infanterie":"Motorized infantry", "Panzer":"Armor", "Artillerie":"Artillery",
+  "Raketenartillerie":"Rocket artillery", "Luftverteidigung":"Air defense", "Aufklärung":"Reconnaissance", "Pioniere":"Engineers", "Drohnen (UAV)":"Drones (UAV)",
+  "Marineinfanterie":"Marines", "Versorgung":"Supply", "Sanität":"Medical", "Fernmelder":"Signals", "Zug":"Platoon", "Kompanie":"Company", "Bataillon":"Battalion",
+  "Regiment":"Regiment", "Brigade":"Brigade", "Division":"Division", "Korps":"Corps", "Armee":"Army", "Stab":"HQ", "vermutet/geplant":"suspected", "vermutet":"suspected",
+  "Drohne":"Drone", "Hubschrauber":"Helicopter", "Flugzeug":"Aircraft", "Rakete":"Missile", "Flugabwehr":"Air defense", "Treffer":"Strike", "Schiff":"Ship", "Fahrzeug":"Vehicle", "Stellung":"Position"};
+const aufEnglisch = t=>EN[t] || String(t).split(" · ").map(x=>EN[x] || x).join(" · ");
 function legendItems(shown){
   const items = [], seen = new Set();
   for(const el of shown){
     let it;
-    if(el.typ==="symbol") it = {kind:"symbol", el, label: el.name || describe(el)};
-    else it = {kind: el.typ, color: el.farbe||"#ffffff", dash: el.stil==="gestrichelt", label: el.name || {linie:"Linie", pfeil:"Bewegung", flaeche:"Gebiet"}[el.typ]};
+    if(el.typ==="symbol") it = {kind:"symbol", el, label: el.name || describe(el), eigen: !!el.name};
+    else it = {kind: el.typ, color: el.farbe||"#ffffff", dash: el.stil==="gestrichelt", label: el.name || {linie:"Linie", pfeil:"Bewegung", flaeche:"Gebiet"}[el.typ], eigen: !!el.name};
     const key = it.kind + "|" + (it.kind==="symbol" ? sidcOf(el) : it.color + it.dash) + "|" + it.label;
     if(seen.has(key)) continue; seen.add(key); items.push(it);
   }
@@ -1912,6 +1923,10 @@ async function exportImage(map, o){
       g.restore();
     };
     const shadowText = (txt, x, y, color, blur)=>{ g.save(); g.shadowColor = "rgba(0,0,0,0.75)"; g.shadowBlur = (blur||8)*u; g.fillStyle = color; g.fillText(txt, x, y); g.restore(); };
+    /* Legende: alles, was zu sehen ist; passt es nicht, nur Russland und Ukraine. Auf Englisch, wenn gewählt */
+    const legendeListe = platz=>{ let items = impLegend.concat(legendItems(shown));
+      if(items.length > platz) items = impLegend.filter(it=>it.label === "Ukrainisch kontrolliert" || it.label === "Russisch kontrolliert");
+      return o.sprache === "en" ? items.map(it=>it.eigen ? it : Object.assign({}, it, {label:aufEnglisch(it.label)})) : items; };
     /* Kasten im Stil der Kartenknöpfe: Karte dahinter verschwommen, dunkel getönt, feiner heller Rand, runde Ecken */
     const glas = (x, y, w, h, r)=>{
       const k = document.createElement("canvas"); k.width = Math.max(1, Math.round(w)); k.height = Math.max(1, Math.round(h));
@@ -1926,15 +1941,12 @@ async function exportImage(map, o){
       g.save(); g.beginPath(); g.roundRect(IX, IY, IW, IH, 10*u); g.clip(); g.drawImage(inset.m.getCanvas(), IX, IY, IW, IH); g.restore(); drawInsetMark(IX, IY, IW, IH); };
     /* Legende im Glaskasten, unten rechts bündig mit der Übersichtskarte */
     const drawLegend = async (rechts, unten, maxH)=>{
-      const items = impLegend.concat(legendItems(shown)); if(!items.length) return;
+      const list = legendeListe(Math.max(1, Math.floor((maxH - 28*u) / (21*u)))); if(!list.length) return;
       const LW = (L.portrait ? 360 : 270)*u, rowH = 21*u, ip = 14*u;
-      const maxRows = Math.max(1, Math.floor((maxH - 2*ip) / rowH));
-      const list = items.length > maxRows ? items.slice(0, maxRows-1) : items, more = items.length - list.length;
-      const LH = (list.length + (more ? 1 : 0))*rowH + 2*ip, LX = rechts - LW, LY = unten - LH;
+      const LH = list.length*rowH + 2*ip, LX = rechts - LW, LY = unten - LH;
       glas(LX, LY, LW, LH, 16*u);
       let yy = LY + ip - 1*u;
-      for(const it of list){ await drawLegendRow(g, it, LX + ip, yy, u, LW - 2*ip); yy += rowH; }
-      if(more){ g.fillStyle = "#9a9a9a"; g.font = `500 ${11*u}px "Plyus Sans", Arial, sans-serif`; g.textBaseline = "middle"; g.fillText(`+ ${more} weitere`, LX + ip, yy + 11*u); } };
+      for(const it of list){ await drawLegendRow(g, it, LX + ip, yy, u, LW - 2*ip); yy += rowH; } };
     /* Maßstab als rotes Lineal über die ganze Unterkante der Karte, wie auf der Lagekarte */
     const RH = 30*u;
     const drawLineal = ()=>{
@@ -1967,7 +1979,7 @@ async function exportImage(map, o){
         g.textBaseline = "top"; lines.forEach((l,i)=>shadowText(l, x0 + 20*u, y + i*fs*0.98, "#ffffff", 10));
       }
       /* oben rechts: Datum */
-      if(o.subtitle){ g.textAlign = "right"; g.textBaseline = "top"; g.font = `600 ${16*u}px "IBM Plex Mono", Menlo, monospace`;
+      if(o.subtitle){ g.textAlign = "right"; g.textBaseline = "top"; g.font = `${20*u}px "Plyus Sans Display", Arial, sans-serif`;
         shadowText(o.subtitle.toUpperCase(), TW - pad - 8*u, pad + 10*u, "#ffffff", 6); g.textAlign = "left"; }
 
       /* unten links Übersichtskarte, unten rechts Legende, darunter das Lineal */
@@ -2007,7 +2019,7 @@ async function exportImage(map, o){
     let y = S.y + ip + 6*u;
     if(o.subtitle){
       drawLogo(g, x0, y - 3*u, 15*u, "#ffffff");
-      g.fillStyle = "#a3a8b0"; g.font = `500 ${12*u}px "IBM Plex Mono", Menlo, monospace`; g.textBaseline = "middle";
+      g.fillStyle = "#c9c9c9"; g.font = `${15*u}px "Plyus Sans Display", Arial, sans-serif`; g.textBaseline = "middle";
       g.fillText(o.subtitle.toUpperCase(), x0 + 22*u, y + 5*u); y += 26*u;
     }
     if(o.title){
@@ -2037,16 +2049,9 @@ async function exportImage(map, o){
 
     /* Legende */
     if(o.legend !== false){
-      const items = impLegend.concat(legendItems(shown)), rowH = 22*u;
-      if(items.length){
-        const cols = L.portrait ? 2 : 1, cw = (colW - (cols-1)*16*u) / cols;
-        const fit = Math.max(0, Math.floor((legendBottom - y) / rowH)) * cols;
-        const list = items.length > fit ? items.slice(0, Math.max(0, fit-1)) : items;
-        const rows = Math.ceil(list.length / cols);
-        for(let i=0;i<list.length;i++){ const col = Math.floor(i / rows), row = i % rows; await drawLegendRow(g, list[i], x0 + col*(cw+16*u), y + row*rowH, u, cw); }
-        if(items.length > list.length && fit > 0){ const i = list.length, col = Math.floor(i / Math.max(rows,1)), row = rows ? i % rows : 0;
-          g.fillStyle = "#7b818a"; g.font = `500 ${11*u}px "IBM Plex Mono", Menlo, monospace`; g.textBaseline = "middle"; g.fillText(`+ ${items.length - list.length} weitere`, x0 + Math.min(col,cols-1)*(cw+16*u), y + (col>=cols ? rows : row)*rowH + 11*u); }
-      }
+      const rowH = 22*u, cols = L.portrait ? 2 : 1, cw = (colW - (cols-1)*16*u) / cols;
+      const list = legendeListe(Math.max(0, Math.floor((legendBottom - y) / rowH)) * cols), rows = Math.ceil(list.length / cols);
+      for(let i=0;i<list.length;i++){ const col = Math.floor(i / rows), row = i % rows; await drawLegendRow(g, list[i], x0 + col*(cw+16*u), y + row*rowH, u, cw); }
     }
 
     }

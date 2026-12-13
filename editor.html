@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612132124">
-<link rel="stylesheet" href="verwaltung.css?v=202612132124">
+<link rel="stylesheet" href="style.css?v=202612132146">
+<link rel="stylesheet" href="verwaltung.css?v=202612132146">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612132124"></script>
-<script src="karte.js?v=202612132124"></script>
+<script defer src="glas.js?v=202612132146"></script>
+<script src="karte.js?v=202612132146"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -396,7 +396,7 @@ body:not(.ed-auf) .panel .mehr{display:block}
 <div class="pop" id="popLog" hidden><div class="pop-k"><b>Log</b><button class="pop-x" data-zu="popLog" aria-label="Schließen">✕</button></div><div id="logBody"></div></div>
 <div class="pop" id="popSave" hidden><div class="pop-k"><b>Speichern</b><button class="pop-x" data-zu="popSave" aria-label="Schließen">✕</button></div>
   <div class="status" id="status">Lädt …</div>
-  <input class="f" id="standNote" placeholder="Name (leer = automatisch)" aria-label="Name des Updates" maxlength="70">
+  <input class="f" id="standNote" placeholder="Zusatz zum Namen (optional)" aria-label="Name des Updates" maxlength="70">
   <label class="check"><input type="checkbox" id="standNew" checked> Als neues Update im Verlauf</label>
   <div class="hint" id="standHint"></div>
   <div class="row two"><button class="btn" id="draftSave">Entwurf speichern</button><button class="btn volt" id="save" disabled>Veröffentlichen</button></div>
@@ -425,6 +425,7 @@ body:not(.ed-auf) .panel .mehr{display:block}
 const K = Karte, $ = id => document.getElementById(id), esc = K.esc;
 const GH = {owner:"platano008", repo:"weltkarte", path:"karte.json", branch:"main"};
 const API = `https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`;
+let impSel = null, impKlick = 0;   /* gewähltes Truppenzeichen der Lagedaten (siehe unten) */
 const COLORS = [["#e5383b","Rot · Feind"],["#2f7cf6","Blau · Freund"],["#ffffff","Weiß"]];
 const DRAW = ["linie","pfeil","flaeche"];
 const LS = {token:"lage-gh-token", draft:"lage-draft", prefs:"lage-prefs", imp:"lage-imp-draft"};
@@ -489,6 +490,49 @@ const map = K.createMap({importLayers:false, navigation:!!prefs.nav, onNotice: t
   updateDraft(); highlight();
 }});
 einstellungen();
+/* ================= Truppenzeichen der Lagedaten: antippen = auswählen, ziehen = verschieben ================= */
+let impZug = null, impRaf = 0;
+const IMP_SYM = ["imp-sym", "imp-sym-small"];
+function impFinde(pt){
+  const lay = IMP_SYM.filter(l=>map.getLayer(l)); if(!lay.length) return null;
+  const h = map.queryRenderedFeatures([[pt.x - 6, pt.y - 6], [pt.x + 6, pt.y + 6]], {layers:lay}); if(!h.length) return null;
+  const q = h[0].geometry.coordinates, sidc = h[0].properties.sidc;
+  let best = null, bd = 1e9;
+  K.importData().features.forEach(f=>{ if(f.properties.art !== "symbol" || f.properties.sidc !== sidc) return;
+    const d = Math.hypot(f.geometry.coordinates[0] - q[0], f.geometry.coordinates[1] - q[1]); if(d < bd){ bd = d; best = f; } });
+  return best;
+}
+function impStart(e){
+  if(tool !== "select" || vx || !K.importData()) return;
+  if(e.originalEvent.touches && e.originalEvent.touches.length !== 1) return;
+  const f = impFinde(e.point); if(!f) return;
+  e.preventDefault(); map.dragPan.disable(); impZug = {f, x:e.point.x, y:e.point.y, weg:false};
+}
+function impZiehen(e){
+  if(!impZug) return;
+  if(!impZug.weg && Math.hypot(e.point.x - impZug.x, e.point.y - impZug.y) < 4) return;
+  impZug.weg = true; impZug.f.geometry.coordinates = [+e.lngLat.lng.toFixed(5), +e.lngLat.lat.toFixed(5)];
+  if(!impRaf) impRaf = requestAnimationFrame(()=>{ impRaf = 0; const q = map.getSource("imp"); if(q) q.setData(K.importData()); });
+}
+function impEnde(){
+  if(!impZug) return;
+  const {f, weg} = impZug; impZug = null; map.dragPan.enable(); impKlick = Date.now();
+  if(weg) impChange();
+  select(null, false, true); impSel = f; menuAuf(); renderOpts();
+}
+map.on("mousedown", impStart); map.on("touchstart", impStart);
+map.on("mousemove", impZiehen); map.on("touchmove", impZiehen);
+map.on("mouseup", impEnde); map.on("touchend", impEnde);
+/* Menü für ein Truppenzeichen der Lagedaten: Name ändern oder löschen */
+function impOpts(o){
+  const p = impSel.properties, seite = (K.SIDES[(p.sidc || "")[1]] || K.SIDES.U).short;
+  const ebene = {units:"Großverband", "units-lower":"Verband", base:"Stützpunkt"}[p.ebene] || "Truppenzeichen";
+  o.innerHTML = `<div class="eyebrow"><span>${esc(ebene)} · ${esc(seite)}</span></div>
+    <input class="f" id="iName" value="${esc(p.name || "")}" placeholder="Name" aria-label="Name" maxlength="80">
+    <div class="ibs">${ic("muell", "Löschen", 'id="iDel" class="ib rot"')}</div>`;
+  $("iName").oninput = e=>{ p.name = e.target.value.trim() || undefined; if(!p.name) delete p.name; impChange(); };
+  $("iDel").onclick = ()=>{ const d = K.importData(); d.features.splice(d.features.indexOf(impSel), 1); impSel = null; impChange(); menuZu(); renderOpts(); toast("Truppenzeichen gelöscht"); };
+}
 let hitAt = 0;
 function onHit(e){
   if(tool!=="select") return;
@@ -497,6 +541,7 @@ function onHit(e){
   const id = e.features[0].properties.id; select(DATA.elemente.find(x=>x.id===id));
 }
 map.on("click", e=>{
+  if(Date.now() - impKlick < 350) return;          /* Klick gehörte zum Truppenzeichen (antippen/ziehen) */
   if(DRAW.includes(tool)){
     draft.pts.push([+e.lngLat.lng.toFixed(5), +e.lngLat.lat.toFixed(5)]); updateDraft(); renderOpts(); return;
   }
@@ -714,7 +759,7 @@ async function saveStand(t){
   K.ensureCids(lage);
   const frueher = new Set(list.slice(0, neu ? list.length : list.length - 1).flatMap(x=>x.cids || []));
   const cids = K.changes(lage).map(f=>f.properties.cid).filter(c=>!frueher.has(c));
-  const note = eigen || autoName(K.changes(lage).filter(f=>cids.includes(f.properties.cid)));   /* ohne eigenen Namen: automatisch */
+  const note = eigen;   /* Updates heißen nach ihrem Datum; ein eingetragener Name erscheint als Zusatz */
   if(neu){
     const id = now.slice(0,16).replace(/:/g,""), datei = "archiv/" + id + ".json";
     await ghPutPath(t, datei, snap, null, "Verlauf: neuer Stand");
@@ -722,7 +767,7 @@ async function saveStand(t){
   } else {
     const last = list[list.length-1], r = await ghGetPath(t, last.datei);
     await ghPutPath(t, last.datei, snap, r.sha, "Verlauf: Stand aktualisiert");
-    Object.assign(last, {datum: now, sum, cids}); if(eigen || !last.titel) last.titel = note;
+    Object.assign(last, {datum: now, sum, cids}); if(eigen) last.titel = note;
   }
   const text = JSON.stringify(ix, null, 1) + "\n";
   try{ await ghPutPath(t, STAND_IDX, text, ixr.sha, "Verlauf aktualisiert"); }
@@ -839,6 +884,7 @@ $("ebenenBtn").onclick = ()=>{ const an = !(tool === "select" && listeAuf); if(t
 
 /* ---------- tools ---------- */
 function setTool(t, opt){
+  impSel = null;
   if(t !== "select" || tool !== "select") listeAuf = false;
   tool = t; draft = DRAW.includes(t) ? {typ:t, pts:[], replaceId:opt&&opt.replaceId} : null;
   front = t==="front" ? {start:null, pts:[]} : null; ensureFrontEdge();
@@ -926,8 +972,9 @@ function wireSymbolFields(s, onChange){
 const RATIOS = {"16:9":16/9, "3:2":3/2, "4:3":4/3, "1:1":1, "4:5":4/5};
 const SCALES = {2:"HD", 3:"2,9K", 4:"4K"};
 const today = new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
-let shot = Object.assign({layout:"overlay", ratio:"16:9", scale:3, format:"png", title:"", subtitle:"Stand "+today, legend:true, credit:"Plyus"}, JSON.parse(store.get("lage-shot")||"{}"));
-shot.subtitle = shot.subtitle && /^Stand \d/.test(shot.subtitle) ? "Stand "+today : shot.subtitle;
+let shot = Object.assign({layout:"overlay", ratio:"16:9", scale:3, format:"png", title:"", subtitle:today, legend:true, credit:"Plyus", sprache:"de"}, JSON.parse(store.get("lage-shot")||"{}"));
+/* Datum ohne „Stand“, immer das heutige, solange man kein eigenes eingetragen hat */
+shot.subtitle = !shot.subtitle || /^(Stand )?\d\d\.\d\d\.\d{4}$/.test(shot.subtitle) ? today : shot.subtitle;
 const saveShot = ()=>store.set("lage-shot", JSON.stringify(shot));
 if((shot.plyus||0) < 2){ if(!(shot.credit||"").trim()) shot.credit = "Plyus"; if(/^lagekarte( ukraine)?$/i.test((shot.title||"").trim())) shot.title = ""; shot.plyus = 2; saveShot(); }
 let frameRect = null;
@@ -956,7 +1003,8 @@ function shotOpts(o){
     bild: `${seg("lay", {overlay:"Overlay", leiste:"Seitenleiste"}, shot.layout, "Aufbau")}
     ${seg("ratio", Object.fromEntries(Object.keys(RATIOS).map(k=>[k,k])), shot.ratio, "Format")}
     <div class="grid2">${seg("scale", SCALES, shot.scale, "Auflösung")}${seg("fmt", {png:"PNG", jpg:"JPG"}, shot.format, "Datei")}</div>
-    <div class="grid2"><input class="f" id="sTitle" value="${esc(shot.title)}" placeholder="Titel" aria-label="Titel" maxlength="60"><input class="f" id="sSub" value="${esc(shot.subtitle)}" placeholder="Untertitel" aria-label="Untertitel" maxlength="60"></div>
+    ${seg("spr", {de:"Deutsch", en:"English"}, shot.sprache || "de", "Sprache der Legende")}
+    <div class="grid2"><input class="f" id="sTitle" value="${esc(shot.title)}" placeholder="Titel" aria-label="Titel" maxlength="60"><input class="f" id="sSub" value="${esc(shot.subtitle)}" placeholder="Datum" aria-label="Datum" maxlength="60"></div>
     <input class="f" id="sCredit" value="${esc(shot.credit)}" placeholder="Logo / Blogname" aria-label="Logo / Blogname" maxlength="40">
     <div class="row"><label class="check"><input type="checkbox" id="sLeg" ${shot.legend?"checked":""}> Legende</label><label class="check"><input type="checkbox" id="sOv" ${shot.overview!==false?"checked":""}> Übersicht</label></div>
     <button class="btn volt" id="sGo">Bild erstellen</button>`,
@@ -980,6 +1028,7 @@ function shotOpts(o){
     o.querySelectorAll("[data-ratio]").forEach(b=>b.onclick=()=>{ shot.ratio=b.dataset.ratio; saveShot(); shotOpts(o); });
     o.querySelectorAll("[data-scale]").forEach(b=>b.onclick=()=>{ shot.scale=+b.dataset.scale; saveShot(); shotOpts(o); });
     o.querySelectorAll("[data-fmt]").forEach(b=>b.onclick=()=>{ shot.format=b.dataset.fmt; saveShot(); shotOpts(o); });
+    o.querySelectorAll("[data-spr]").forEach(b=>b.onclick=()=>{ shot.sprache=b.dataset.spr; saveShot(); shotOpts(o); });
     $("sTitle").oninput = e=>{ shot.title=e.target.value; saveShot(); };
     $("sSub").oninput = e=>{ shot.subtitle=e.target.value; saveShot(); };
     $("sCredit").oninput = e=>{ shot.credit=e.target.value; saveShot(); };
@@ -1048,7 +1097,7 @@ async function makeShot(){
   const mapR = $("map").getBoundingClientRect();
   try{
     const r = await K.exportImage(map, {frame:{x:frameRect.x-mapR.left, y:frameRect.y-mapR.top, w:frameRect.w, h:frameRect.h}, ratio:RATIOS[shot.ratio], quality:shot.scale, layout:shot.layout,
-      title:shot.title.trim(), subtitle:shot.subtitle.trim(), legend:shot.legend, overview:shot.overview!==false, credit:shot.credit.trim(), format:shot.format, elements:DATA.elemente});
+      title:shot.title.trim(), subtitle:shot.subtitle.trim(), legend:shot.legend, overview:shot.overview!==false, credit:shot.credit.trim(), format:shot.format, sprache:shot.sprache || "de", elements:DATA.elemente});
     if(shotUrl) URL.revokeObjectURL(shotUrl);
     shotUrl = URL.createObjectURL(r.blob);
     const d = new Date(), stamp = d.toISOString().slice(0,10);
@@ -1115,6 +1164,8 @@ function finishFront(){
   if(!end || end.i === front.start.i){ toast("Anfang und Ende liegen auf demselben Punkt. Setz das Ende weiter weg."); return; }
   const u = K.applyFrontEdit(front.start.f, front.start.i, end.i, pts, {datum:frontDatum, name:frontMeta.name.trim(), direktion:frontMeta.direktion.trim(), gruppe:K.gruppen(K.importData()).some(g=>g.id===frontMeta.gruppe) ? frontMeta.gruppe : ""});
   if(!u){ toast("Das hat nicht geklappt. Bitte nochmal versuchen."); return; }
+  /* ohne eigenen Namen: automatisch nach Art und nächstem Ort, z. B. „Russischer Gewinn bei Pokrowsk“ */
+  if(!u.change.properties.name){ u.change.properties.name = gewinnName(u.change); u.change.properties.nameAuto = true; }
   undoStack.push(u); ops.push("f"); hist = hist.slice(0, hi+1); histBtns();
   front = {start:null, pts:[]};
   frontMeta.name = "";
@@ -1185,6 +1236,7 @@ function renderOpts(){
   }
   if(DRAW.includes(tool)){ o.innerHTML = ""; return; }
   /* select tool */
+  if(impSel){ impOpts(o); return; }
   if(!sel && chgE){ chgOpts(o); return; }
   if(!sel){ o.innerHTML = vxFelder(); vxFelderVerbinden(); return; }
   const el = sel;
@@ -1225,7 +1277,7 @@ function changeQuiet(redrawMarkers){
 }
 
 function select(el, fly, quiet){
-  sel = el || null; if(sel){ chgE = null; chgMarkieren(); if(!quiet) menuAuf(); }
+  impSel = null; sel = el || null; if(sel){ chgE = null; chgMarkieren(); if(!quiet) menuAuf(); }
   if(sel && tool === "select" && ["linie","pfeil","flaeche"].includes(sel.typ)){ if(!vx || vx.el !== sel) vx = {kind:"el", el:sel, i:null, add:null}; }
   else if(!(vx && vx.kind === "front" && !sel)) vx = null;
   if(!sel && vx && vx.kind === "el") vx = null;
@@ -1415,14 +1467,20 @@ function vxFelderVerbinden(){
 const FARBE_R = {ru:"#d8344a", ua:"#2f7fe0", grau:"#d6d6d6", frei:"#5a5a5f"};
 const km = x=>x.toLocaleString("de-DE", {minimumFractionDigits:1, maximumFractionDigits:1});
 const tagKurz = s=>s ? s.split("-").reverse().join(".") : "";
-/* Automatischer Name für ein Update aus seinen Änderungen, z. B. „Russische Vorstöße bei Pokrowsk“ */
-function autoName(fs){
-  if(!fs.length) return "Lage aktualisiert";
-  const n = r=>fs.filter(f=>f.properties.richtung === r).length, ru = n("ru"), ua = n("ua"), weg = n("frei");
-  const gross = fs.slice().sort((a, b)=>K.changeArea(b) - K.changeArea(a))[0].properties, ort = gross.direktion || gross.name;
-  const was = ru && !ua && !weg ? (ru > 1 ? "Russische Vorstöße" : "Russischer Vorstoß") : ua && !ru ? (ua > 1 ? "Ukrainische Gegenangriffe" : "Ukrainischer Gegenangriff")
-    : weg && !ru && !ua ? "Russischer Rückzug" : ru || ua ? "Kämpfe" : "Frontverlauf angepasst";
-  return was + (ort ? " bei " + ort : "");
+/* Updates heißen nach ihrem Datum, z. B. „Update 13.12.2026“ */
+const updateName = datum=>"Update " + new Date(datum).toLocaleDateString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric"});
+/* Gewinne bekommen automatisch einen Namen: Art und nächster Ort auf der Karte (sonst die Richtung) */
+function ortBei(ll){
+  try{ const p = map.project(ll), fs = map.queryRenderedFeatures([[p.x - 160, p.y - 160], [p.x + 160, p.y + 160]])
+      .filter(f=>f.layer.type === "symbol" && /place/.test(f.sourceLayer || "") && /city|town|village/.test(f.properties.class || ""));
+    let best = null, bd = 1e18;
+    fs.forEach(f=>{ const q = map.project(f.geometry.coordinates), d = (q.x - p.x)**2 + (q.y - p.y)**2; if(d < bd){ bd = d; best = f; } });
+    return best ? (best.properties["name:de"] || best.properties.name_de || best.properties.name || "") : ""; }catch(e){ return ""; }
+}
+function gewinnName(f){
+  const r = chgRing(f); let x = 0, y = 0; r.forEach(q=>{ x += q[0]; y += q[1]; });
+  const ort = ortBei([x/r.length, y/r.length]) || f.properties.direktion;
+  return (RICHT_TXT[f.properties.richtung] || "Änderung") + (ort ? " bei " + ort : "");
 }
 /* Alle Updates (neueste zuerst) mit ihren Gewinnen und Verlusten; Unveröffentlichtes oben als Entwurf. Für Log und Videos */
 function updateGruppen(){
@@ -1430,18 +1488,18 @@ function updateGruppen(){
   K.ensureCids(d);
   const alle = K.changes(d), nachCid = new Map(alle.map(f=>[f.properties.cid, f])), vergeben = new Set(), gruppen = [];
   staende.forEach(st=>{ const fs = (st.cids || []).map(c=>nachCid.get(c)).filter(f=>f && !vergeben.has(f.properties.cid)); fs.forEach(f=>vergeben.add(f.properties.cid));
-    gruppen.push({st, key:st.id, titel:st.titel || autoName(fs), wann:new Date(st.datum).toLocaleString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}), fs}); });
+    gruppen.push({st, key:st.id, titel:updateName(st.datum), notiz:st.titel || "", wann:new Date(st.datum).toLocaleString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}), fs}); });
   gruppen.reverse();
   const offen = alle.filter(f=>!vergeben.has(f.properties.cid));
-  if(offen.length || impDirty || hasDraft) gruppen.unshift({entwurf:true, key:"entwurf", titel:$("standNote").value.trim() || autoName(offen), wann:hasDraft ? "Entwurf gespeichert" : "noch nicht gespeichert", fs:offen});
+  if(offen.length || impDirty || hasDraft) gruppen.unshift({entwurf:true, key:"entwurf", titel:updateName(Date.now()), notiz:$("standNote").value.trim(), wann:hasDraft ? "Entwurf gespeichert" : "noch nicht gespeichert", fs:offen});
   gruppen.forEach(gr=>gr.fs.sort((x, y)=>(y.properties.datum||"").localeCompare(x.properties.datum||"")));
   return {gruppen, nachCid};
 }
 const summe = fs=>{ const s = {}; fs.forEach(f=>{ const r = f.properties.richtung in FARBE_R ? f.properties.richtung : "grau"; s[r] = (s[r] || 0) + K.changeArea(f); }); return s; };
-const updKopf = gr=>`<span class="log-kopf">${gr.entwurf ? `<em>Entwurf</em>` : ""}<b>${esc(gr.titel)}</b><small>${gr.entwurf ? esc(gr.wann) + " · " : ""}${gr.fs.length ? gr.fs.length + (gr.fs.length === 1 ? " Änderung" : " Änderungen") : "keine Gebietsänderung"}</small></span>
+const updKopf = gr=>`<span class="log-kopf">${gr.entwurf ? `<em>Entwurf</em>` : ""}<b>${esc(gr.titel)}</b><small>${gr.entwurf ? esc(gr.wann) + " · " : ""}${gr.notiz ? esc(gr.notiz) + " · " : ""}${gr.fs.length ? gr.fs.length + (gr.fs.length === 1 ? " Änderung" : " Änderungen") : "keine Gebietsänderung"}</small></span>
   <span class="log-sum">${Object.entries(summe(gr.fs)).map(([r, a])=>`<span style="--c:${FARBE_R[r]}">${r === "frei" ? "−" : "+"}${km(a)} km²</span>`).join("")}</span>`;
-const aendTitel = p=>`<b>${esc(RICHT_TXT[p.richtung] || "Änderung")}${p.name ? ` · ${esc(p.name)}` : ""}</b>`;
-const aendZeile = f=>{ const p = f.properties; return `<small>${tagKurz(p.datum)} · ${km(K.changeArea(f))} km²${p.direktion ? " · Richtung " + esc(p.direktion) : ""}${p.alt ? " · veraltet" : ""}</small>`; };
+const aendTitel = p=>`<b>${esc(p.name || (RICHT_TXT[p.richtung] || "Änderung") + (p.direktion ? " bei " + p.direktion : ""))}</b>`;
+const aendZeile = f=>{ const p = f.properties; return `<small>${km(K.changeArea(f))} km²${p.alt ? " · veraltet" : ""}</small>`; };
 function logRender(){
   const b = $("logBody"), u = updateGruppen(); if(!u){ b.innerHTML = `<div class="hint">Lagedaten werden geladen …</div>`; return; }
   const {gruppen, nachCid} = u;
