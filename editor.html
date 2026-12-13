@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612132146">
-<link rel="stylesheet" href="verwaltung.css?v=202612132146">
+<link rel="stylesheet" href="style.css?v=202612132209">
+<link rel="stylesheet" href="verwaltung.css?v=202612132209">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612132146"></script>
-<script src="karte.js?v=202612132146"></script>
+<script defer src="glas.js?v=202612132209"></script>
+<script src="karte.js?v=202612132209"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -677,6 +677,7 @@ async function load(){
   await loadImp(t); histInit();
   render(); if(!$("status").classList.contains("err")) refreshStatus(); else $("save").disabled = !token() || !(dirty || impDirty);
 }
+const GRENZE_STAND = 2;   /* wie in tools/lage_bereinigen.py */
 async function loadImp(t){
   let d = null;
   try{
@@ -684,7 +685,10 @@ async function loadImp(t){
     else { const r = await fetch(IMP_PATH, {cache:"no-cache"}); d = r.ok ? await r.json() : null; }
   }catch(e){ try{ const r = await fetch(IMP_PATH, {cache:"no-cache"}); d = r.ok ? await r.json() : null; }catch(_){} }
   let lokal = false;
-  try{ const dr = JSON.parse(store.get(LS.imp)||"null"); if(dr && dr.features){ d = dr; impDirty = true; lokal = true; toast("Ungespeicherte Frontlinien-Änderungen wiederhergestellt"); } }catch(e){}
+  try{ const dr = JSON.parse(store.get(LS.imp)||"null");
+    /* lokal gemerkter Stand mit der alten Grenze: nicht mehr laden (bleibt als Sicherung im Browser), sonst kämen die alten Grenzen zurück */
+    if(dr && dr.features && (dr.meta && dr.meta.grenze || 0) < GRENZE_STAND){ store.set(LS.imp + "-alt", JSON.stringify(dr)); store.del(LS.imp); toast("Neue Grenzen geladen. Der alte, nicht gespeicherte Stand ist als Sicherung im Browser."); }
+    else if(dr && dr.features){ d = dr; impDirty = true; lokal = true; toast("Ungespeicherte Frontlinien-Änderungen wiederhergestellt"); } }catch(e){}
   if(!lokal && pendingLage && pendingLage.features){ d = pendingLage; impDirty = true; } pendingLage = null;
   if(!d) return;
   K.setImportData(map, d); renderImp(d); ensureFrontEdge();
@@ -758,7 +762,7 @@ async function saveStand(t){
   /* fürs Log: welche Änderungen in diesem Update dazukamen (alle, die in keinem früheren Update stehen) */
   K.ensureCids(lage);
   const frueher = new Set(list.slice(0, neu ? list.length : list.length - 1).flatMap(x=>x.cids || []));
-  const cids = K.changes(lage).map(f=>f.properties.cid).filter(c=>!frueher.has(c));
+  const cids = K.gewinne(lage).map(f=>f.properties.cid).filter(c=>!frueher.has(c));
   const note = eigen;   /* Updates heißen nach ihrem Datum; ein eingetragener Name erscheint als Zusatz */
   if(neu){
     const id = now.slice(0,16).replace(/:/g,""), datei = "archiv/" + id + ".json";
@@ -822,15 +826,17 @@ function renderChgList(){
       <div class="grid2"><div><label class="lbl">Richtung</label><input class="f" data-k="direktion" list="dirList2" maxlength="40" placeholder="z. B. Pokrowsk" value="${esc(p.direktion||"")}"></div>
         <div><label class="lbl">Gruppe</label><select class="f" data-k="gruppe"><option value="">Keine</option>${grp.map(g=>`<option value="${esc(g.id)}" ${g.id===p.gruppe?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div></div>
       <div class="grid2"><div><label class="lbl">Datum</label><input class="f" type="date" data-k="datum" value="${esc(p.datum||"")}"></div>
-        <div><label class="lbl">Gewinn für</label><div class="sides" style="grid-template-columns:repeat(4,1fr)">${[["ru","RU"],["ua","UA"],["grau","Grau"],["frei","Geräumt"]].map(([k,v])=>`<button data-side="${k}" class="${p.richtung===k?"on":""}" style="${p.richtung===k?`background:${COL[k]}`:""}">${v}</button>`).join("")}</div></div></div>
-      <div class="row"><button class="btn sm" data-a="zoom">Hinzoomen</button><button class="btn sm danger" data-a="del">${chgDel===p.cid?"Wirklich löschen?":"Markierung löschen"}</button></div>
+        <div><label class="lbl">Art</label><div class="sides" style="grid-template-columns:repeat(3,1fr)">${[["ru","RU"],["ua","UA"],["frei","Zurück"]].map(([k,v])=>`<button data-side="${k}" class="${p.richtung===k?"on":""}" style="${p.richtung===k?`background:${COL[k]}`:""}">${v}</button>`).join("")}</div></div></div>
+      <div class="row"><button class="btn sm" data-a="zoom">Hinzoomen</button><button class="btn sm" data-a="alt">${p.alt ? "Wieder hervorheben" : "Veraltet"}</button><button class="btn sm danger" data-a="del">${chgDel===p.cid?"Wirklich löschen?":"Markierung löschen"}</button></div>
     </div>`;
     return h; };
   let html = `<div class="chgbar"><span class="eyebrow"><span>Änderungen</span></span><button class="btn sm" id="grNew">+ Gruppe</button></div><datalist id="dirList2">${dirs.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`;
-  grp.forEach(g=>{ const its = all.filter(f=>f.properties.gruppe===g.id);
+  grp.forEach(g=>{ const its = all.filter(f=>f.properties.gruppe===g.id && f.properties.richtung !== "frei");
     html += `<div class="grp gedit"><input data-gname="${esc(g.id)}" value="${esc(g.name)}" maxlength="50" aria-label="Name der Gruppe"><span>${its.length}</span><button data-gdel="${esc(g.id)}" title="Gruppe löschen (Änderungen bleiben)">✕</button></div>` + (its.map(row).join("") || `<div class="empty" style="padding:10px 18px">Noch leer. Wähle beim Eintragen diese Gruppe oder ordne unten eine Änderung zu.</div>`); });
-  const rest = all.filter(f=>!grp.some(g=>g.id===f.properties.gruppe));
+  /* zurückgenommene Fronten: kein Gewinn, stehen sonst nirgends, hier aber verwaltbar */
+  const zurueck = all.filter(f=>f.properties.richtung === "frei"), rest = all.filter(f=>f.properties.richtung !== "frei" && !grp.some(g=>g.id===f.properties.gruppe));
   if(rest.length || !grp.length) html += `<div class="grp"><span>${grp.length ? "Ohne Gruppe" : "Alle Änderungen"}</span><span>${rest.length}</span></div>` + (rest.map(row).join("") || `<div class="empty">Noch keine Änderungen. Zeichne oben die neue Frontlinie ein.</div>`);
+  if(zurueck.length) html += `<div class="grp"><span>Zurückgenommen (nur gestrichelt)</span><span>${zurueck.length}</span></div>` + zurueck.map(row).join("");
   $("list").innerHTML = html;
   const L = $("list");
   $("grNew").onclick = ()=>{ const g = newGroup(); renderList(); renderOpts(); const i = L.querySelector(`[data-gname="${g.id}"]`); if(i){ i.focus(); i.select(); } };
@@ -844,6 +850,7 @@ function renderChgList(){
     const set = (k,v)=>{ v = (v||"").trim(); if(v) p[k] = v; else delete p[k]; impChange(); };
     box.querySelectorAll("[data-k]").forEach(i=>i.onchange=()=>{ set(i.dataset.k, i.value); renderList(); renderOpts(); });
     box.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{ p.richtung = b.dataset.side; impChange(); renderList(); });
+    box.querySelector('[data-a=alt]').onclick = ()=>{ if(p.alt) delete p.alt; else p.alt = true; impChange(); renderList(); };
     box.querySelector('[data-a=zoom]').onclick = ()=>{ try{ map.fitBounds(K.changeBounds(f), {padding:60, maxZoom:11.5, duration:700}); }catch(e){} };
     box.querySelector('[data-a=del]').onclick = ()=>{
       if(chgDel!==p.cid){ chgDel = p.cid; renderList(); return; }
@@ -859,6 +866,7 @@ function renderList(){
 function highlight(){
   if(map.getLayer && map.getLayer("lage-sel")) map.setFilter("lage-sel",["==",["get","id"], sel && sel.typ!=="symbol" ? sel.id : "__none"]);
   markers.forEach(m=>m.getElement().classList.toggle("sel", !!sel && sel.id===m._id));
+  if(map._natoPruefen) map._natoPruefen();
 }
 function updateDraft(){
   let src = null; try{ src = map.getSource("draft"); }catch(e){} if(!src) return;
@@ -1154,7 +1162,7 @@ function frontClick(e){
   }
   updateDraft(); renderOpts();
 }
-const RICHTUNG = {ru:"russischer Gewinn", ua:"ukrainischer Gewinn", grau:"Grauzone", frei:"von Russland geräumt"};
+const RICHTUNG = {ru:"russischer Gewinn", ua:"ukrainischer Gewinn", grau:"Grauzone", frei:"Front zurückgenommen"};
 function finishFront(){
   if(!front || !front.start) return;
   const pts = front.pts.slice();
@@ -1417,7 +1425,7 @@ function chgMarkieren(){
     map.setFilter("ed-chg-sel", ["==",["get","cid"], chgE ? (chgE.properties.cid || "__none") : "__none"]);
   }catch(e){}
 }
-const RICHT_TXT = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grauzone", frei:"Von Russland geräumt"};
+const RICHT_TXT = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grauzone", frei:"Front zurückgenommen"};
 function chgOpts(o){
   const p = chgE.properties, grp = K.gruppen(K.importData()), g = grp.find(x=>x.id === p.gruppe);
   o.innerHTML = `<div class="eyebrow"><span>Änderung · ${esc((p.datum||"").split("-").reverse().join("."))}</span></div>
@@ -1486,7 +1494,7 @@ function gewinnName(f){
 function updateGruppen(){
   const d = K.importData(); if(!d) return null;
   K.ensureCids(d);
-  const alle = K.changes(d), nachCid = new Map(alle.map(f=>[f.properties.cid, f])), vergeben = new Set(), gruppen = [];
+  const alle = K.gewinne(d), nachCid = new Map(alle.map(f=>[f.properties.cid, f])), vergeben = new Set(), gruppen = [];
   staende.forEach(st=>{ const fs = (st.cids || []).map(c=>nachCid.get(c)).filter(f=>f && !vergeben.has(f.properties.cid)); fs.forEach(f=>vergeben.add(f.properties.cid));
     gruppen.push({st, key:st.id, titel:updateName(st.datum), notiz:st.titel || "", wann:new Date(st.datum).toLocaleString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}), fs}); });
   gruppen.reverse();

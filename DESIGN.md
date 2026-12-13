@@ -32,9 +32,9 @@ Neue Seiten und Änderungen halten sich an diese Werte. Steht ein Wert hier nich
 | Russland – Leuchten | `#ff3550` | Akzente in der Oberfläche: Punkte, Nummern, Glüh-Effekte |
 | Ukraine – Karte | `#2f7fe0` | Gebiete, Änderungen auf Karten und in Videos |
 | Ukraine – Leuchten | `#4aa3ff` | Akzente in der Oberfläche |
-| Grauzone | keine Farbe | keine Fläche: die ungefärbte Lücke zwischen Blau (ukrainisch) und Rot (russisch); Lagedaten enden genau an der Staatsgrenze (`tools/russland.sh`) |
+| Grauzone | keine Farbe | keine Fläche: die ungefärbte Lücke zwischen Blau (ukrainisch) und Rot (russisch); Lagedaten und Russland enden an derselben Grenze (Landgrenze aus OpenStreetMap, `tools/russland.sh`), ohne Lücke und ohne Überlappung; nicht in der Bild-Legende |
 | Neue Grauzone (Änderung) | `#d6d6d6` | Frontänderung, nach der ein Gebiet umkämpft ist |
-| Von Russland geräumt | `#ffffff` gestrichelt | keine Füllung, nur gestrichelter Rand |
+| Front zurückgenommen | `#ffffff` gestrichelt | keine Füllung, nur gestrichelter Rand; kein Gewinn, steht in keiner Liste, keinem Update und keiner Legende, nur im Editor verwaltbar |
 | Hauptknopf | `#ffffff` auf Schwarz, Schrift `#09090a` | die wichtigste Aktion pro Menü |
 | Warnung | `#ffb800` | Beta-Hinweis, Warnungen |
 | Fehler / Löschen | `#ff5a6e` | Löschen-Knöpfe, Fehlermeldungen |

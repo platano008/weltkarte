@@ -19,16 +19,16 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612132146">
-<link rel="stylesheet" href="bogen.css?v=202612132146">
+<link rel="stylesheet" href="style.css?v=202612132209">
+<link rel="stylesheet" href="bogen.css?v=202612132209">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612132146"></script>
-<script defer src="bogen.js?v=202612132146"></script>
-<script defer src="sicht.js?v=202612132146"></script>
-<script defer src="fz-bild.js?v=202612132146"></script>
-<script defer src="werkzeuge.js?v=202612132146"></script>
-<script defer src="beta.js?v=202612132146"></script>
+<script defer src="karte.js?v=202612132209"></script>
+<script defer src="bogen.js?v=202612132209"></script>
+<script defer src="sicht.js?v=202612132209"></script>
+<script defer src="fz-bild.js?v=202612132209"></script>
+<script defer src="werkzeuge.js?v=202612132209"></script>
+<script defer src="beta.js?v=202612132209"></script>
 <style>
 .item.chg .ic{width:22px}
 .item .fl{display:block;width:16px;height:16px;border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
@@ -307,7 +307,7 @@ body.d-ebenen .ebenen{display:flex}
 .wz-lbl.ring b{font-size:11px}
 .wz-lbl.ring.fahr{border-style:dashed}
 </style>
-<script src="lang.js?v=202612132146" defer></script>
+<script src="lang.js?v=202612132209" defer></script>
 </head>
 <body>
 <div id="map"></div>
@@ -542,7 +542,7 @@ function itemHTML(f){ const p = f.properties, r = CCOL[p.richtung] ? p.richtung 
   return `<button class="item chg ${r}${chgSel===p.cid?" sel":""}" data-cid="${esc(p.cid)}"><span class="ic"><i class="fl ${r}" aria-hidden="true"></i></span><span><b>${esc(chgTitle(p))}</b><span class="c">${esc(sub)}</span></span><span class="km">${nfA.format(K.changeArea(f))} km²</span></button>`; }
 function renderList(){
   const d = K.importData(); if(d && K.ensureCids(d)) K.refreshImport(map);
-  const all = K.changes(d).filter(f=>!f.properties.alt).sort((a,b)=>(b.properties.datum||"").localeCompare(a.properties.datum||""));
+  const all = K.gewinne(d).filter(f=>!f.properties.alt).sort((a,b)=>(b.properties.datum||"").localeCompare(a.properties.datum||""));
   const html = all.slice(0, LISTE_MAX).map(itemHTML).join("");
   $("list").innerHTML = html ? html + '<a class="k-alle" href="gewinne.html">Alle Gewinne anzeigen</a>'
     : '<div class="empty">In diesem Stand gibt es noch keine eingetragenen Veränderungen.</div>';
@@ -556,7 +556,7 @@ const isoTag = d=>`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0"
 const sprache = ()=>document.documentElement.lang === "en" ? "en-GB" : "de-DE";
 const bewegungen = n=>n === 1 ? "1 Bewegung" : n + " Bewegungen";
 function kTage(){ const m = new Map();
-  K.changes().filter(f=>!f.properties.alt && f.properties.datum).forEach(f=>{ const k = f.properties.datum.slice(0, 10); if(!m.has(k)) m.set(k, []); m.get(k).push(f); });
+  K.gewinne().filter(f=>!f.properties.alt && f.properties.datum).forEach(f=>{ const k = f.properties.datum.slice(0, 10); if(!m.has(k)) m.set(k, []); m.get(k).push(f); });
   return m; }
 function kalender(){
   const T = kTage(), el = $("kal");
@@ -629,6 +629,7 @@ function flyChg(f){
 function highlight(){
   if(map.getLayer && map.getLayer("lage-sel")) map.setFilter("lage-sel",["==",["get","id"], sel && sel.typ!=="symbol" ? sel.id : "__none"]);
   markers.forEach(m=>m.getElement().classList.toggle("sel", !!sel && sel.id===m._id));
+  if(map._natoPruefen) map._natoPruefen();
 }
 function center(el){
   const c = el.typ==="symbol" ? [el.koordinaten] : el.koordinaten;
@@ -749,6 +750,6 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sel) select(nul
 })();
 });
 </script>
-<script src="zaehler.js?v=202612132146" defer></script>
+<script src="zaehler.js?v=202612132209" defer></script>
 </body>
 </html>

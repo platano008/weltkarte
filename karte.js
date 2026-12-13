@@ -530,8 +530,16 @@ const DATA_LAYERS = p => [p+"-area-fill",p+"-area-line",p+"-casing",p+"-line",p+
 const IMPORT_URL = "import/lage.geojson";
 let importData = null, importPromise = null;
 const importHidden = new Set();
+/* Flächen nach ihrer Farbe einordnen: blau (auch die alte "Gray zone") = ukrainisch, sonst russisch.
+   So erkennt das Front-Werkzeug auch ältere Entwürfe richtig. */
+function ordneFlaechen(d){
+  (d && d.features || []).forEach(f=>{ const p = f.properties; if(!p || p.art !== "flaeche" || p.ebene === "base") return;
+    if(p.fuellung === "#0070c0" || p.ebene === "ukraine-terr" || p.ebene === "gray-zone") Object.assign(p, {ebene:"ukraine-terr", fuellung:"#0070c0", linie:"#0070c0"});
+    else p.ebene = "russian-terr"; });
+  return d;
+}
 function loadImport(){
-  if(!importPromise) importPromise = fetch(IMPORT_URL, {cache:"no-cache"}).then(r=>r.ok ? r.json() : null).catch(()=>null).then(d=>importData = d);
+  if(!importPromise) importPromise = fetch(IMPORT_URL, {cache:"no-cache"}).then(r=>r.ok ? r.json() : null).catch(()=>null).then(d=>importData = ordneFlaechen(d));
   return importPromise;
 }
 /* NATO-Symbol als Kartenbild, Ankerpunkt in der Bildmitte */
@@ -604,11 +612,11 @@ function standSummary(lage, prev){
 /* "veraltet" (alt:true) heißt: Änderung wird nicht mehr hervorgehoben, sondern wie das übrige Gebiet gezeigt */
 const istNeu = p=>!!p && !p.alt && (p.datum||"") >= changeCutoff();
 const isRecentChange = ()=>["all",["==",["get","art"],"aenderung"],["!=",["coalesce",["get","alt"],false],true],[">=",["coalesce",["get","datum"],""],changeCutoff()]];
-/* "frei": Russland hat ein Gebiet geräumt, ohne dass es ukrainisch ist. Keine Füllung, nur gestrichelter Rand */
+/* "frei": Front zurückgenommen, das Gebiet gehört keiner Seite. Keine Füllung, kein Name, nur gestrichelter Rand */
 const FREI = ["==",["get","richtung"],"frei"], recentLine = ()=>["all", isRecentChange(), ["!", FREI]], recentDash = ()=>["all", isRecentChange(), FREI];
 function applyImportFilters(map){
   const base = {"imp-fill":["==",["get","art"],"flaeche"], "imp-line":["in",["get","art"],["literal",["flaeche","linie"]]],
-    "imp-change-fill":isRecentChange(), "imp-change-line":recentLine(), "imp-change-dash":recentDash(), "imp-change-label":isRecentChange(),
+    "imp-change-fill":recentLine(), "imp-change-line":recentLine(), "imp-change-dash":recentDash(), "imp-change-label":recentLine(),
     "imp-sym":["all",["==",["get","art"],"symbol"],["!=",["get","ebene"],"units-lower"]], "imp-sym-small":["all",["==",["get","art"],"symbol"],["==",["get","ebene"],"units-lower"]]};
   for(const id of IMP_LAYERS) if(map.getLayer(id)) map.setFilter(id, importFilter(base[id], id));
 }
@@ -636,10 +644,10 @@ function addImportLayers(map){
   map.addLayer({id:"imp-fill", type:"fill", source:"imp", filter:["==",["get","art"],"flaeche"], paint:{"fill-color":["case",ukr,UA_BLAU,["get","fuellung"]], "fill-opacity":["case",["any",ukr,["==",["get","ebene"],"russian-terr"]],0.32,["min",["get","deckkraft"],0.18]]}}, before);
   map.addLayer({id:"imp-line", type:"line", source:"imp", filter:["in",["get","art"],["literal",["flaeche","linie"]]], paint:{"line-color":["case",ukr,UA_BLAU,["get","linie"]], "line-width":["interpolate",["linear"],["zoom"],4,0.8,10,2]}}, before);
   const chCol = ["match",["get","richtung"],"ru",CHANGE_COL.ru,"ua",CHANGE_COL.ua,"frei",CHANGE_COL.frei,CHANGE_COL.grau];
-  map.addLayer({id:"imp-change-fill", type:"fill", source:"imp", filter:isRecentChange(), paint:{"fill-color":chCol, "fill-opacity":["case",FREI,0,0.3]}}, before);
+  map.addLayer({id:"imp-change-fill", type:"fill", source:"imp", filter:recentLine(), paint:{"fill-color":chCol, "fill-opacity":0.3}}, before);
   map.addLayer({id:"imp-change-line", type:"line", source:"imp", filter:recentLine(), layout:{"line-join":"round"}, paint:{"line-color":chCol, "line-width":["interpolate",["linear"],["zoom"],5,1.5,10,3]}}, before);
   map.addLayer({id:"imp-change-dash", type:"line", source:"imp", filter:recentDash(), layout:{"line-join":"round"}, paint:{"line-color":CHANGE_COL.frei, "line-width":["interpolate",["linear"],["zoom"],5,1.2,10,2.2], "line-dasharray":[2,1.6]}}, before);
-  map.addLayer({id:"imp-change-label", type:"symbol", source:"imp", minzoom:8, filter:isRecentChange(), layout:{"text-field":["case",["==",["get","nameAuto"],true],"",["coalesce",["get","name"],""]], "text-font":font, "text-size":11, "symbol-placement":"point"},
+  map.addLayer({id:"imp-change-label", type:"symbol", source:"imp", minzoom:8, filter:recentLine(), layout:{"text-field":["case",["==",["get","nameAuto"],true],"",["coalesce",["get","name"],""]], "text-font":font, "text-size":11, "symbol-placement":"point"},
     paint:{"text-color":"#ffffff","text-halo-color":"rgba(0,0,0,0.9)","text-halo-width":1.5}}, before);
   const sym = (id, minzoom, size)=>({id, type:"symbol", source:"imp", minzoom, layout:{
       "icon-image":["concat","imp-",["get","sidc"]], "icon-size":["interpolate",["linear"],["zoom"], ...SYM_ZOOM.flatMap(([z, f])=>[z, size*f])],
@@ -664,12 +672,10 @@ function importLegend(project, inView){
   const haupt = (arr, key)=>{ const n = {}; arr.forEach(f=>{ const v = f.properties[key]; if(v) n[v] = (n[v]||0) + 1; }); return (Object.entries(n).sort((a,b)=>b[1]-a[1])[0] || [])[0]; };
   const out = [], ua = teil("ua"), ru = teil("ru").filter(f=>f.properties.art === "flaeche");
   if(ua.length) out.push({kind:"flaeche", color:"#0070c0", line:"#0070c0", alpha:.32, label:"Ukrainisch kontrolliert"});
-  /* Grauzone ist keine Fläche, sondern die ungefärbte Lücke zwischen Blau und Rot */
-  if(ua.length && ru.length) out.push({kind:"flaeche", color:"#000", line:"rgba(255,255,255,.35)", alpha:0, label:"Grauzone"});
   if(ru.length) out.push({kind:"flaeche", color:haupt(ru, "fuellung") || "#ff7676", line:haupt(ru, "linie") || "#ff3b3b", alpha:.32, label:"Russisch kontrolliert"});
   const cut = changeCutoff(), neu = teil("aenderungen").filter(f=>!f.properties.alt && (f.properties.datum||"") >= cut);
-  const lab = {ru:"Neu russisch kontrolliert", ua:"Neu ukrainisch kontrolliert", grau:"Neu Grauzone", frei:"Von Russland geräumt"};
-  for(const k of ["ru","ua","grau","frei"]) if(neu.some(f=>f.properties.richtung===k)) out.push({kind:"flaeche", color:CHANGE_COL[k], line:CHANGE_COL[k], alpha:k === "frei" ? 0 : .3, dash:k === "frei", label:lab[k]});
+  const lab = {ru:"Neu russisch kontrolliert", ua:"Neu ukrainisch kontrolliert"};
+  for(const k of ["ru","ua"]) if(neu.some(f=>f.properties.richtung===k)) out.push({kind:"flaeche", color:CHANGE_COL[k], line:CHANGE_COL[k], alpha:.3, label:lab[k]});
   [["units","Großverbände"],["units-lower","Verbände"],["base","Stützpunkte"]].forEach(([k, label])=>{ const sy = teil(k).filter(f=>f.properties.art === "symbol");
     if(sy.length) out.push({kind:"symbol", el:{typ:"symbol", sidc:sy[0].properties.sidc}, label}); });
   return out;
@@ -752,9 +758,8 @@ function applyFrontEdit(f, iA, iB, pts, meta){
   const before = f.geometry.coordinates;
   f.geometry.coordinates = [close(r.newRing)].concat(before.slice(1));
   const ebene = f.properties.ebene;
-  const gainSide = ebene==="ukraine-terr" ? "ua" : ebene==="gray-zone" ? "grau" : "ru";
-  const lossSide = ebene==="ukraine-terr" ? "ru" : ebene==="gray-zone" ? "grau" : "frei";
-  const props = {art:"aenderung", ebene:"aenderungen", richtung: r.grew ? gainSide : lossSide, datum: meta.datum, von: ebene,
+  /* größer = Gewinn dieser Seite; kleiner = Front zurückgenommen ("frei"): nur gestrichelt, kein Gewinn, in keiner Liste */
+  const props = {art:"aenderung", ebene:"aenderungen", richtung: r.grew ? (ebene==="ukraine-terr" ? "ua" : "ru") : "frei", datum: meta.datum, von: ebene,
     cid: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2,6)};
   if(meta.name) props.name = meta.name;
   if(meta.direktion) props.direktion = meta.direktion;
@@ -773,8 +778,10 @@ function undoFrontEdit(u){
   const i = importData.features.indexOf(u.change); if(i>=0) importData.features.splice(i,1);
 }
 /* Änderungen (Frontgewinne) mit Name, Richtung und Gruppe */
-const SEITE = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grauzone", frei:"Von Russland geräumt"};
+const SEITE = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grauzone", frei:"Front zurückgenommen"};
 function changes(d){ d = d || importData; return d && d.features ? d.features.filter(f=>f.properties && f.properties.art==="aenderung" && f.geometry) : []; }
+/* Gewinne: alle Änderungen außer zurückgenommenen Fronten (die bleiben nur als gestrichelte Linie und im Editor verwaltbar) */
+function gewinne(d){ return changes(d).filter(f=>f.properties.richtung !== "frei"); }
 function gruppen(d){ d = d || importData; if(!d) return []; d.meta = d.meta || {}; return d.meta.gruppen || (d.meta.gruppen = []); }
 /* ältere Änderungen ohne Kennung bekommen eine feste, aus dem Inhalt abgeleitete Kennung */
 function ensureCids(d){ let n = 0; changes(d).forEach(f=>{ if(f.properties.cid) return;
@@ -786,7 +793,7 @@ function changeArea(f){ const g = f.geometry; const polys = g.type==="Polygon" ?
 function changeBounds(f){ let a = [180,90,-180,-90]; const g = f.geometry, polys = g.type==="Polygon" ? [g.coordinates] : g.coordinates;
   polys.forEach(p=>p[0].forEach(([x,y])=>{ a = [Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]; })); return [[a[0],a[1]],[a[2],a[3]]]; }
 function setImportData(map, d){
-  importData = d; importPromise = Promise.resolve(d);
+  importData = ordneFlaechen(d); importPromise = Promise.resolve(d);
   if(!map) return;
   const src = map.getSource && map.getSource("imp");
   if(src) src.setData(d); else if(map.isReady && map.isReady()){ try{ addImportLayers(map); }catch(e){ console.warn("Lagedaten:", e); } }
@@ -868,10 +875,23 @@ function createMap(opts){
 /* Symbolgröße nach Zoom: weit draußen klein, nah dran normal (eigene Symbole und Lagedaten gleich) */
 const SYM_ZOOM = [[4,.14],[6,.24],[8,.41],[10,.57],[12,.74]];      /* gleiche Kurve wie die Truppenzeichen der Lagedaten (icon-size) */
 function markerScale(z){ const S = SYM_ZOOM; if(z <= S[0][0]) return S[0][1]*26/30; for(let i=1;i<S.length;i++) if(z <= S[i][0]){ const [z0,a] = S[i-1], [z1,b] = S[i]; return (a + (b-a)*(z-z0)/(z1-z0))*26/30; } return S[S.length-1][1]*26/30; }
+/* Überlappende Zeichen ausblenden: der Reihe nach (wichtigste zuerst) behalten, was frei liegt.
+   items: {x, y, w, h} in Pixeln (links oben, Größe); liefert, welche sichtbar bleiben */
+function freiLiegend(items){
+  const frei = [];
+  return items.map(b=>{ const e = Math.min(b.w, b.h)*.12, q = {x:b.x+e, y:b.y+e, r:b.x+b.w-e, u:b.y+b.h-e};
+    if(frei.some(o=>q.x < o.r && q.r > o.x && q.y < o.u && q.u > o.y)) return false; frei.push(q); return true; });
+}
+const natoReihe = (a, b)=>(b.sel - a.sel) || (b.el.datum||"").localeCompare(a.el.datum||"");
 function hookMarkerZoom(map){
-  if(map._nzHook) return; map._nzHook = true;
-  const f = ()=>{ try{ map.getContainer().style.setProperty("--nz", markerScale(map.getZoom()).toFixed(3)); }catch(e){} };
-  map.on("zoom", f); f();
+  if(map._nzHook) return; map._nzHook = true; map._natos = new Set();
+  let lauf = 0;
+  const f = ()=>{ lauf = 0; try{ const nz = markerScale(map.getZoom()); map.getContainer().style.setProperty("--nz", nz.toFixed(3));
+    const liste = [...map._natos].filter(n=>n.m._map === map || !map._natos.delete(n)).map(n=>Object.assign(n, {sel: +n.div.classList.contains("sel")})).sort(natoReihe);
+    const sicht = freiLiegend(liste.map(n=>{ const p = map.project(n.m.getLngLat()); return {x:p.x - n.r.ax*nz, y:p.y - n.r.ay*nz, w:n.r.w*nz, h:n.r.h*nz}; }));
+    liste.forEach((n, i)=>{ n.div.style.visibility = sicht[i] ? "" : "hidden"; }); }catch(e){} };
+  map._natoPruefen = ()=>{ if(!lauf) lauf = requestAnimationFrame(f); };
+  map.on("move", map._natoPruefen); f();
 }
 function symbolMarker(map, el, o){
   o = o||{};
@@ -885,6 +905,7 @@ function symbolMarker(map, el, o){
   const m = new maplibregl.Marker({element:div, anchor:"top-left", offset:[-r.ax,-r.ay], draggable:!!o.draggable})
     .setLngLat(el.koordinaten).addTo(map);
   div.addEventListener("click", ev=>{ ev.stopPropagation(); o.onClick && o.onClick(el); });
+  map._natos.add({m, div, r, el}); map._natoPruefen();
   if(o.onDragEnd) m.on("dragend", ()=>{ const ll = m.getLngLat(); o.onDragEnd(el, [+ll.lng.toFixed(5), +ll.lat.toFixed(5)]); });
   return m;
 }
@@ -893,7 +914,7 @@ function symbolMarker(map, el, o){
 function introRings(map, els){
   const go = ()=>{
     const ab = changeCutoff(), pts = [];
-    if(importData) changes(importData).filter(f=>!f.properties.alt && (f.properties.datum||"") >= ab).forEach(f=>{
+    if(importData) gewinne(importData).filter(f=>!f.properties.alt && (f.properties.datum||"") >= ab).forEach(f=>{
       const g = f.geometry, r = g.type === "Polygon" ? g.coordinates[0] : g.coordinates[0][0]; let x = 0, y = 0; r.forEach(q=>{ x += q[0]; y += q[1]; });
       pts.push({type:"Feature", properties:{c: CHANGE_COL[f.properties.richtung] || CHANGE_COL.ru}, geometry:{type:"Point", coordinates:[x/r.length, y/r.length]}}); });
     (els || []).filter(el=>el.typ === "symbol" && (el.datum||"") >= ab).forEach(el=>pts.push({type:"Feature", properties:{c:"#ffffff"}, geometry:{type:"Point", coordinates:el.koordinaten}}));
@@ -1014,8 +1035,8 @@ function wrapText(g, text, maxW, maxLines){
   return lines;
 }
 /* Legende auf Englisch: feste Wörter und Teile der Symbolbeschreibung (eigene Namen bleiben, wie sie sind) */
-const EN = {"Ukrainisch kontrolliert":"Ukrainian-held", "Grauzone":"Gray zone", "Russisch kontrolliert":"Russian-held", "Neu russisch kontrolliert":"New Russian gains",
-  "Neu ukrainisch kontrolliert":"New Ukrainian gains", "Neu Grauzone":"New gray zone", "Von Russland geräumt":"Abandoned by Russia", "Großverbände":"Formations", "Verbände":"Units",
+const EN = {"Ukrainisch kontrolliert":"Ukrainian-held", "Russisch kontrolliert":"Russian-held", "Neu russisch kontrolliert":"New Russian gains",
+  "Neu ukrainisch kontrolliert":"New Ukrainian gains", "Großverbände":"Formations", "Verbände":"Units",
   "Stützpunkte":"Bases", "Linie":"Line", "Bewegung":"Movement", "Gebiet":"Area", "Freund":"Friendly", "Feind":"Enemy", "Neutral":"Neutral", "Unbekannt":"Unknown",
   "Infanterie":"Infantry", "Mechanisierte Infanterie":"Mechanized infantry", "Motorisierte Infanterie":"Motorized infantry", "Panzer":"Armor", "Artillerie":"Artillery",
   "Raketenartillerie":"Rocket artillery", "Luftverteidigung":"Air defense", "Aufklärung":"Reconnaissance", "Pioniere":"Engineers", "Drohnen (UAV)":"Drones (UAV)",
@@ -1068,7 +1089,7 @@ function videoMime(){
   for(const t of ["video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"]) if(MediaRecorder.isTypeSupported(t)) return t;
   return null;
 }
-function weekChanges(von, bis, d){ return changes(d).filter(f=>{ const x = f.properties.datum||""; return x >= von && x <= bis; })
+function weekChanges(von, bis, d){ return gewinne(d).filter(f=>{ const x = f.properties.datum||""; return x >= von && x <= bis; })
   .sort((a,b)=>(a.properties.datum||"").localeCompare(b.properties.datum||"")); }
 /* Teilstück einer Linie (für wachsende Pfeile), Länge in "lng·cos(lat), lat" gemessen */
 function cutLine(coords, f, planar){
@@ -1176,7 +1197,7 @@ function unmerc(x, y, z){ const s = 512*Math.pow(2, z); return [x/s*360 - 180, M
 async function exportWeekVideo(map, o){
   /* entweder die Änderungen eines Updates (cids) oder alle in einem Zeitraum */
   const nur = o.cids && new Set(o.cids);
-  const list = nur ? changes().filter(f=>nur.has(f.properties.cid)).sort((a,b)=>(a.properties.datum||"").localeCompare(b.properties.datum||"")) : weekChanges(o.von, o.bis);
+  const list = nur ? gewinne().filter(f=>nur.has(f.properties.cid)).sort((a,b)=>(a.properties.datum||"").localeCompare(b.properties.datum||"")) : weekChanges(o.von, o.bis);
   if(!list.length) throw Object.assign(new Error("leer"), {code:"empty"});
   const [W,H] = VIDEO_SIZES["16:9"], portrait = false, u = Math.min(W,H)/1080, FPS = 30;
   const codec = await avcCodec(W, H);
@@ -1989,9 +2010,11 @@ async function exportImage(map, o){
       drawLineal();
     };
     g.save(); g.beginPath(); g.rect(M.x, M.y, M.w, M.h); g.clip();
-    for(const el of shown.filter(e=>e.typ==="symbol")){
-      /* so groß wie auf der Karte bei diesem Zoom: von weit weg kleiner */
-      const p = main.m.project(el.koordinaten), s = await symbolImg(el, 60), k = sx*(cssW/fw)*markerScale(map.getZoom())/2;
+    /* wie auf der Karte: so groß wie bei diesem Zoom, überlappende Zeichen fallen weg */
+    const nz = markerScale(map.getZoom())*(cssW/fw), zeichen = shown.filter(e=>e.typ==="symbol").map(el=>({el, sel:0, r:symbolSVG(el, 30)})).sort(natoReihe);
+    const frei = freiLiegend(zeichen.map(({el, r})=>{ const p = main.m.project(el.koordinaten); return {x:p.x - r.ax*nz, y:p.y - r.ay*nz, w:r.w*nz, h:r.h*nz}; }));
+    for(const el of zeichen.filter((z, i)=>frei[i]).map(z=>z.el)){
+      const p = main.m.project(el.koordinaten), s = await symbolImg(el, 60), k = sx*nz/2;
       if(!s) continue;
       g.save(); g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 3*sx; g.shadowOffsetY = 1*sx;
       g.drawImage(s.img, M.x + p.x*sx - s.r.ax*k, M.y + p.y*sx - s.r.ay*k, s.r.w*k, s.r.h*k); g.restore();
@@ -2067,6 +2090,6 @@ async function exportImage(map, o){
 function emptyData(){ return {version:1, aktualisiert:null, elemente:[]}; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-window.Karte = {impTeil, istNeu, changeCutoff, snapInsert, introRings, markerScale, BILDER, medienHTML, exportWeekVideo, exportGainVideo, weekChanges, videoMime, canVideo, setRefDate, standSummary, SEITE, changes, gruppen, ensureCids, changeArea, changeBounds, STYLES, START, SIDES, UNITS, ECHELONS, sidcOf, symbolSVG, describe, lineKm, areaKm2, toFeatures,
+window.Karte = {impTeil, istNeu, changeCutoff, snapInsert, introRings, markerScale, BILDER, medienHTML, exportWeekVideo, exportGainVideo, weekChanges, videoMime, canVideo, setRefDate, standSummary, SEITE, changes, gewinne, gruppen, ensureCids, changeArea, changeBounds, STYLES, START, SIDES, UNITS, ECHELONS, sidcOf, symbolSVG, describe, lineKm, areaKm2, toFeatures,
   addDataLayers, DATA_LAYERS, createMap, symbolMarker, emptyData, esc, applyTheme, exportImage, exportLayout, farbe, loadImport, replaceFront, nearestEdge, applyFrontEdit, undoFrontEdit, setImportData, refreshImport, importData: ()=>importData, importMeta: ()=>importData && importData.meta};
 })();
