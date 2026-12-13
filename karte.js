@@ -1886,8 +1886,12 @@ async function exportImage(map, o){
   const cssW = Math.round(L.map.w/2), cssH = Math.round(L.map.h/2);
   const zoom = map.getZoom() + Math.log2(cssW / fw), bearing = map.getBearing(), pitch = map.getPitch();
 
+  /* Wahlweise ohne Orts-, Straßen- und Gewässernamen (nur Ländernamen) und/oder nur die Fronten: Blau ukrainisch, Rot russisch */
+  const nurNamen = m=>{ if(o.orte !== false) return; m.getStyle().layers.forEach(l=>{ if(l.type === "symbol" && !/^(imp|lage|ru)[-_]/.test(l.id) && !/countr|continent/i.test(l.id + " " + (l["source-layer"]||"")))
+    m.setLayoutProperty(l.id, "visibility", "none"); }); };
+  const nurFront = m=>{ if(!o.nurFront) return; m.getStyle().layers.forEach(l=>{ if(/^(imp-sym|imp-change|lage-)/.test(l.id)) m.setLayoutProperty(l.id, "visibility", "none"); }); };
   const main = offMap({w:cssW, h:cssH, map:{style:map.getStyle(), center:c, zoom, bearing, pitch},
-    onLoad: m=>{ try{ if(m.getLayer("lage-sel")) m.setFilter("lage-sel",["==",["get","id"],"__none"]); }catch(e){} }});
+    onLoad: m=>{ try{ if(m.getLayer("lage-sel")) m.setFilter("lage-sel",["==",["get","id"],"__none"]); nurNamen(m); nurFront(m); }catch(e){} }});
   /* Übersichtskarte */
   const sideInner = L.overlay ? {w:(L.portrait?320:270)*u, h:(L.portrait?320:270)*u*0.64}
     : L.portrait ? {w: L.side.w*0.38, h: L.side.h - 40*u} : {w: L.side.w - 40*u, h: (L.side.w - 40*u)*0.62};
@@ -1897,6 +1901,7 @@ async function exportImage(map, o){
   const useDark = true;
   const inset = o.overview===false ? null : offMap({w:iw, h:ih, map:Object.assign({style: useDark ? darkStyle() : map.getStyle()}, insetMap),
     onLoad: m=>{
+      try{ nurNamen(m); }catch(e){}
       if(!importData) return;
       const isRed = c=>{ const v = parseInt(String(c||"").slice(1),16); if(isNaN(v)) return false; const r=v>>16&255, b=v&255; return r > b + 40; };
       const cut = changeCutoff();
@@ -1925,8 +1930,8 @@ async function exportImage(map, o){
     g.drawImage(src, M.x, M.y, M.w, M.h);
     const sx = M.w / cssW;
     const inView = ll=>{ const p = main.m.project(ll); return p.x >= -20 && p.y >= -20 && p.x <= cssW+20 && p.y <= cssH+20; };
-    const shown = (o.elements||[]).filter(el=> el.typ==="symbol" ? inView(el.koordinaten) : (el.koordinaten||[]).some(inView));
-    const impLegend = importLegend(null, inView);
+    const shown = (o.nurFront ? [] : o.elements||[]).filter(el=> el.typ==="symbol" ? inView(el.koordinaten) : (el.koordinaten||[]).some(inView));
+    const impLegend = importLegend(null, inView).filter(it=>!o.nurFront || it.label === "Ukrainisch kontrolliert" || it.label === "Russisch kontrolliert");
 
     /* Inset-Rahmen zeichnen (für beide Aufbauten) */
     const drawInsetMark = (IX, IY, IW, IH)=>{
@@ -1954,13 +1959,13 @@ async function exportImage(map, o){
       const k = document.createElement("canvas"); k.width = Math.max(1, Math.round(w)); k.height = Math.max(1, Math.round(h));
       k.getContext("2d").drawImage(out, x, y, w, h, 0, 0, w, h);
       g.save(); g.beginPath(); g.roundRect(x, y, w, h, r); g.clip();
-      g.filter = `blur(${10*u}px)`; g.drawImage(k, x - 20*u, y - 20*u, w + 40*u, h + 40*u); g.filter = "none";
-      g.fillStyle = "rgba(14,15,18,0.58)"; g.fillRect(x, y, w, h); g.restore();
-      g.save(); g.shadowColor = "rgba(0,0,0,0.5)"; g.shadowBlur = 24*u; g.strokeStyle = "rgba(255,255,255,0.16)"; g.lineWidth = 1.5*u;
+      g.filter = `blur(${7*u}px) saturate(1.2)`; g.drawImage(k, x - 20*u, y - 20*u, w + 40*u, h + 40*u); g.filter = "none";
+      g.fillStyle = "rgba(14,15,18,0.3)"; g.fillRect(x, y, w, h); g.restore();
+      g.save(); g.shadowColor = "rgba(0,0,0,0.35)"; g.shadowBlur = 18*u; g.strokeStyle = "rgba(255,255,255,0.22)"; g.lineWidth = 1.5*u;
       g.beginPath(); g.roundRect(x, y, w, h, r); g.stroke(); g.restore(); };
     /* Übersichtskarte im Glaskasten */
     const drawInset = (IX, IY, IW, IH)=>{ const pd = 8*u; glas(IX - pd, IY - pd, IW + 2*pd, IH + 2*pd, 16*u);
-      g.save(); g.beginPath(); g.roundRect(IX, IY, IW, IH, 10*u); g.clip(); g.drawImage(inset.m.getCanvas(), IX, IY, IW, IH); g.restore(); drawInsetMark(IX, IY, IW, IH); };
+      g.save(); g.beginPath(); g.roundRect(IX, IY, IW, IH, 10*u); g.clip(); g.globalAlpha = .68; g.drawImage(inset.m.getCanvas(), IX, IY, IW, IH); g.restore(); drawInsetMark(IX, IY, IW, IH); };   /* durchscheinend wie der Kasten */
     /* Legende im Glaskasten, unten rechts bündig mit der Übersichtskarte */
     const drawLegend = async (rechts, unten, maxH)=>{
       const list = legendeListe(Math.max(1, Math.floor((maxH - 28*u) / (21*u)))); if(!list.length) return;
@@ -2023,15 +2028,19 @@ async function exportImage(map, o){
     /* Maßstab */
     const mpp = 40075016.686*Math.cos(c.lat*Math.PI/180)/(512*Math.pow(2,zoom)) / sx;
     if(!L.overlay) drawLineal();
-    if(Math.abs(bearing) > 0.5){
-      const nx = M.x + M.w - (L.overlay ? 50 : 30)*u, ny = M.y + (L.overlay ? 90 : 30)*u;
-      g.save(); g.translate(nx, ny); g.rotate(-bearing*Math.PI/180);
-      g.fillStyle = "rgba(0,0,0,0.85)"; g.fillRect(-18*u,-18*u,36*u,36*u);
-      g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(0,-12*u); g.lineTo(7*u,7*u); g.lineTo(0,2*u); g.lineTo(-7*u,7*u); g.closePath(); g.fill(); g.restore();
-    }
     g.restore();
-    if(L.overlay){ await drawOverlay(); }
+    /* Nordpfeil nur, wenn die Karte gedreht ist: runder Glasknopf wie auf der Karte, Nadel rot nach Norden, darüber ein N */
+    const nordpfeil = ()=>{ if(Math.abs(bearing) <= 0.5) return;
+      const R = 22*u, nx = M.x + M.w - (L.overlay ? 34 : 18)*u - R, ny = M.y + (L.overlay ? 64 : 18)*u + R;
+      glas(nx - R, ny - R, 2*R, 2*R, R);
+      g.save(); g.translate(nx, ny); g.rotate(-bearing*Math.PI/180);
+      const nadel = (dir, farbe)=>{ g.fillStyle = farbe; g.beginPath(); g.moveTo(0, dir*14*u); g.lineTo(5*u, 0); g.lineTo(-5*u, 0); g.closePath(); g.fill(); };
+      nadel(-1, "#ff3550"); nadel(1, "rgba(255,255,255,0.85)");
+      g.fillStyle = "#ffffff"; g.font = `700 ${9*u}px "Plyus Sans", Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "bottom"; g.fillText("N", 0, -14.5*u);
+      g.textAlign = "left"; g.restore(); };
+    if(L.overlay){ await drawOverlay(); nordpfeil(); }
     else {
+    nordpfeil();
     g.strokeStyle = "#3a3e45"; g.lineWidth = 1.5*u; g.strokeRect(M.x, M.y, M.w, M.h);
 
     /* Seitenleiste */

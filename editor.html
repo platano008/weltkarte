@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612132239">
-<link rel="stylesheet" href="verwaltung.css?v=202612132239">
+<link rel="stylesheet" href="style.css?v=202612132253">
+<link rel="stylesheet" href="verwaltung.css?v=202612132253">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612132239"></script>
-<script src="karte.js?v=202612132239"></script>
+<script defer src="glas.js?v=202612132253"></script>
+<script src="karte.js?v=202612132253"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -71,6 +71,13 @@ textarea.f{min-height:64px;resize:vertical}
 .sides{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line-2)}
 .sides button{padding:7px 2px;font-size:12px;font-weight:600;border-right:1px solid var(--line-2);color:var(--muted)}
 .sides button:last-child{border-right:0}
+/* Bild: Schalter als Kacheln (an = weiß) */
+.kacheln{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kachel{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 10px;border-radius:calc(12px * var(--ecke,1));background:#1c1c1f;color:var(--muted);font-size:12px;font-weight:600;text-align:left;line-height:1.2}
+.kachel svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.kachel.on{background:#fff;color:#09090a}
+.kachel .zwei{display:grid;grid-template-columns:1fr 1fr;width:18px;height:18px;flex:none;border-radius:4px;overflow:hidden}
+.kachel .zwei i{background:#2f7fe0}.kachel .zwei i+i{background:#d8344a}
 .sides button.on{color:var(--ink)}
 .swatches{display:flex;gap:6px;flex-wrap:wrap}
 .swatches button{width:28px;height:28px;border:2px solid transparent;outline:1px solid var(--line-2)}
@@ -1017,7 +1024,12 @@ function shotOpts(o){
     ${seg("spr", {de:"Deutsch", en:"English"}, shot.sprache || "de", "Sprache der Legende")}
     <div class="grid2"><input class="f" id="sTitle" value="${esc(shot.title)}" placeholder="Titel" aria-label="Titel" maxlength="60"><input class="f" id="sSub" value="${esc(shot.subtitle)}" placeholder="Datum" aria-label="Datum" maxlength="60"></div>
     <input class="f" id="sCredit" value="${esc(shot.credit)}" placeholder="Logo / Blogname" aria-label="Logo / Blogname" maxlength="40">
-    <div class="row"><label class="check"><input type="checkbox" id="sLeg" ${shot.legend?"checked":""}> Legende</label><label class="check"><input type="checkbox" id="sOv" ${shot.overview!==false?"checked":""}> Übersicht</label></div>
+    <div class="kacheln">${[
+      ["legend", shot.legend !== false, `<svg viewBox="0 0 24 24"><rect x="4" y="5" width="4" height="4" rx="1"/><path d="M11 7h9M11 12h9M11 17h9"/><rect x="4" y="10" width="4" height="4" rx="1"/><rect x="4" y="15" width="4" height="4" rx="1"/></svg>`, "Legende"],
+      ["overview", shot.overview !== false, `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="9" width="5" height="4"/></svg>`, "Kleine Karte"],
+      ["nurFront", !!shot.nurFront, `<span class="zwei"><i></i><i></i></span>`, "Nur Fronten"],
+      ["orte", shot.orte !== false, `<svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>`, "Ortsnamen"]
+    ].map(([k, an, sym, txt])=>`<button class="kachel${an ? " on" : ""}" data-kachel="${k}" aria-pressed="${an}">${sym}${txt}</button>`).join("")}</div>
     <button class="btn volt" id="sGo">Bild erstellen</button>`,
     woche: (()=>{ const u = updateGruppen(), gr = u && u.gruppen.filter(g=>g.fs.length); if(!gr || !gr.length) return `<div class="hint">Noch keine Updates mit Gebietsänderungen.</div>`;
       if(!gr.some(g=>g.key === vid.upd)) vid.upd = gr[0].key;
@@ -1043,8 +1055,8 @@ function shotOpts(o){
     $("sTitle").oninput = e=>{ shot.title=e.target.value; saveShot(); };
     $("sSub").oninput = e=>{ shot.subtitle=e.target.value; saveShot(); };
     $("sCredit").oninput = e=>{ shot.credit=e.target.value; saveShot(); };
-    $("sLeg").onchange = e=>{ shot.legend=e.target.checked; saveShot(); };
-    $("sOv").onchange = e=>{ shot.overview=e.target.checked; saveShot(); };
+    /* Kacheln: Legende, kleine Karte, nur Fronten (Blau/Rot ohne Zeichen), Ortsnamen (aus = nur Ländernamen) */
+    o.querySelectorAll("[data-kachel]").forEach(b=>b.onclick=()=>{ const k = b.dataset.kachel, an = k === "nurFront" ? !!shot[k] : shot[k] !== false; shot[k] = !an; saveShot(); shotOpts(o); });
     $("sGo").onclick = makeShot;
   }
   if(shotTab === "woche" && $("vGo")){
@@ -1108,7 +1120,7 @@ async function makeShot(){
   const mapR = $("map").getBoundingClientRect();
   try{
     const r = await K.exportImage(map, {frame:{x:frameRect.x-mapR.left, y:frameRect.y-mapR.top, w:frameRect.w, h:frameRect.h}, ratio:RATIOS[shot.ratio], quality:shot.scale, layout:shot.layout,
-      title:shot.title.trim(), subtitle:shot.subtitle.trim(), legend:shot.legend, overview:shot.overview!==false, credit:shot.credit.trim(), format:shot.format, sprache:shot.sprache || "de", elements:DATA.elemente});
+      title:shot.title.trim(), subtitle:shot.subtitle.trim(), legend:shot.legend!==false, overview:shot.overview!==false, nurFront:!!shot.nurFront, orte:shot.orte!==false, credit:shot.credit.trim(), format:shot.format, sprache:shot.sprache || "de", elements:DATA.elemente});
     if(shotUrl) URL.revokeObjectURL(shotUrl);
     shotUrl = URL.createObjectURL(r.blob);
     const d = new Date(), stamp = d.toISOString().slice(0,10);
