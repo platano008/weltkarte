@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612132104">
-<link rel="stylesheet" href="verwaltung.css?v=202612132104">
+<link rel="stylesheet" href="style.css?v=202612132124">
+<link rel="stylesheet" href="verwaltung.css?v=202612132124">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612132104"></script>
-<script src="karte.js?v=202612132104"></script>
+<script defer src="glas.js?v=202612132124"></script>
+<script src="karte.js?v=202612132124"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -334,7 +334,7 @@ body:not(.ed-auf) .panel .mehr{display:block}
 <div id="map"></div>
 <a class="mt-logo" id="mtLogo" href="https://www.maptiler.com" target="_blank" rel="noopener"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler logo"></a>
 
-<button class="k-rund k-karte" id="kartenBtn" title="Einstellungen" aria-label="Einstellungen" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+<button class="k-rund k-karte" id="kartenBtn" title="Einstellungen" aria-label="Einstellungen" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M10.3 2.5h3.4l.6 2.7 2 .8 2.3-1.5 2.4 2.4-1.5 2.3.8 2 2.7.6v3.4l-2.7.6-.8 2 1.5 2.3-2.4 2.4-2.3-1.5-2 .8-.6 2.7h-3.4l-.6-2.7-2-.8-2.3 1.5-2.4-2.4 1.5-2.3-.8-2-2.7-.6v-3.4l2.7-.6.8-2-1.5-2.3 2.4-2.4 2.3 1.5 2-.8z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
 <!-- Einstellungen: Kartenansicht, Zoom-Knöpfe und Kompass, Empfindlichkeit -->
 <div class="switches" id="switches" hidden>
   <b class="ein-t">Kartenansicht</b>
@@ -396,7 +396,7 @@ body:not(.ed-auf) .panel .mehr{display:block}
 <div class="pop" id="popLog" hidden><div class="pop-k"><b>Log</b><button class="pop-x" data-zu="popLog" aria-label="Schließen">✕</button></div><div id="logBody"></div></div>
 <div class="pop" id="popSave" hidden><div class="pop-k"><b>Speichern</b><button class="pop-x" data-zu="popSave" aria-label="Schließen">✕</button></div>
   <div class="status" id="status">Lädt …</div>
-  <input class="f" id="standNote" placeholder="Name des Updates" aria-label="Name des Updates" maxlength="70">
+  <input class="f" id="standNote" placeholder="Name (leer = automatisch)" aria-label="Name des Updates" maxlength="70">
   <label class="check"><input type="checkbox" id="standNew" checked> Als neues Update im Verlauf</label>
   <div class="hint" id="standHint"></div>
   <div class="row two"><button class="btn" id="draftSave">Entwurf speichern</button><button class="btn volt" id="save" disabled>Veröffentlichen</button></div>
@@ -704,7 +704,7 @@ async function saveStand(t){
   const ix = ixr.text ? JSON.parse(ixr.text) : {staende:[]};
   const list = ix.staende || (ix.staende = []);
   const neu = $("standNew").checked || !list.length;
-  const now = new Date().toISOString(), note = $("standNote").value.trim();
+  const now = new Date().toISOString(), eigen = $("standNote").value.trim();
   const prev = neu ? list[list.length-1] : list[list.length-2];
   let prevLage = null;
   if(prev){ try{ const r = await ghGetPath(t, prev.datei); prevLage = r.text ? JSON.parse(r.text).lage : null; }catch(e){} }
@@ -714,6 +714,7 @@ async function saveStand(t){
   K.ensureCids(lage);
   const frueher = new Set(list.slice(0, neu ? list.length : list.length - 1).flatMap(x=>x.cids || []));
   const cids = K.changes(lage).map(f=>f.properties.cid).filter(c=>!frueher.has(c));
+  const note = eigen || autoName(K.changes(lage).filter(f=>cids.includes(f.properties.cid)));   /* ohne eigenen Namen: automatisch */
   if(neu){
     const id = now.slice(0,16).replace(/:/g,""), datei = "archiv/" + id + ".json";
     await ghPutPath(t, datei, snap, null, "Verlauf: neuer Stand");
@@ -721,7 +722,7 @@ async function saveStand(t){
   } else {
     const last = list[list.length-1], r = await ghGetPath(t, last.datei);
     await ghPutPath(t, last.datei, snap, r.sha, "Verlauf: Stand aktualisiert");
-    Object.assign(last, {datum: now, sum, cids}); if(note) last.titel = note;
+    Object.assign(last, {datum: now, sum, cids}); if(eigen || !last.titel) last.titel = note;
   }
   const text = JSON.stringify(ix, null, 1) + "\n";
   try{ await ghPutPath(t, STAND_IDX, text, ixr.sha, "Verlauf aktualisiert"); }
@@ -833,7 +834,8 @@ function updateDraft(){
   src.setData({type:"FeatureCollection", features:f});
 }
 
-$("ebenenBtn").onclick = ()=>{ menuAuf(); const an = !(tool === "select" && listeAuf); if(tool !== "select") setTool("select"); listeAuf = an; if(an) $("mehr").open = true; panelZustand(); };
+$("ebenenBtn").onclick = ()=>{ const an = !(tool === "select" && listeAuf); if(tool !== "select") setTool("select"); listeAuf = an;
+  if(an){ menuAuf(); $("mehr").open = true; } else { select(null, false, true); menuZu(); } panelZustand(); };
 
 /* ---------- tools ---------- */
 function setTool(t, opt){
@@ -1413,21 +1415,30 @@ function vxFelderVerbinden(){
 const FARBE_R = {ru:"#d8344a", ua:"#2f7fe0", grau:"#d6d6d6", frei:"#5a5a5f"};
 const km = x=>x.toLocaleString("de-DE", {minimumFractionDigits:1, maximumFractionDigits:1});
 const tagKurz = s=>s ? s.split("-").reverse().join(".") : "";
+/* Automatischer Name für ein Update aus seinen Änderungen, z. B. „Russische Vorstöße bei Pokrowsk“ */
+function autoName(fs){
+  if(!fs.length) return "Lage aktualisiert";
+  const n = r=>fs.filter(f=>f.properties.richtung === r).length, ru = n("ru"), ua = n("ua"), weg = n("frei");
+  const gross = fs.slice().sort((a, b)=>K.changeArea(b) - K.changeArea(a))[0].properties, ort = gross.direktion || gross.name;
+  const was = ru && !ua && !weg ? (ru > 1 ? "Russische Vorstöße" : "Russischer Vorstoß") : ua && !ru ? (ua > 1 ? "Ukrainische Gegenangriffe" : "Ukrainischer Gegenangriff")
+    : weg && !ru && !ua ? "Russischer Rückzug" : ru || ua ? "Kämpfe" : "Frontverlauf angepasst";
+  return was + (ort ? " bei " + ort : "");
+}
 /* Alle Updates (neueste zuerst) mit ihren Gewinnen und Verlusten; Unveröffentlichtes oben als Entwurf. Für Log und Videos */
 function updateGruppen(){
   const d = K.importData(); if(!d) return null;
   K.ensureCids(d);
   const alle = K.changes(d), nachCid = new Map(alle.map(f=>[f.properties.cid, f])), vergeben = new Set(), gruppen = [];
   staende.forEach(st=>{ const fs = (st.cids || []).map(c=>nachCid.get(c)).filter(f=>f && !vergeben.has(f.properties.cid)); fs.forEach(f=>vergeben.add(f.properties.cid));
-    gruppen.push({st, key:st.id, titel:st.titel || "Update ohne Namen", wann:new Date(st.datum).toLocaleString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}), fs}); });
+    gruppen.push({st, key:st.id, titel:st.titel || autoName(fs), wann:new Date(st.datum).toLocaleString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}), fs}); });
   gruppen.reverse();
   const offen = alle.filter(f=>!vergeben.has(f.properties.cid));
-  if(offen.length || impDirty || hasDraft) gruppen.unshift({entwurf:true, key:"entwurf", titel:$("standNote").value.trim() || "Nächstes Update", wann:hasDraft ? "Entwurf gespeichert" : "noch nicht gespeichert", fs:offen});
+  if(offen.length || impDirty || hasDraft) gruppen.unshift({entwurf:true, key:"entwurf", titel:$("standNote").value.trim() || autoName(offen), wann:hasDraft ? "Entwurf gespeichert" : "noch nicht gespeichert", fs:offen});
   gruppen.forEach(gr=>gr.fs.sort((x, y)=>(y.properties.datum||"").localeCompare(x.properties.datum||"")));
   return {gruppen, nachCid};
 }
 const summe = fs=>{ const s = {}; fs.forEach(f=>{ const r = f.properties.richtung in FARBE_R ? f.properties.richtung : "grau"; s[r] = (s[r] || 0) + K.changeArea(f); }); return s; };
-const updKopf = gr=>`<span class="log-kopf">${gr.entwurf ? `<em>Entwurf</em>` : ""}<b>${esc(gr.titel)}</b><small>${esc(gr.wann)} · ${gr.fs.length ? gr.fs.length + (gr.fs.length === 1 ? " Änderung" : " Änderungen") : "keine Gebietsänderung"}</small></span>
+const updKopf = gr=>`<span class="log-kopf">${gr.entwurf ? `<em>Entwurf</em>` : ""}<b>${esc(gr.titel)}</b><small>${gr.entwurf ? esc(gr.wann) + " · " : ""}${gr.fs.length ? gr.fs.length + (gr.fs.length === 1 ? " Änderung" : " Änderungen") : "keine Gebietsänderung"}</small></span>
   <span class="log-sum">${Object.entries(summe(gr.fs)).map(([r, a])=>`<span style="--c:${FARBE_R[r]}">${r === "frei" ? "−" : "+"}${km(a)} km²</span>`).join("")}</span>`;
 const aendTitel = p=>`<b>${esc(RICHT_TXT[p.richtung] || "Änderung")}${p.name ? ` · ${esc(p.name)}` : ""}</b>`;
 const aendZeile = f=>{ const p = f.properties; return `<small>${tagKurz(p.datum)} · ${km(K.changeArea(f))} km²${p.direktion ? " · Richtung " + esc(p.direktion) : ""}${p.alt ? " · veraltet" : ""}</small>`; };

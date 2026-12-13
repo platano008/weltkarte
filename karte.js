@@ -1912,23 +1912,52 @@ async function exportImage(map, o){
       g.restore();
     };
     const shadowText = (txt, x, y, color, blur)=>{ g.save(); g.shadowColor = "rgba(0,0,0,0.75)"; g.shadowBlur = (blur||8)*u; g.fillStyle = color; g.fillText(txt, x, y); g.restore(); };
+    /* Kasten im Stil der Kartenknöpfe: Karte dahinter verschwommen, dunkel getönt, feiner heller Rand, runde Ecken */
+    const glas = (x, y, w, h, r)=>{
+      const k = document.createElement("canvas"); k.width = Math.max(1, Math.round(w)); k.height = Math.max(1, Math.round(h));
+      k.getContext("2d").drawImage(out, x, y, w, h, 0, 0, w, h);
+      g.save(); g.beginPath(); g.roundRect(x, y, w, h, r); g.clip();
+      g.filter = `blur(${10*u}px)`; g.drawImage(k, x - 20*u, y - 20*u, w + 40*u, h + 40*u); g.filter = "none";
+      g.fillStyle = "rgba(14,15,18,0.58)"; g.fillRect(x, y, w, h); g.restore();
+      g.save(); g.shadowColor = "rgba(0,0,0,0.5)"; g.shadowBlur = 24*u; g.strokeStyle = "rgba(255,255,255,0.16)"; g.lineWidth = 1.5*u;
+      g.beginPath(); g.roundRect(x, y, w, h, r); g.stroke(); g.restore(); };
+    /* Übersichtskarte im Glaskasten */
+    const drawInset = (IX, IY, IW, IH)=>{ const pd = 8*u; glas(IX - pd, IY - pd, IW + 2*pd, IH + 2*pd, 16*u);
+      g.save(); g.beginPath(); g.roundRect(IX, IY, IW, IH, 10*u); g.clip(); g.drawImage(inset.m.getCanvas(), IX, IY, IW, IH); g.restore(); drawInsetMark(IX, IY, IW, IH); };
+    /* Legende im Glaskasten, unten rechts bündig mit der Übersichtskarte */
+    const drawLegend = async (rechts, unten, maxH)=>{
+      const items = impLegend.concat(legendItems(shown)); if(!items.length) return;
+      const LW = (L.portrait ? 360 : 270)*u, rowH = 21*u, ip = 14*u;
+      const maxRows = Math.max(1, Math.floor((maxH - 2*ip) / rowH));
+      const list = items.length > maxRows ? items.slice(0, maxRows-1) : items, more = items.length - list.length;
+      const LH = (list.length + (more ? 1 : 0))*rowH + 2*ip, LX = rechts - LW, LY = unten - LH;
+      glas(LX, LY, LW, LH, 16*u);
+      let yy = LY + ip - 1*u;
+      for(const it of list){ await drawLegendRow(g, it, LX + ip, yy, u, LW - 2*ip); yy += rowH; }
+      if(more){ g.fillStyle = "#9a9a9a"; g.font = `500 ${11*u}px "Plyus Sans", Arial, sans-serif`; g.textBaseline = "middle"; g.fillText(`+ ${more} weitere`, LX + ip, yy + 11*u); } };
+    /* Maßstab als rotes Lineal über die ganze Unterkante der Karte, wie auf der Lagekarte */
+    const RH = 30*u;
+    const drawLineal = ()=>{
+      const x0 = M.x, x1 = M.x + M.w, yb = M.y + M.h, rot = "rgba(255,53,80,0.95)";
+      const gr = g.createLinearGradient(0, yb - RH, 0, yb); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,0.4)"); g.fillStyle = gr; g.fillRect(x0, yb - RH, M.w, RH);
+      g.fillStyle = rot; g.fillRect(x0, yb - 3*u, M.w, 3*u);
+      const roh = mpp*170*u, pz = Math.pow(10, Math.floor(Math.log10(roh))), step = [1, 2, 5, 10].find(k=>k*pz >= roh)*pz, px = step/mpp;
+      g.font = `600 ${12*u}px "IBM Plex Mono", Menlo, monospace`; g.textBaseline = "bottom";
+      for(let i = 0, x = x0; x <= x1; i++, x = x0 + i*px){
+        g.fillStyle = rot; g.fillRect(x, yb - 11*u, 2*u, 11*u); if(x + px/2 < x1){ g.globalAlpha = .7; g.fillRect(x + px/2, yb - 7*u, 2*u, 7*u); g.globalAlpha = 1; }
+        const m = Math.round(i*step), t = m >= 1000 ? (m/1000).toLocaleString("de-DE") + " km" : m + " m";
+        if(x + 80*u < x1){ g.save(); g.shadowColor = "rgba(0,0,0,0.9)"; g.shadowBlur = 4*u; g.fillStyle = "rgb(255,53,80)"; g.fillText(t, x + 5*u, yb - 12*u); g.restore(); } } };
     const drawOverlay = async ()=>{
       const TW = L.TW, TH = L.TH, pad = 26*u;
       /* Abdunkeln an den Rändern, damit Schrift lesbar bleibt */
       const vg = g.createRadialGradient(TW/2, TH/2, Math.min(TW,TH)*0.3, TW/2, TH/2, Math.hypot(TW,TH)/2);
       vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.5)"); g.fillStyle = vg; g.fillRect(0,0,TW,TH);
       let gr = g.createLinearGradient(0, 0, 0, 230*u); gr.addColorStop(0, "rgba(10,11,13,0.8)"); gr.addColorStop(1, "rgba(10,11,13,0)"); g.fillStyle = gr; g.fillRect(0, 0, TW, 230*u);
-      gr = g.createLinearGradient(0, TH - 260*u, 0, TH); gr.addColorStop(0, "rgba(10,11,13,0)"); gr.addColorStop(1, "rgba(10,11,13,0.7)"); g.fillStyle = gr; g.fillRect(0, TH - 260*u, TW, 260*u);
-      /* Sucher-Ecken */
-      const ci = 12*u, cl = 26*u, ct = 3*u; g.fillStyle = "#ffffff";
-      [[ci,ci,1,1],[TW-ci,ci,-1,1],[ci,TH-ci,1,-1],[TW-ci,TH-ci,-1,-1]].forEach(([x,y,dx,dy])=>{ g.fillRect(dx>0?x:x-cl, dy>0?y:y-ct, cl, ct); g.fillRect(dx>0?x:x-ct, dy>0?y:y-cl, ct, cl); });
 
-      /* oben links: Logo, Titel, Stand */
+      /* oben links: Logo und Titel */
       let y = pad + 8*u; const x0 = pad + 8*u;
       g.textBaseline = "middle";
-      if(o.credit){
-        g.save(); g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 6*u; drawAbsender(g, o.credit, x0, y - 4*u, 22*u, "#ffffff"); g.restore(); y += 42*u;
-      }
+      if(o.credit){ g.save(); g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 6*u; drawAbsender(g, o.credit, x0, y - 4*u, 22*u, "#ffffff"); g.restore(); y += 42*u; }
       if(o.title){
         const maxW = Math.min(TW*0.55, 600*u); let fs = 56*u, lines;
         for(;;){ g.font = `${fs}px "Plyus Sans Display", "Archivo", Arial, sans-serif`; lines = wrapText(g, o.title.toUpperCase(), maxW); if((lines.length <= 2 && lines.every(l=>g.measureText(l).width <= maxW)) || fs < 24*u) break; fs -= 2*u; }
@@ -1936,48 +1965,16 @@ async function exportImage(map, o){
         const th = lines.length * fs * 0.98;
         g.fillStyle = "#ffffff"; g.fillRect(x0, y + 2*u, 5*u, th - 6*u);
         g.textBaseline = "top"; lines.forEach((l,i)=>shadowText(l, x0 + 20*u, y + i*fs*0.98, "#ffffff", 10));
-        y += th + 6*u;
       }
-      if(o.subtitle){ g.font = `500 ${14*u}px "IBM Plex Mono", Menlo, monospace`; g.textBaseline = "top"; shadowText(o.subtitle.toUpperCase(), x0 + (o.title?20*u:0), y, "#e2e1d6", 6); }
+      /* oben rechts: Datum */
+      if(o.subtitle){ g.textAlign = "right"; g.textBaseline = "top"; g.font = `600 ${16*u}px "IBM Plex Mono", Menlo, monospace`;
+        shadowText(o.subtitle.toUpperCase(), TW - pad - 8*u, pad + 10*u, "#ffffff", 6); g.textAlign = "left"; }
 
-      /* oben rechts: Koordinaten und Quellen */
-      g.textAlign = "right"; g.textBaseline = "top";
-      const ll = `${Math.abs(c.lat).toFixed(4)}° ${c.lat>=0?"N":"S"}   ${Math.abs(c.lng).toFixed(4)}° ${c.lng>=0?"O":"W"}`;
-      g.font = `600 ${13*u}px "IBM Plex Mono", Menlo, monospace`; shadowText(ll, TW - pad - 8*u, pad + 8*u, "#ffffff", 6);
-      g.font = `${9.5*u}px "IBM Plex Mono", Menlo, monospace`;
-      wrapText(g, attributionFor(map, [c.lng, c.lat], zoom), 520*u, 3).forEach((l,i)=>shadowText(l, TW - pad - 8*u, pad + 32*u + i*13*u, "rgba(241,240,232,0.8)", 5));
-      g.textAlign = "left";
-
-      /* unten links: Übersichtskarte */
-      let scaleX = pad + 8*u;
-      if(inset){
-        const IW = sideInner.w, IH = sideInner.h, hh = 0, IX = pad + 8*u, IY = TH - pad - 8*u - IH;
-        g.save(); g.shadowColor = "rgba(0,0,0,0.55)"; g.shadowBlur = 18*u; g.fillStyle = "#000000"; g.fillRect(IX, IY - hh, IW, IH + hh); g.restore();
-        g.fillStyle = "#ffffff"; g.fillRect(IX, IY - hh, IW, 2*u);
-        g.drawImage(inset.m.getCanvas(), IX, IY, IW, IH);
-        g.strokeStyle = "#3a3e45"; g.lineWidth = 1.5*u; g.strokeRect(IX, IY - hh, IW, IH + hh);
-        drawInsetMark(IX, IY, IW, IH);
-        scaleX = IX + IW + 16*u;
-      }
-      drawScale(scaleX, TH - pad - 8*u, 0.1);
-
-      /* unten rechts: Legende */
-      if(o.legend !== false){
-        const items = impLegend.concat(legendItems(shown));
-        if(items.length){
-          const LW = (L.portrait ? 360 : 270)*u, rowH = 21*u, head = 12*u, ip = 12*u;
-          const maxRows = Math.max(1, Math.floor((TH*(L.portrait ? 0.32 : 0.4) - head - ip) / rowH));
-          const list = items.length > maxRows ? items.slice(0, maxRows-1) : items;
-          const more = items.length - list.length, rowsN = list.length + (more ? 1 : 0);
-          const LH = head + rowsN*rowH + ip, LX = TW - pad - 8*u - LW, LY = TH - pad - 8*u - LH;
-          g.save(); g.shadowColor = "rgba(0,0,0,0.55)"; g.shadowBlur = 18*u; g.fillStyle = "rgba(0,0,0,0.9)"; g.fillRect(LX, LY, LW, LH); g.restore();
-          g.strokeStyle = "#3a3e45"; g.lineWidth = 1.5*u; g.strokeRect(LX, LY, LW, LH);
-          g.fillStyle = "#ffffff"; g.fillRect(LX, LY, LW, 2*u);
-          let yy = LY + head;
-          for(const it of list){ await drawLegendRow(g, it, LX + ip, yy, u, LW - 2*ip); yy += rowH; }
-          if(more){ g.fillStyle = "#7b818a"; g.font = `500 ${11*u}px "IBM Plex Mono", Menlo, monospace`; g.textBaseline = "middle"; g.fillText(`+ ${more} weitere`, LX + ip, yy + 11*u); }
-        }
-      }
+      /* unten links Übersichtskarte, unten rechts Legende, darunter das Lineal */
+      const unten = TH - RH - 18*u;
+      if(inset){ const IW = sideInner.w, IH = sideInner.h; drawInset(pad + 8*u, unten - IH, IW, IH); }
+      if(o.legend !== false) await drawLegend(TW - pad, unten + 8*u, TH*(L.portrait ? 0.34 : 0.42));
+      drawLineal();
     };
     g.save(); g.beginPath(); g.rect(M.x, M.y, M.w, M.h); g.clip();
     for(const el of shown.filter(e=>e.typ==="symbol")){
@@ -1989,16 +1986,7 @@ async function exportImage(map, o){
     }
     /* Maßstab */
     const mpp = 40075016.686*Math.cos(c.lat*Math.PI/180)/(512*Math.pow(2,zoom)) / sx;
-    const drawScale = (bx, byy, frac)=>{
-      const meters = niceScale(mpp*M.w*frac), bar = meters/mpp, label = meters >= 1000 ? (meters/1000).toLocaleString("de-DE")+" km" : meters+" m";
-      g.font = `600 ${13*u}px "IBM Plex Mono", Menlo, monospace`;
-      const lw = g.measureText(label).width;
-      g.fillStyle = "rgba(0,0,0,0.82)"; g.fillRect(bx, byy - 34*u, bar + lw + 40*u, 34*u);
-      g.fillStyle = "#6b7079"; g.fillRect(bx+12*u, byy-12*u, bar, 3*u); g.fillStyle = "#f2f3f5"; g.fillRect(bx+12*u, byy-19*u, 2*u, 10*u); g.fillRect(bx+12*u+bar-2*u, byy-19*u, 2*u, 10*u);
-      g.fillStyle = "#ffffff"; g.fillRect(bx+12*u, byy-12*u, bar/2, 3*u);
-      g.fillStyle = "#f2f3f5"; g.textBaseline = "middle"; g.fillText(label, bx + 22*u + bar, byy - 13*u);
-    };
-    if(!L.overlay) drawScale(M.x + 16*u, M.y + M.h - 16*u, 0.15);
+    if(!L.overlay) drawLineal();
     if(Math.abs(bearing) > 0.5){
       const nx = M.x + M.w - (L.overlay ? 50 : 30)*u, ny = M.y + (L.overlay ? 90 : 30)*u;
       g.save(); g.translate(nx, ny); g.rotate(-bearing*Math.PI/180);
@@ -2032,23 +2020,17 @@ async function exportImage(map, o){
     }
     g.fillStyle = "#3a3e45"; g.fillRect(x0, y, colW, 1.5*u); y += 16*u;
 
-    /* Fußzeile */
-    const attr = attributionFor(map, [c.lng, c.lat], zoom);
-    g.font = `${9.5*u}px "IBM Plex Mono", Menlo, monospace`;
-    const footW = L.portrait ? colW : S.w - 2*ip, attrLines = wrapText(g, attr, footW, 3);
-    const creditH = o.credit ? 26*u : 0, footH = attrLines.length*13*u + creditH;
-    const footY = S.y + S.h - ip - footH;
-    if(o.credit) drawAbsender(g, o.credit, x0, footY - 2*u, 20*u, "#ffffff");
-    g.fillStyle = "#7b818a"; g.font = `${9.5*u}px "IBM Plex Mono", Menlo, monospace`; g.textBaseline = "top";
-    attrLines.forEach((l,i)=>g.fillText(l, x0, footY + creditH + i*13*u));
+    /* Fußzeile: nur das Logo (Quellenangaben schreibt man zum Beitrag dazu) */
+    const footY = S.y + S.h - ip - (o.credit ? 22*u : 0);
+    if(o.credit) drawAbsender(g, o.credit, x0, footY, 20*u, "#ffffff");
 
     /* Übersichtskarte */
     let legendBottom = footY - 14*u;
     if(inset){
       const IW = sideInner.w, IH = L.portrait ? S.h - 2*ip : sideInner.h;
       const IX = L.portrait ? S.x + S.w - ip - IW : x0, IY = L.portrait ? S.y + ip : footY - 16*u - IH;
-      g.drawImage(inset.m.getCanvas(), IX, IY, IW, IH);
-      g.strokeStyle = "#3a3e45"; g.lineWidth = 1.5*u; g.strokeRect(IX, IY, IW, IH);
+      g.save(); g.beginPath(); g.roundRect(IX, IY, IW, IH, 10*u); g.clip(); g.drawImage(inset.m.getCanvas(), IX, IY, IW, IH); g.restore();
+      g.strokeStyle = "rgba(255,255,255,0.16)"; g.lineWidth = 1.5*u; g.beginPath(); g.roundRect(IX, IY, IW, IH, 10*u); g.stroke();
       drawInsetMark(IX, IY, IW, IH);
       if(!L.portrait) legendBottom = IY - 14*u;
     }
