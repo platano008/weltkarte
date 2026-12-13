@@ -621,11 +621,12 @@ function applyImportFilters(map){
   for(const id of IMP_LAYERS) if(map.getLayer(id)) map.setFilter(id, importFilter(base[id], id));
 }
 /* Ganz Russland rot wie die russisch kontrollierten Gebiete an der Front, mit den Grenzen der Föderationssubjekte
-   (daten/russland.geojson aus Natural Earth, ohne Krim). Liegt unter den Lagedaten. */
+   (daten/russland.geojson, tools/russland.sh, ohne Krim). Liegt unter den Lagedaten.
+   ?grenze= wie GRENZE_STAND in tools/lage_bereinigen.py: neue Grenze, nicht die zwischengespeicherte alte Datei */
 function addRussland(map){
   if(map.getSource("russland")) return;
   const before = map.getLayer("lage-area-fill") ? "lage-area-fill" : undefined;
-  map.addSource("russland", {type:"geojson", data:"daten/russland.geojson"});
+  map.addSource("russland", {type:"geojson", data:"daten/russland.geojson?grenze=2"});
   const v = ebenenAus.has("russland") ? "none" : "visible";      /* etwas heller als die besetzten Gebiete der Ukraine */
   map.addLayer({id:"ru-fill", type:"fill", source:"russland", layout:{visibility:v}, paint:{"fill-color":"#ffa0a0", "fill-opacity":0.26}}, before);
   map.addLayer({id:"ru-line", type:"line", source:"russland", layout:{"line-join":"round", visibility:v},
