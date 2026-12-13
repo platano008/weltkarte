@@ -7,7 +7,8 @@
    - Grauzone ist keine Fläche, sondern die Lücke zwischen Blau und Rot. Lücken, die keine Grauzone sind
      (z. B. entlang der Westgrenze oder zwischen besetztem Gebiet und der russischen Grenze), werden gefüllt.
 Grenzen: Natural Earth 10m (gemeinfrei), Admin-0 und Admin-1.
-Aufruf:  python3 tools/lage_bereinigen.py ne_10m_admin_0_countries.geojson ne_10m_admin_1_states_provinces.geojson
+Aufruf:  python3 tools/lage_bereinigen.py ne_10m_admin_0_countries.geojson ne_10m_admin_1_states_provinces.geojson [Datei]
+         Datei: Lagedaten (Standard import/lage.geojson) oder ein Editor-Entwurf (entwurf/karte.json, Lage unter "lage")
 """
 import sys, json, copy
 from shapely.geometry import shape, mapping, Polygon
@@ -21,7 +22,8 @@ ukr = [shape(f["geometry"]) for f in ne0["features"] if f["properties"]["ADM0_A3
 krim = [shape(f["geometry"]) for f in ne1["features"] if f["properties"].get("adm0_a3") == "RUS" and f["properties"].get("name") in ("Crimea", "Sevastopol")]
 UKRAINE = unary_union([ukr] + krim).buffer(0)
 
-lage = json.load(open("import/lage.geojson"))
+DATEI = sys.argv[3] if len(sys.argv) > 3 else "import/lage.geojson"
+huelle = json.load(open(DATEI)); lage = huelle.get("lage", huelle)
 flaeche = lambda f: f["properties"].get("art") == "flaeche" and f["properties"].get("ebene") != "base"
 ist_blau = lambda p: p.get("fuellung") == BLAU or p.get("ebene") in ("ukraine-terr", "gray-zone")
 
@@ -67,6 +69,6 @@ lage["features"] = neu + rest
 zahl = {}
 for f in lage["features"]: zahl[f["properties"].get("ebene")] = zahl.get(f["properties"].get("ebene"), 0) + 1
 lage["meta"]["ebenen"] = [dict(L, anzahl=zahl.get(L["id"], 0)) for L in lage["meta"]["ebenen"] if L["id"] != "gray-zone"]
-json.dump(lage, open("import/lage.geojson", "w"), ensure_ascii=False, separators=(",", ":"))
+json.dump(huelle, open(DATEI, "w"), ensure_ascii=False, separators=(",", ":"))
 print("Lücken gefüllt (Grad²): ukrainisch", round(gefuellt["ua"], 4), "russisch", round(gefuellt["ru"], 4),
       "| verbleibende Grauzone", round(UKRAINE.difference(unary_union([g for _, g in ua])).difference(unary_union([g for _, g in ru])).area, 4))
