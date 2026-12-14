@@ -19,16 +19,16 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612132331">
-<link rel="stylesheet" href="bogen.css?v=202612132331">
+<link rel="stylesheet" href="style.css?v=202612140938">
+<link rel="stylesheet" href="bogen.css?v=202612140938">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612132331"></script>
-<script defer src="bogen.js?v=202612132331"></script>
-<script defer src="sicht.js?v=202612132331"></script>
-<script defer src="fz-bild.js?v=202612132331"></script>
-<script defer src="werkzeuge.js?v=202612132331"></script>
-<script defer src="beta.js?v=202612132331"></script>
+<script defer src="karte.js?v=202612140938"></script>
+<script defer src="bogen.js?v=202612140938"></script>
+<script defer src="sicht.js?v=202612140938"></script>
+<script defer src="fz-bild.js?v=202612140938"></script>
+<script defer src="werkzeuge.js?v=202612140938"></script>
+<script defer src="beta.js?v=202612140938"></script>
 <style>
 .item.chg .ic{width:22px}
 .item .fl{display:block;width:16px;height:16px;border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
@@ -66,6 +66,10 @@ body.wz-on .nato{pointer-events:none}
 .loading b::after{content:"";position:absolute;inset:0;width:40%;background:var(--volt);animation:load 1s ease-in-out infinite}
 @keyframes load{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){ .card{animation:none} .loading b::after{animation:none} }
+/* Auswahl kommt aus dem Plyus heraus, wie das Gewinne-Menü */
+body .card{left:50%!important;right:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + var(--lineal) + 10px)!important;width:min(430px,calc(100vw - 24px))!important;max-height:min(62vh,600px);transform:translateX(-50%);
+  border:1px solid var(--rand)!important;border-radius:calc(16px * var(--ecke,1))!important;box-shadow:0 20px 50px -20px rgba(0,0,0,.85);animation:morphAuf .42s cubic-bezier(.2,.8,.2,1)!important}
+body.c-auf .pille{opacity:0;transform:translateX(-50%) scale(.92);pointer-events:none}
 .card{max-height:calc(100% - 100px);overflow-y:auto;overscroll-behavior:contain}
 .card .med{display:grid;gap:8px;margin:4px 0 2px}
 .card .med img,.card .med video,.card .med iframe{display:block;width:100%;height:auto;border:0;background:#111}
@@ -307,7 +311,7 @@ body.d-ebenen .ebenen{display:flex}
 .wz-lbl.ring b{font-size:11px}
 .wz-lbl.ring.fahr{border-style:dashed}
 </style>
-<script src="lang.js?v=202612132331" defer></script>
+<script src="lang.js?v=202612140938" defer></script>
 </head>
 <body>
 <div id="map"></div>
@@ -450,6 +454,16 @@ const map = K.createMap({massstab:false, onImport: ()=>renderImp(), onNotice: t=
 }});
 /* Werkzeuge für alle: Lineal, Fläche, Radius, Koordinate */
 map.on("click", ()=>{ if(document.body.classList.contains("d-ansicht")) setDock(null); });
+/* Truppenzeichen der Lagedaten antippen: Karte mit Name, Beschreibung, Bildern und Videos */
+const IMP_EBENE = {units:"Großverband", "units-lower":"Verband", base:"Stützpunkt"};
+map.on("click", e=>{
+  if(window.WZ && WZ.active()) return;
+  const lay = ["imp-sym", "imp-sym-small"].filter(l=>map.getLayer(l)); if(!lay.length) return;
+  const h = map.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]], {layers:lay}); if(!h.length) return;
+  const p = h[0].properties, seite = (p.sidc || "")[1] || "U", medien = typeof p.medien === "string" ? JSON.parse(p.medien) : p.medien;
+  select({id:"imp-" + (p.uid || p.sidc), typ:"symbol", sidc:p.sidc, seite, name:p.name, text:p.text, medien, koordinaten:h[0].geometry.coordinates,
+    beschreibung:(K.SIDES[seite] || K.SIDES.U).short + " · " + (IMP_EBENE[p.ebene] || "Truppenzeichen")});
+});
 map.on("click", e=>{
   if((window.WZ && WZ.active()) || !map.getLayer("imp-change-fill")) return;
   const h = map.queryRenderedFeatures(e.point, {layers:["imp-change-fill"]});
@@ -498,6 +512,8 @@ function onHit(e){ if(window.WZ && WZ.active()) return; if(Date.now()-hitAt<50) 
 map.on("click", e=>{
   if(window.WZ && WZ.active()) return;
   if(!map.getLayer("lage-hit")) return;
+  const imp = ["imp-sym", "imp-sym-small"].filter(l=>map.getLayer(l));
+  if(imp.length && map.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]], {layers:imp}).length) return;   /* Truppenzeichen: eigene Karte, siehe unten */
   if(!map.queryRenderedFeatures(e.point,{layers:["lage-hit","lage-area-fill"]}).length) select(null);
 });
 const fmtLL = (lat,lng)=>`${Math.abs(lat).toFixed(4)}° ${lat>=0?"N":"S"}  ${Math.abs(lng).toFixed(4)}° ${lng>=0?"O":"W"}`;
@@ -642,13 +658,16 @@ function select(el, fly){
   if(sel) $("ordnerKarte").hidden = true;
   try{ history.replaceState(null, "", sel ? "#"+encodeURIComponent(sel.id) : location.pathname); }catch(e){}
   const card = $("card");
+  /* die Auswahl kommt aus dem Plyus unten heraus; das Gewinne-Menü geht dafür zu */
+  document.body.classList.toggle("c-auf", !!sel); if(sel) document.body.classList.remove("k-auf");
   if(!sel){ card.hidden = true; return; }
+  const was = sel.beschreibung || K.describe(sel);
   const m = measure(sel), [lng,lat] = center(sel);
   const visual = sel.typ==="symbol" ? `<div class="big">${K.symbolSVG(sel,40).svg}</div>`
     : `<div class="stripe${sel.stil==="gestrichelt"?" dash":""}" style="background:${sel.stil==="gestrichelt"?`repeating-linear-gradient(90deg,${esc(K.farbe(sel.farbe))} 0 9px,transparent 9px 14px)`:esc(K.farbe(sel.farbe))}"></div>`;
-  card.innerHTML = `<div class="row"><h2>${esc(sel.name||K.describe(sel))}</h2><button class="x" id="cx" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  card.innerHTML = `<div class="row"><h2>${esc(sel.name||was)}</h2><button class="x" id="cx" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     ${visual}
-    <div class="meta"><span>${esc(K.describe(sel))}</span>${m?`<span>${m}</span>`:""}${sel.datum?`<span>${esc(fmtDate(sel.datum))}</span>`:""}</div>
+    <div class="meta"><span>${esc(was)}</span>${m?`<span>${m}</span>`:""}${sel.datum?`<span>${esc(fmtDate(sel.datum))}</span>`:""}</div>
     ${sel.text?`<p>${esc(sel.text)}</p>`:""}
     ${K.medienHTML(sel)}
     <div class="coords">${fmtLL(lat,lng)}</div>
@@ -740,7 +759,7 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sel) select(nul
 /* ===== Pille unten: klappt die neuesten Gewinne auf ===== */
 (function(){
   const Pi = $("pille");
-  const auf = on=>{ if(on) setDock(null); document.body.classList.toggle("k-auf", on); Pi.setAttribute("aria-expanded", on); };
+  const auf = on=>{ if(on){ setDock(null); if(sel) select(null); } document.body.classList.toggle("k-auf", on); Pi.setAttribute("aria-expanded", on); };
   Pi.onclick = e=>{ e.stopPropagation(); auf(!document.body.classList.contains("k-auf")); };
   $("panelZu").onclick = e=>{ e.stopPropagation(); auf(false); };
   const breite = ()=>{ if(Pi.offsetWidth) document.documentElement.style.setProperty("--pw", Pi.offsetWidth + "px"); };   // Form, aus der die Fenster wachsen
@@ -750,6 +769,6 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sel) select(nul
 })();
 });
 </script>
-<script src="zaehler.js?v=202612132331" defer></script>
+<script src="zaehler.js?v=202612140938" defer></script>
 </body>
 </html>

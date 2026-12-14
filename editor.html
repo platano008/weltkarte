@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612132331">
-<link rel="stylesheet" href="verwaltung.css?v=202612132331">
+<link rel="stylesheet" href="style.css?v=202612140938">
+<link rel="stylesheet" href="verwaltung.css?v=202612140938">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612132331"></script>
-<script src="karte.js?v=202612132331"></script>
+<script defer src="glas.js?v=202612140938"></script>
+<script src="karte.js?v=202612140938"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -433,7 +433,7 @@ const K = Karte, $ = id => document.getElementById(id), esc = K.esc;
 const GH = {owner:"platano008", repo:"weltkarte", path:"karte.json", branch:"main"};
 const API = `https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`;
 let impSel = null, impKlick = 0;   /* gewähltes Truppenzeichen der Lagedaten (siehe unten) */
-const COLORS = [["#e5383b","Rot · Feind"],["#2f7cf6","Blau · Freund"],["#ffffff","Weiß"]];
+const COLORS = [["#e5383b","Rot · Russland"],["#2f7cf6","Blau · Ukraine"],["#ffffff","Weiß"]];
 const DRAW = ["linie","pfeil","flaeche"];
 const NEUSTART = Date.parse("2026-12-13T21:45:00Z");   /* offizieller Neustart mit ukv3.71: ältere lokale Entwürfe sind Tests */
 const LS = {token:"lage-gh-token", draft:"lage-draft", prefs:"lage-prefs", imp:"lage-imp-draft"};
@@ -531,14 +531,21 @@ function impEnde(){
 map.on("mousedown", impStart); map.on("touchstart", impStart);
 map.on("mousemove", impZiehen); map.on("touchmove", impZiehen);
 map.on("mouseup", impEnde); map.on("touchend", impEnde);
-/* Menü für ein Truppenzeichen der Lagedaten: Name ändern oder löschen */
+/* Menü für ein Truppenzeichen der Lagedaten: Name, Bilder und Videos, löschen */
 function impOpts(o){
   const p = impSel.properties, seite = (K.SIDES[(p.sidc || "")[1]] || K.SIDES.U).short;
   const ebene = {units:"Großverband", "units-lower":"Verband", base:"Stützpunkt"}[p.ebene] || "Truppenzeichen";
+  if(!p.uid) p.uid = "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);   /* fester Schlüssel, damit Bilder auch nach Rückgängig am richtigen Zeichen hängen */
   o.innerHTML = `<div class="eyebrow"><span>${esc(ebene)} · ${esc(seite)}</span></div>
     <input class="f" id="iName" value="${esc(p.name || "")}" placeholder="Name" aria-label="Name" maxlength="80">
-    <div class="ibs">${ic("muell", "Löschen", 'id="iDel" class="ib rot"')}</div>`;
-  $("iName").oninput = e=>{ p.name = e.target.value.trim() || undefined; if(!p.name) delete p.name; impChange(); };
+    <textarea class="f" id="iText" rows="2" maxlength="2000" placeholder="Beschreibung" aria-label="Beschreibung">${esc(p.text || "")}</textarea>
+    <div class="medl" id="medList"></div>
+    <div class="el-leiste">${medienKnoepfe()}<span style="flex:1"></span>${ic("muell", "Löschen", 'id="iDel" class="ib rot"')}</div>
+    ${medienLink()}`;
+  const uid = p.uid, holen = ()=>{ const f = K.importData().features.find(x=>x.properties.uid === uid); return f ? f.properties : p; };
+  wireMedien(holen, ()=>impChange(), uid);
+  $("iText").oninput = e=>{ const q = holen(), v = e.target.value.trim(); if(v) q.text = v; else delete q.text; impChange(true); };
+  $("iName").oninput = e=>{ p.name = e.target.value.trim() || undefined; if(!p.name) delete p.name; impChange(true); };
   $("iDel").onclick = ()=>{ const d = K.importData(); d.features.splice(d.features.indexOf(impSel), 1); impSel = null; impChange(); menuZu(); renderOpts(); toast("Truppenzeichen gelöscht"); };
 }
 let hitAt = 0;
@@ -633,30 +640,40 @@ async function saveDraft(){
   $("draftSave").disabled = false;
 }
 /* ---------- Zurück / Vor ---------- */
-let hist = [], hi = -1, ops = [];
-function histBtns(){ $("undo").disabled = !ops.length; $("redo").disabled = !(hi < hist.length-1); }
-function histInit(){ hist = [JSON.stringify(DATA)]; hi = 0; ops = []; histBtns(); }
-function histPush(){ const s = JSON.stringify(DATA); if(hi < 0 || s === hist[hi]) return; hist = hist.slice(0, hi+1); hist.push(s); if(hist.length > 80) hist.shift(); hi = hist.length-1; ops.push("d"); histBtns(); }
-function histGo(){ const id = sel && sel.id; DATA = JSON.parse(hist[hi]); sel = id ? DATA.elemente.find(e=>e.id===id) || null : null; if(vx && vx.kind === "el"){ if(sel){ vx.el = sel; vx.i = null; vx.add = null; } else vx = null; } setTimeout(vxDraw, 0); dirty = true; store.set(LS.draft, JSON.stringify({data:DATA, at:Date.now()})); render(); renderOpts(); refreshStatus(); histBtns(); }
-function undo(){ clearTimeout(qt); histPush(); const o = ops.pop(); if(!o){ histBtns(); return; }
-  if(o === "f"){ if(undoStack.length){ K.undoFrontEdit(undoStack.pop()); impChange(); if(vx){ vx.i = null; vx.add = null; vxDraw(); } renderOpts(); toast("Frontänderung zurückgenommen"); } histBtns(); return; }
-  if(hi > 0){ hi--; histGo(); } }
-function redo(){ if(hi < hist.length-1){ hi++; ops.push("d"); histGo(); } }
+/* Ein Verlauf für alles: eigene Elemente (DATA) und Lagedaten (Front, Truppenzeichen, Änderungen).
+   Jeder Schritt merkt sich beide Stände als Text; unveränderte Lagedaten teilen sich denselben Text. */
+let hist = [], hi = -1, impText = null, impNeu = true;
+function lageText(){ if(impNeu){ const d = K.importData(); impText = d ? JSON.stringify(d) : null; impNeu = false; } return impText; }
+const zustand = ()=>({d:JSON.stringify(DATA), i:lageText()});
+function histBtns(){ $("undo").disabled = !(hi > 0); $("redo").disabled = !(hi < hist.length-1); }
+function histInit(){ impNeu = true; hist = [zustand()]; hi = 0; histBtns(); }
+function histPush(){ if(hi < 0) return; const z = zustand(), a = hist[hi]; if(z.d === a.d && z.i === a.i) return; hist = hist.slice(0, hi+1); hist.push(z); if(hist.length > 80) hist.shift(); hi = hist.length-1; histBtns(); }
+function histGo(){ const z = hist[hi];
+  if(z.i !== lageText() && z.i){ K.setImportData(map, JSON.parse(z.i)); impText = z.i; impNeu = false; impSel = null; chgE = null; undoStack = []; front = {start:null, pts:[]};
+    impDirty = true; try{ store.set(LS.imp, z.i); }catch(e){} renderImp(K.importData()); chgMarkieren(); ensureFrontEdge(); updateDraft(); }
+  const id = sel && sel.id; DATA = JSON.parse(z.d); sel = id ? DATA.elemente.find(e=>e.id===id) || null : null; if(vx && vx.kind === "el"){ if(sel){ vx.el = sel; vx.i = null; vx.add = null; } else vx = null; } setTimeout(vxDraw, 0); dirty = true; store.set(LS.draft, JSON.stringify({data:DATA, at:Date.now()})); render(); renderOpts(); refreshStatus(); histBtns(); }
+function undo(){ clearTimeout(qt); histPush(); if(hi > 0){ hi--; histGo(); } }
+function redo(){ clearTimeout(qt); if(hi < hist.length-1){ hi++; histGo(); } }
 /* ---------- Bilder und Videos an einem Element ---------- */
 const medPrev = {}, MAX_VID = 25*1024*1024;
 function bytesToB64(bytes){ let s = ""; for(let i=0;i<bytes.length;i+=0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000)); return btoa(s); }
 function bildKlein(file){ return new Promise((ok, no)=>{ const im = new Image(), url = URL.createObjectURL(file); im.onload = ()=>{ const k = Math.min(1, 1600/Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.85)); }; im.onerror = no; im.src = url; }); }
-function wireMedien(el){
-  const L = $("medList"), M = el.medien || [];
+/* Bilder und Videos an einem eigenen Element oder einem Truppenzeichen der Lagedaten.
+   holen() liefert das Objekt mit "medien" immer frisch (nach Rückgängig ist es ein neues), fertig() speichert die Änderung. */
+const medienKnoepfe = ()=>`<label class="ib" title="Bild hinzufügen"><svg viewBox="0 0 24 24">${IC.bild}</svg><input type="file" id="medImg" accept="image/*" hidden></label><label class="ib" title="Videodatei hinzufügen"><svg viewBox="0 0 24 24">${IC.video}</svg><input type="file" id="medVid" accept="video/mp4,video/webm,video/quicktime" hidden></label>${ic("link", "Video-Link hinzufügen", 'id="medLink"')}`;
+const medienLink = ()=>`<div class="row" id="medUrlZeile" hidden style="flex-wrap:nowrap"><input class="f" id="medUrl" type="url" placeholder="Video-Link (YouTube oder MP4)">${ic("plus", "Link hinzufügen", 'id="medAdd"')}</div>`;
+function wireMedien(holen, fertig, name){
+  const L = $("medList"), M = holen().medien || [];
   L.innerHTML = M.map((m,i)=>`<div>${m.t==="img" ? `<img src="${esc(medPrev[m.src] || m.src)}" alt="">` : ""}<span>${m.t==="img" ? "Bild" : "Video: " + esc(m.src)}</span><button data-mx="${i}" aria-label="Entfernen">✕</button></div>`).join("");
-  L.querySelectorAll("[data-mx]").forEach(b=>b.onclick = ()=>{ el.medien.splice(+b.dataset.mx, 1); if(!el.medien.length) delete el.medien; change(); renderOpts(); });
-  const dazu = m=>{ (el.medien = el.medien || []).push(m); change(); renderOpts(); };
+  L.querySelectorAll("[data-mx]").forEach(b=>b.onclick = ()=>{ const o = holen(); o.medien.splice(+b.dataset.mx, 1); if(!o.medien.length) delete o.medien; fertig(); renderOpts(); });
+  const dazu = m=>{ const o = holen(); (o.medien = o.medien || []).push(m); fertig(); renderOpts(); };
   const hoch = async (b64, ext, t, vorschau)=>{ const tk = token(); if(!tk){ toast("Erst den GitHub-Schlüssel eintragen"); $("ghBox").open = true; return; }
-    const pfad = "medien/" + String(el.id).replace(/[^\w-]/g, "") + "-" + Date.now().toString(36) + "." + ext; setStatus("Lädt hoch …");
-    try{ await ghPutB64(tk, pfad, b64, "Karte: Medium"); if(vorschau) medPrev[pfad] = vorschau; dazu({t, src:pfad}); toast(t === "img" ? "Bild angehängt" : "Video angehängt"); }catch(e){ toast("Hochladen fehlgeschlagen"); } refreshStatus(); };
+    const pfad = "medien/" + String(name).replace(/[^\w-]/g, "") + "-" + Date.now().toString(36) + "." + ext; setStatus("Lädt hoch …");
+    try{ await ghPutB64(tk, pfad, b64, "Karte: Medium"); if(vorschau) medPrev[pfad] = vorschau; dazu({t, src:pfad}); toast((t === "img" ? "Bild" : "Video") + " angehängt. Mit „Speichern“ wird es auf der Karte sichtbar."); }catch(e){ toast("Hochladen fehlgeschlagen"); } refreshStatus(); };
   $("medImg").onchange = async e=>{ const f = e.target.files[0]; if(!f) return; try{ const d = await bildKlein(f); await hoch(d.split(",")[1], "jpg", "img", d); }catch(_){ toast("Bild konnte nicht gelesen werden"); } };
   $("medVid").onchange = async e=>{ const f = e.target.files[0]; if(!f) return; if(f.size > MAX_VID){ toast("Video ist größer als 25 MB. Bitte als Link anhängen."); return; }
     const ext = (f.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4"; await hoch(bytesToB64(new Uint8Array(await f.arrayBuffer())), ext, "vid"); };
+  $("medLink").onclick = ()=>{ const z = $("medUrlZeile"); z.hidden = !z.hidden; if(!z.hidden) $("medUrl").focus(); };
   $("medAdd").onclick = ()=>{ const u = $("medUrl").value.trim(); if(!/^https:\/\/\S+$/.test(u)){ toast("Bitte einen Link einfügen, der mit https:// beginnt."); return; } dazu({t:"vid", src:u}); };
 }
 function setStatus(t, cls){ const s=$("status"); s.textContent=t; s.className="status"+(cls?" "+cls:""); }
@@ -703,10 +720,12 @@ async function loadImp(t){
   if(!d) return;
   K.setImportData(map, d); renderImp(d); ensureFrontEdge();
 }
-function impChange(){
-  impDirty = true;
-  try{ store.set(LS.imp, JSON.stringify(K.importData())); }catch(e){}
+/* Lagedaten geändert: merken, neu zeichnen, in den Verlauf (beim Tippen erst nach einer kurzen Pause) */
+function impChange(tippen){
+  impDirty = true; impNeu = true;
+  try{ store.set(LS.imp, lageText()); }catch(e){}
   K.refreshImport(map); renderImp(K.importData()); refreshStatus();
+  clearTimeout(qt); if(tippen) qt = setTimeout(histPush, 400); else histPush();
 }
 function change(){
   dirty = true; store.set(LS.draft, JSON.stringify({data:DATA, at:Date.now()}));
@@ -728,7 +747,7 @@ $("save").onclick = async ()=>{
       const text = JSON.stringify(d);
       try{ impSha = await ghPutPath(t, IMP_PATH, text, impSha, "Frontlinie aktualisiert"); }
       catch(e){ if(e.status===409 || e.status===422){ const r = await ghGetPath(t, IMP_PATH); impSha = await ghPutPath(t, IMP_PATH, text, r.sha, "Frontlinie aktualisiert"); } else throw e; }
-      impDirty = false; store.del(LS.imp); undoStack = []; ops = ops.filter(x=>x !== "f"); histBtns();
+      impDirty = false; store.del(LS.imp); undoStack = [];
     }
     let standOk = true;
     try{ await saveStand(t); }catch(e){ standOk = false; console.warn("Verlauf:", e); }
@@ -857,7 +876,7 @@ function renderChgList(){
     const f = all.find(x=>x.properties.cid===b.dataset.cid); if(f && chgOpen) try{ map.fitBounds(K.changeBounds(f), {padding:60, maxZoom:11.5, duration:700}); }catch(e){} });
   L.querySelectorAll(".chged").forEach(box=>{
     const f = all.find(x=>x.properties.cid===box.dataset.cid); if(!f) return; const p = f.properties;
-    const set = (k,v)=>{ v = (v||"").trim(); if(v) p[k] = v; else delete p[k]; impChange(); };
+    const set = (k,v)=>{ v = (v||"").trim(); if(v) p[k] = v; else delete p[k]; impChange(true); };
     box.querySelectorAll("[data-k]").forEach(i=>i.onchange=()=>{ set(i.dataset.k, i.value); renderList(); renderOpts(); });
     box.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{ p.richtung = b.dataset.side; impChange(); renderList(); });
     box.querySelector('[data-a=alt]').onclick = ()=>{ if(p.alt) delete p.alt; else p.alt = true; impChange(); renderList(); };
@@ -1189,7 +1208,7 @@ function finishFront(){
   if(!u){ toast("Das hat nicht geklappt. Bitte nochmal versuchen."); return; }
   /* ohne eigenen Namen: automatisch nach Art und nächstem Ort, z. B. „Russischer Gewinn bei Pokrowsk“ */
   if(!u.change.properties.name){ u.change.properties.name = gewinnName(u.change); u.change.properties.nameAuto = true; }
-  undoStack.push(u); ops.push("f"); hist = hist.slice(0, hi+1); histBtns();
+  undoStack.push(u);
   front = {start:null, pts:[]};
   frontMeta.name = "";
   impChange(); updateDraft(); renderOpts(); renderList();
@@ -1203,14 +1222,14 @@ function frontOpts(o){
   if(!areas.length){ o.innerHTML = `<div class="hint">Keine Lagedaten geladen.</div>`; return; }
   const schritt = !front.start ? 1 : !front.pts.length ? 2 : 3;
   const step = ["Start auf der Front antippen", "Neuen Verlauf antippen", "Zum Schluss auf die Front tippen"][schritt-1];
-  const last = undoStack[undoStack.length-1], lp = last && last.change.properties;
+  const last = undoStack[undoStack.length-1], lp = last && last.change && last.change.properties;
   const dirs = [...new Set(K.changes(d).map(f=>f.properties.direktion).filter(Boolean))];
   o.innerHTML = `<div class="seg2"><button data-fm="vor" class="${frontMode==="vor"?"on":""}">Vorschieben</button><button data-fm="zurueck" class="${frontMode==="zurueck"?"on":""}">Zurücknehmen</button></div>
     <div class="seg2 fl-wahl">${areas.map(([id,n,c])=>`<button data-eb="${id}" class="${id===frontEbene?"on":""}"><i style="background:${c}"></i>${n}</button>`).join("")}</div>
     <div class="grid2"><input class="f" id="fNm" maxlength="60" placeholder="Name" aria-label="Name" value="${esc(frontMeta.name)}"><input class="f" id="fDt" type="date" aria-label="Datum" value="${esc(frontDatum)}"></div>
     <input class="f" id="fDir" list="dirList" maxlength="40" placeholder="Richtung, z. B. Pokrowsk" aria-label="Richtung" value="${esc(frontMeta.direktion)}"><datalist id="dirList">${dirs.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
     <div class="fr-schritt"><b>${schritt}</b>${step}<span class="ibs">${ic("ok", "Übernehmen", `id="frGo" class="ib on" ${front.start && front.pts.length ? "" : "disabled"}`)}${ic("zurueck", "Letzten Punkt weg", `id="frUndoPt" ${front.start ? "" : "disabled"}`)}${ic("x", "Neu anfangen", `id="frReset" ${front.start ? "" : "disabled"}`)}</span></div>
-    ${last ? `<div class="fr-letzt"><i style="background:${CHG_FARBE[lp.richtung] || CHG_FARBE.grau}"></i><span>${esc(RICHT_TXT[lp.richtung] || "")}</span><span class="ibs">${lp.richtung==="ru" || lp.richtung==="ua" ? ic("tausch", "Seite umkehren", 'id="frFlip"') : ""}${ic("muell", "Letzte Änderung rückgängig", 'id="frUndo" class="ib rot"')}</span></div>` : ""}`;
+    ${lp ? `<div class="fr-letzt"><i style="background:${CHG_FARBE[lp.richtung] || CHG_FARBE.grau}"></i><span>${esc(RICHT_TXT[lp.richtung] || "")}</span><span class="ibs">${lp.richtung==="ru" || lp.richtung==="ua" ? ic("tausch", "Seite umkehren", 'id="frFlip"') : ""}${ic("muell", "Letzte Änderung rückgängig", 'id="frUndo" class="ib rot"')}</span></div>` : ""}`;
   o.querySelectorAll("[data-fm]").forEach(b=>b.onclick = ()=>{ frontMode = b.dataset.fm; renderOpts(); });
   o.querySelectorAll("[data-eb]").forEach(b=>b.onclick = ()=>{ frontEbene = b.dataset.eb; front = {start:null, pts:[]}; ensureFrontEdge(); updateDraft(); renderOpts(); });
   $("fDt").onchange = e=>{ frontDatum = e.target.value || frontDatum; };
@@ -1219,9 +1238,9 @@ function frontOpts(o){
   $("frGo").onclick = finishFront;
   $("frUndoPt").onclick = ()=>{ if(front.pts.length) front.pts.pop(); else front.start = null; updateDraft(); renderOpts(); };
   $("frReset").onclick = ()=>{ front = {start:null, pts:[]}; updateDraft(); renderOpts(); };
-  if(last){
+  if(lp){
     if($("frFlip")) $("frFlip").onclick = ()=>{ lp.richtung = lp.richtung==="ru" ? "ua" : "ru"; impChange(); renderOpts(); };
-    $("frUndo").onclick = ()=>{ const oi = ops.lastIndexOf("f"); if(oi >= 0) ops.splice(oi, 1); histBtns(); K.undoFrontEdit(undoStack.pop()); impChange(); renderOpts(); toast("Änderung rückgängig gemacht"); };
+    $("frUndo").onclick = ()=>{ undo(); toast("Änderung rückgängig gemacht"); };
   }
 }
 
@@ -1268,12 +1287,11 @@ function renderOpts(){
     + `${el.typ==="linie"||el.typ==="pfeil" ? stilWahl(el.stil) : ""}
     <textarea class="f" id="fText" rows="2" maxlength="2000" placeholder="Beschreibung" aria-label="Beschreibung">${esc(el.text)}</textarea>
     <div class="medl" id="medList"></div>
-    <div class="el-leiste"><label class="ib" title="Bild hinzufügen"><svg viewBox="0 0 24 24">${IC.bild}</svg><input type="file" id="medImg" accept="image/*" hidden></label><label class="ib" title="Videodatei hinzufügen"><svg viewBox="0 0 24 24">${IC.video}</svg><input type="file" id="medVid" accept="video/mp4,video/webm,video/quicktime" hidden></label>${ic("link", "Video-Link hinzufügen", 'id="medLink"')}
+    <div class="el-leiste">${medienKnoepfe()}
       <input class="f" id="fDate" type="date" aria-label="Datum" title="Datum" value="${esc(el.datum||"")}">${el.typ!=="symbol"?ic("stift", "Form neu zeichnen", 'id="fRedraw"'):""}${ic("muell", "Löschen", 'id="fDel" class="ib rot"')}</div>
-    <div class="row" id="medUrlZeile" hidden style="flex-wrap:nowrap"><input class="f" id="medUrl" type="url" placeholder="Video-Link (YouTube oder MP4)">${ic("plus", "Link hinzufügen", 'id="medAdd"')}</div>
+    ${medienLink()}
     <div id="delBox"></div>`;
-  wireMedien(el); vxFelderVerbinden();
-  $("medLink").onclick = ()=>{ const z = $("medUrlZeile"); z.hidden = !z.hidden; if(!z.hidden) $("medUrl").focus(); };
+  wireMedien(()=>DATA.elemente.find(x=>x.id===el.id) || el, change, el.id); vxFelderVerbinden();
   $("fName").oninput = e=>{ el.name = e.target.value; changeQuiet(); };
   $("fText").oninput = e=>{ el.text = e.target.value; changeQuiet(); };
   $("fDate").onchange = e=>{ el.datum = e.target.value; changeQuiet(); };
@@ -1384,7 +1402,7 @@ function los(){
 /* Änderung festhalten: eigene Elemente über den normalen Verlauf, Front über die Frontliste */
 function vxFertig(before){
   if(vx.kind === "el"){ change(); return; }
-  undoStack.push({f:vx.f, before, change:null}); ops.push("f"); hist = hist.slice(0, hi+1); histBtns(); impChange();
+  impChange();
 }
 function vxDraw(nurPunkte){
   const src = vxQuelle(); if(!src) return;
@@ -1451,7 +1469,7 @@ function chgOpts(o){
     <button class="btn" id="cAlt">Änderung veralten</button>
     <div class="hint">Danach wird sie nicht mehr kräftig rot bzw. blau gezeigt, sondern wie das übrige Gebiet. Rückgängig: im Log (linke Spalte) das Auge antippen.</div>
     <div class="row"><button class="btn sm" id="cFront">Frontlinie hier bearbeiten</button><button class="btn sm" id="cZu">Schließen</button></div>`;
-  $("cNm").oninput = e=>{ const v = e.target.value.trim(); if(v) p.name = v; else delete p.name; impChange(); };
+  $("cNm").oninput = e=>{ const v = e.target.value.trim(); if(v) p.name = v; else delete p.name; impChange(true); };
   $("cErw").onclick = ()=>{ frontMeta = {name:p.name||"", direktion:p.direktion||"", gruppe:p.gruppe||""}; frontMode = p.richtung === "ua" ? "zurueck" : "vor"; chgE = null; chgMarkieren(); setTool("front"); toast("Front-Werkzeug: an die Kante tippen und weiterzeichnen. Wird als neue Änderung gespeichert."); };
   $("cAlt").onclick = ()=>{ p.alt = true; chgE = null; chgMarkieren(); impChange(); renderOpts(); toast("Änderung veraltet – sie passt sich jetzt dem übrigen Gebiet an"); };
   $("cFront").onclick = ()=>{ const r = chgRing(chgE), c = r.reduce((a,q)=>[a[0]+q[0]/r.length, a[1]+q[1]/r.length], [0,0]); chgE = null; chgMarkieren();

@@ -331,8 +331,9 @@ function applyTheme(map, kind){
 
 /* ---------------- NATO-Symbole (APP-6 / MIL-STD-2525C) ---------------- */
 const SIDES = {
-  F:{name:"Eigene / verbündet", short:"Freund", color:"#80e0ff"},
-  H:{name:"Feind",              short:"Feind",  color:"#ff8080"},
+  /* Plyus ist neutral: Seiten heißen nach dem Land, nicht Freund und Feind (Blau = Ukraine, Rot = Russland) */
+  F:{name:"Ukraine",            short:"Ukraine",  color:"#80e0ff"},
+  H:{name:"Russland",           short:"Russland", color:"#ff8080"},
   N:{name:"Neutral",            short:"Neutral",color:"#aaffaa"},
   U:{name:"Unbekannt",          short:"Unbekannt", color:"#ffff80"}
 };
@@ -1038,7 +1039,7 @@ function wrapText(g, text, maxW, maxLines){
 /* Legende auf Englisch: feste Wörter und Teile der Symbolbeschreibung (eigene Namen bleiben, wie sie sind) */
 const EN = {"Ukrainisch kontrolliert":"Ukrainian-held", "Russisch kontrolliert":"Russian-held", "Neu russisch kontrolliert":"New Russian gains",
   "Neu ukrainisch kontrolliert":"New Ukrainian gains", "Großverbände":"Formations", "Verbände":"Units",
-  "Stützpunkte":"Bases", "Linie":"Line", "Bewegung":"Movement", "Gebiet":"Area", "Freund":"Friendly", "Feind":"Enemy", "Neutral":"Neutral", "Unbekannt":"Unknown",
+  "Stützpunkte":"Bases", "Linie":"Line", "Bewegung":"Movement", "Gebiet":"Area", "Ukraine":"Ukraine", "Russland":"Russia", "Neutral":"Neutral", "Unbekannt":"Unknown",
   "Infanterie":"Infantry", "Mechanisierte Infanterie":"Mechanized infantry", "Motorisierte Infanterie":"Motorized infantry", "Panzer":"Armor", "Artillerie":"Artillery",
   "Raketenartillerie":"Rocket artillery", "Luftverteidigung":"Air defense", "Aufklärung":"Reconnaissance", "Pioniere":"Engineers", "Drohnen (UAV)":"Drones (UAV)",
   "Marineinfanterie":"Marines", "Versorgung":"Supply", "Sanität":"Medical", "Fernmelder":"Signals", "Zug":"Platoon", "Kompanie":"Company", "Bataillon":"Battalion",
