@@ -1,5 +1,23 @@
 {
   "version": 1,
-  "aktualisiert": "2026-12-14T07:22:18.917Z",
-  "elemente": []
+  "aktualisiert": "2026-12-14T08:22:44.420Z",
+  "elemente": [
+    {
+      "id": "emxn06damr50k",
+      "typ": "symbol",
+      "name": "",
+      "text": "",
+      "seite": "F",
+      "einheit": "flak",
+      "groesse": "F",
+      "hq": false,
+      "geplant": false,
+      "bild": "infanterie",
+      "zusatz": "",
+      "koordinaten": [
+        34.98113,
+        47.89027
+      ]
+    }
+  ]
 }
