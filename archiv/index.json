@@ -14,6 +14,21 @@
    "cids": [
     "cmxmf6cgly3ul"
    ]
+  },
+  {
+   "id": "2026-12-14T0822",
+   "datum": "2026-12-14T08:22:48.457Z",
+   "titel": "Test",
+   "datei": "archiv/2026-12-14T0822.json",
+   "sum": {
+    "n": 1,
+    "ru": 0,
+    "ua": 3.5,
+    "grau": 0
+   },
+   "cids": [
+    "cmxmy1zwypd9e"
+   ]
   }
  ]
 }
