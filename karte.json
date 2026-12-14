@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "aktualisiert": "2026-12-14T08:22:44.420Z",
+  "aktualisiert": "2026-12-14T14:51:44.793Z",
   "elemente": [
     {
       "id": "emxn06damr50k",
@@ -17,6 +17,12 @@
       "koordinaten": [
         34.98113,
         47.89027
+      ],
+      "medien": [
+        {
+          "t": "img",
+          "src": "medien/emxn06damr50k-mxne4sjn.jpg"
+        }
       ]
     }
   ]
