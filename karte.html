@@ -19,14 +19,14 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612141806">
+<link rel="stylesheet" href="style.css?v=202612141810">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612141806"></script>
-<script defer src="sicht.js?v=202612141806"></script>
-<script defer src="fz-bild.js?v=202612141806"></script>
-<script defer src="werkzeuge.js?v=202612141806"></script>
-<script defer src="beta.js?v=202612141806"></script>
+<script defer src="karte.js?v=202612141810"></script>
+<script defer src="sicht.js?v=202612141810"></script>
+<script defer src="fz-bild.js?v=202612141810"></script>
+<script defer src="werkzeuge.js?v=202612141810"></script>
+<script defer src="beta.js?v=202612141810"></script>
 <style>
 .item.chg .ic{width:22px}
 .item .fl{display:block;width:16px;height:16px;border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
@@ -239,7 +239,10 @@ body.d-ansicht .ansicht{display:flex}
 /* Ein Knopf je Umschalter: er zeigt, wohin man wechselt (Globus ↔ flach, Sonne ↔ Mond) */
 #view .i-globus,#view.flach .i-flach,#licht .i-sonne,#licht.dunkel .i-mond{display:none}
 #view.flach .i-globus,#licht.dunkel .i-sonne{display:block}
-@media (max-width:520px){.an-bilder{gap:4px;padding:5px;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle}.an-bilder button{width:54px;font-size:7.5px;letter-spacing:0}.an-bild{height:54px;border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle}.an-zeile{gap:6px}}
+/* Handy: Ansichten in lesbarer Größe als Band zum Wischen statt zusammengequetscht */
+@media (max-width:520px){.an-bilder{max-width:calc(100vw - 70px);gap:6px;padding:6px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:calc(18px * var(--ecke,1))!important;corner-shape:squircle}
+  .an-bilder::-webkit-scrollbar{display:none}.an-bilder button{flex:none;width:76px;font-size:9px;letter-spacing:.02em;scroll-snap-align:start}
+  .an-bild{height:56px;border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle}.an-zeile{gap:6px}}
 /* Beta-Hinweis am Handy oben unter der Leiste – unten liegt dort das Werkzeugfeld */
 @media (max-width:720px){.beta{top:calc(max(14px,env(safe-area-inset-top)) + 56px);bottom:auto!important}}
 /* ===== Ebenen: Kacheln wie bei der Ansicht – an = hell, aus = gedimmt ===== */
@@ -318,7 +321,7 @@ body.d-ebenen .ebenen{display:flex}
 .wz-lbl.ring b{font-size:11px}
 .wz-lbl.ring.fahr{border-style:dashed}
 </style>
-<script src="lang.js?v=202612141806" defer></script>
+<script src="lang.js?v=202612141810" defer></script>
 </head>
 <body>
 <div id="map"></div>
@@ -751,6 +754,6 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sel) select(nul
 })();
 });
 </script>
-<script src="zaehler.js?v=202612141806" defer></script>
+<script src="zaehler.js?v=202612141810" defer></script>
 </body>
 </html>

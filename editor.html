@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612141806">
-<link rel="stylesheet" href="verwaltung.css?v=202612141806">
+<link rel="stylesheet" href="style.css?v=202612141810">
+<link rel="stylesheet" href="verwaltung.css?v=202612141810">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612141806"></script>
-<script src="karte.js?v=202612141806"></script>
+<script defer src="glas.js?v=202612141810"></script>
+<script src="karte.js?v=202612141810"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -706,7 +706,7 @@ async function load(){
   await loadImp(t); histInit();
   render(); if(!$("status").classList.contains("err")) refreshStatus(); else $("save").disabled = !token() || !(dirty || impDirty);
 }
-const GRENZE_STAND = 4;   /* wie in tools/lage_bereinigen.py */
+const GRENZE_STAND = 5;   /* wie in tools/lage_bereinigen.py */
 async function loadImp(t){
   let d = null;
   try{
@@ -748,7 +748,11 @@ $("save").onclick = async ()=>{
       const d = K.importData(); d.meta = d.meta || {}; d.meta.bearbeitet = new Date().toISOString();
       const text = JSON.stringify(d);
       try{ impSha = await ghPutPath(t, IMP_PATH, text, impSha, "Frontlinie aktualisiert"); }
-      catch(e){ if(e.status===409 || e.status===422){ const r = await ghGetPath(t, IMP_PATH); impSha = await ghPutPath(t, IMP_PATH, text, r.sha, "Frontlinie aktualisiert"); } else throw e; }
+      catch(e){ if(e.status===409 || e.status===422){ const r = await ghGetPath(t, IMP_PATH);
+          /* Server-Stand wurde inzwischen neu aufbereitet (neue Grenze): nicht mit dem alten Stand überschreiben */
+          let neuer = false; try{ const srv = JSON.parse(r.text); neuer = (srv.meta && srv.meta.grenze || 0) > ((K.importData().meta || {}).grenze || 0); }catch(_){}
+          if(neuer){ const f = new Error("Die Karte wurde inzwischen neu aufbereitet. Bitte die Seite neu laden und die Änderung noch einmal machen."); f.status = 409; throw f; }
+          impSha = await ghPutPath(t, IMP_PATH, text, r.sha, "Frontlinie aktualisiert"); } else throw e; }
       impDirty = false; store.del(LS.imp); undoStack = [];
     }
     let standOk = true;
@@ -757,6 +761,7 @@ $("save").onclick = async ()=>{
     refreshStatus(); renderOpts();
     toast(standOk ? "Gespeichert. In etwa einer Minute ist es online." : "Gespeichert, aber der Verlauf konnte nicht aktualisiert werden.");
   }catch(e){
+    if(e.status===409 && e.message.startsWith("Die Karte")){ setStatus(e.message, "err"); toast(e.message); $("save").disabled = false; return; }
     setStatus(e.status===401 ? "Schlüssel ungültig oder abgelaufen." : e.status===403||e.status===404 ? "Schlüssel darf nicht schreiben (Contents: Read and write?)." : "Speichern fehlgeschlagen. Nochmal versuchen.", "err");
     $("save").disabled = false;
   }

@@ -20,7 +20,7 @@ import shapely
 sys.path.insert(0, os.path.dirname(__file__)); import grenze
 
 BLAU = "#0070c0"
-GRENZE_STAND = 4             # erhöhen, wenn sich die Grenze ändert (gleiche Zahl in editor.html und karte.js)
+GRENZE_STAND = 5             # erhöhen, wenn sich die Grenze ändert (gleiche Zahl in editor.html und karte.js)
 GRAUZONE_BREITE = 0.12       # Lücken bis so weit (Grad) vom besetzten Gebiet sind Grauzone, alles weiter weg ist ukrainisch
 
 ne0, ne1, osm_ukr, osm_rus = (json.load(open(p)) for p in sys.argv[1:5])

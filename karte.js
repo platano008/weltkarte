@@ -237,7 +237,7 @@ function addEsri(map){
   const firstSymbol = (map.getStyle().layers.find(l=>l.type==="symbol")||{}).id;
   try{
     map.addSource("esri", {type:"raster", tiles:[ESRI_URLS[esriUrl]], tileSize:256, bounds:ESRI_BOUNDS, minzoom:7, maxzoom:19, attribution:ESRI_ATTR});
-    map.addLayer({id:"esri", type:"raster", source:"esri", minzoom:7, paint:{"raster-fade-duration":200}}, firstSymbol);
+    map.addLayer({id:"esri", type:"raster", source:"esri", minzoom:7, paint:{"raster-fade-duration":200, "raster-saturation":map._sw ? -1 : 0}}, firstSymbol);   /* S/W auch beim Ersatz-Server */
   }catch(e){}
 }
 function esriFailed(map){
@@ -655,7 +655,7 @@ function applyImportFilters(map){
 function addRussland(map){
   if(map.getSource("russland")) return;
   const before = map.getLayer("lage-area-fill") ? "lage-area-fill" : undefined;
-  map.addSource("russland", {type:"geojson", data:"daten/russland.geojson?grenze=4"});
+  map.addSource("russland", {type:"geojson", data:"daten/russland.geojson?grenze=5"});
   const v = ebenenAus.has("russland") ? "none" : "visible";      /* etwas heller als die besetzten Gebiete der Ukraine */
   map.addLayer({id:"ru-fill", type:"fill", source:"russland", layout:{visibility:v}, paint:{"fill-color":"#ffa0a0", "fill-opacity":0.26}}, before);
   map.addLayer({id:"ru-line", type:"line", source:"russland", layout:{"line-join":"round", visibility:v},
@@ -876,6 +876,7 @@ function createMap(opts){
     const logo = document.getElementById("mtLogo"); if(logo) logo.hidden = free || !!STYLES[current].own;
     const th = free ? "dark" : STYLES[current].theme;
     if(th){ try{ applyTheme(map, th); }catch(e){ console.warn("Farbschema:", e); } }
+    map._sw = !free && !!STYLES[current].sw;
     if(!free && STYLES[current].theme==="sat") addEsri(map);
     /* Satellit schwarz-weiß: alle Luftbilder ohne Farbe, Lagedaten bleiben farbig */
     if(!free && STYLES[current].sw) map.getStyle().layers.forEach(l=>{ if(l.type==="raster") try{ map.setPaintProperty(l.id, "raster-saturation", -1); }catch(e){} });
@@ -1651,7 +1652,7 @@ async function exportGainVideo(map, f, o = {}){
 
   /* Russland selbst (wie auf der Karte hellrot) und seine Grenzpunkte: an der Staatsgrenze gibt es keine Front */
   let russland = [];
-  try{ const rj = await fetch("daten/russland.geojson?grenze=4").then(r=>r.ok ? r.json() : null);
+  try{ const rj = await fetch("daten/russland.geojson?grenze=5").then(r=>r.ok ? r.json() : null);
     if(rj) russland = rj.features.flatMap(x=>x.geometry.type === "Polygon" ? [x.geometry.coordinates] : x.geometry.coordinates)
       .filter(pl=>pl[0].some(q=>Math.abs(q[0] - C[0]) < 14 && Math.abs(q[1] - C[1]) < 9)); }catch(e){}
   const grenzPunkte = new Set(); russland.forEach(pl=>pl.forEach(r=>r.forEach(q=>grenzPunkte.add(q[0].toFixed(5) + "," + q[1].toFixed(5)))));
