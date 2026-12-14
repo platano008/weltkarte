@@ -10,7 +10,6 @@
 const MAPTILER_KEY = "4TDQhzPsZwABTFDNshhB";
 const MT = n => `https://api.maptiler.com/maps/${n}/style.json?key=${MAPTILER_KEY}`;
 const STYLES = {
-  satsw:{name:"Satellit S/W", url:MT("hybrid-v4"), theme:"sat", sw:true},
   sat:  {name:"Satellit", url:MT("hybrid-v4"), theme:"sat"},
   karte:{name:"Karte",    url:()=>hellStyle(), theme:null, own:true},
   topo: {name:"Gelände",  url:()=>hellStyle(true), theme:null, own:true},
@@ -842,7 +841,7 @@ function wasdSteuerung(map){
   addEventListener("blur", ()=>tasten.clear());
 }
 function createMap(opts){
-  let current = opts.style || "sat", free = false, errs = 0, globe = opts.globe!==false;
+  let current = opts.style || "sat", free = false, errs = 0, globe = opts.globe!==false, satSw = !!opts.sw;   /* Satellit dunkel = schwarz-weiß */
   /* Leistung: Auflösung auf Handys mit sehr hoher Pixeldichte begrenzen, kürzere Überblendung, abgelaufene Kacheln nicht ständig neu laden */
   const map = new maplibregl.Map({container:opts.container, style:styleOf(current), center:START.center, zoom:START.zoom,
     attributionControl:false, doubleClickZoom: opts.doubleClickZoom!==false,
@@ -876,10 +875,10 @@ function createMap(opts){
     const logo = document.getElementById("mtLogo"); if(logo) logo.hidden = free || !!STYLES[current].own;
     const th = free ? "dark" : STYLES[current].theme;
     if(th){ try{ applyTheme(map, th); }catch(e){ console.warn("Farbschema:", e); } }
-    map._sw = !free && !!STYLES[current].sw;
+    map._sw = !free && current === "sat" && satSw;
     if(!free && STYLES[current].theme==="sat") addEsri(map);
     /* Satellit schwarz-weiß: alle Luftbilder ohne Farbe, Lagedaten bleiben farbig */
-    if(!free && STYLES[current].sw) map.getStyle().layers.forEach(l=>{ if(l.type==="raster") try{ map.setPaintProperty(l.id, "raster-saturation", -1); }catch(e){} });
+    if(map._sw) grau(true);
     if(drei){ try{ an3D(map, globe); }catch(e){ console.warn("3D:", e); } }
     try{ addRussland(map); }catch(e){ console.warn("Russland:", e); }
     if(importData){ try{ addImportLayers(map); }catch(e){ console.warn("Lagedaten:", e); } }
@@ -889,6 +888,9 @@ function createMap(opts){
     applyImportFilters(map); if(k === "russland") ["ru-fill","ru-line"].forEach(l=>{ if(map.getLayer(l)) map.setLayoutProperty(l, "visibility", an ? "visible" : "none"); }); };
   map.setBase = k=>{ if(free || !STYLES[k] || k===current) return; current = k; errs = 0; styleReady = false; map.setStyle(styleOf(k), {diff:false}); };
   map.setGlobe = g=>{ globe = g; try{ map.setProjection({type: g ? "globe" : "mercator"}); }catch(e){} if(drei && styleReady){ try{ map.setTerrain(g ? null : {source:"dem3d", exaggeration:1.5}); }catch(e){} } };
+  /* Satellit: Mond = schwarz-weiß, Sonne = farbig; wirkt auf alle Luftbilder, Lagedaten bleiben farbig */
+  function grau(an){ map.getStyle().layers.forEach(l=>{ if(l.type==="raster") try{ map.setPaintProperty(l.id, "raster-saturation", an ? -1 : 0); }catch(e){} }); }
+  map.setSw = on=>{ satSw = !!on; if(current !== "sat" || free) return; map._sw = satSw; grau(satSw); };
   map.setMixDunkel = on=>{ mixDunkel = !!on; if(current === "mix" && !free){ styleReady = false; map.setStyle(styleOf("mix"), {diff:false}); } };
   map.set3D = on=>{ drei = on; if(!styleReady) return; try{ on ? an3D(map, globe, true) : aus3D(map); }catch(e){ console.warn("3D:", e); } };
   map.currentBase = ()=>current;
