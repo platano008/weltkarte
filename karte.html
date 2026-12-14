@@ -19,31 +19,20 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612141554">
-<link rel="stylesheet" href="bogen.css?v=202612141554">
+<link rel="stylesheet" href="style.css?v=202612141609">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612141554"></script>
-<script defer src="bogen.js?v=202612141554"></script>
-<script defer src="sicht.js?v=202612141554"></script>
-<script defer src="fz-bild.js?v=202612141554"></script>
-<script defer src="werkzeuge.js?v=202612141554"></script>
-<script defer src="beta.js?v=202612141554"></script>
+<script defer src="karte.js?v=202612141609"></script>
+<script defer src="sicht.js?v=202612141609"></script>
+<script defer src="fz-bild.js?v=202612141609"></script>
+<script defer src="werkzeuge.js?v=202612141609"></script>
+<script defer src="beta.js?v=202612141609"></script>
 <style>
 .item.chg .ic{width:22px}
 .item .fl{display:block;width:16px;height:16px;border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .fl.ru{background:linear-gradient(#fff 33.3%,#1c3fbf 33.3% 66.6%,#d52b1e 66.6%)}
 .fl.ua{background:linear-gradient(#1f63d6 50%,#ffd200 50%)}
 .fl.grau{background:#9a9a9a}
-/* angeklickter Gewinn: als Ordner (bogen.js) statt der normalen Karte */
-.o-karte{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right));top:max(110px,calc(env(safe-area-inset-top) + 110px));animation:oGross .45s cubic-bezier(.2,.9,.25,1.1) both}
-.o-x{position:absolute;z-index:2;top:2px;right:8px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:50%!important;background:rgba(0,0,0,.45);color:#fff;cursor:pointer}
-.o-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
-.o-knoepfe{display:flex;gap:6px}
-.o-knoepfe button{height:2.3em;padding:0 .9em;border:0;border-radius:999px!important;background:rgba(255,255,255,.22);color:#fff;font-family:inherit;font-weight:600;font-size:.82em;line-height:1;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
-.o-knoepfe button:hover{background:rgba(255,255,255,.36)}
-.o-knoepfe button.hell{background:#fff;color:#0c0c0e}
-@media (max-width:720px){.o-karte{left:12px;right:12px;top:max(60px,calc(env(safe-area-inset-top) + 60px));display:flex;justify-content:center}}
 @media (max-width:720px),(hover:none){.dock [data-aufnahme]{display:none}}
 /* Touch: Zoomen geht mit zwei Fingern – Zoom-Knöpfe weg, weniger auf dem Bildschirm */
 @media (hover:none),(pointer:coarse){.maplibregl-ctrl-top-right .maplibregl-ctrl-group{display:none}}
@@ -70,6 +59,15 @@ body.wz-on .nato{pointer-events:none}
 body .card{left:50%!important;right:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + var(--lineal) + 10px)!important;width:min(430px,calc(100vw - 24px))!important;max-height:min(62vh,600px);transform:translateX(-50%);
   border:1px solid var(--rand)!important;border-radius:calc(16px * var(--ecke,1))!important;box-shadow:0 20px 50px -20px rgba(0,0,0,.85);animation:morphAuf .42s cubic-bezier(.2,.8,.2,1)!important}
 body.c-auf .pille{opacity:0;transform:translateX(-50%) scale(.92);pointer-events:none}
+.c-kopf{display:flex;align-items:center;gap:12px}
+.c-ic{flex:none;min-width:40px;display:grid;place-items:center}
+.c-ic svg{display:block;max-width:56px;height:auto}
+.c-titel{flex:1;min-width:0}.c-titel h2{font-size:20px}
+.c-titel small{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
+.c-feld{width:30px;height:30px;border-radius:8px;background:var(--c);box-shadow:0 0 18px -2px var(--c)}
+.c-strich{width:34px;height:5px;border-radius:3px}
+.c-x{flex:none;align-self:flex-start;width:30px;height:30px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--muted);cursor:pointer}
+.c-x:hover{color:var(--fg)}.c-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .card{max-height:calc(100% - 100px);overflow-y:auto;overscroll-behavior:contain}
 .card .med{display:grid;gap:8px;margin:4px 0 2px}
 .card .med img,.card .med video,.card .med iframe{display:block;width:100%;height:auto;border:0;background:#111}
@@ -311,7 +309,7 @@ body.d-ebenen .ebenen{display:flex}
 .wz-lbl.ring b{font-size:11px}
 .wz-lbl.ring.fahr{border-style:dashed}
 </style>
-<script src="lang.js?v=202612141554" defer></script>
+<script src="lang.js?v=202612141609" defer></script>
 </head>
 <body>
 <div id="map"></div>
@@ -372,7 +370,6 @@ body.d-ebenen .ebenen{display:flex}
   <div class="tl-ends"><span id="tlFirst"></span><span id="tlLast"></span></div>
 </div>
 <div class="card" id="card" hidden></div>
-<div class="o-karte" id="ordnerKarte" role="dialog" aria-label="Gewinn" hidden></div>
 <div class="toast" id="toast" style="position:fixed;left:50%;bottom:calc(30px + var(--panel-h,0px));transform:translateX(-50%);z-index:30;background:var(--fg);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;box-shadow:inset 3px 0 0 var(--volt)" hidden></div>
 
 <script>
@@ -515,8 +512,8 @@ map.on("click", e=>{
   const imp = ["imp-sym", "imp-sym-small"].filter(l=>map.getLayer(l));
   if(imp.length && map.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]], {layers:imp}).length) return;   /* Truppenzeichen: eigene Karte, siehe unten */
   if(!map.queryRenderedFeatures(e.point,{layers:["lage-hit","lage-area-fill"]}).length) select(null);
+  if(chgSel && map.getLayer("imp-change-fill") && !map.queryRenderedFeatures(e.point,{layers:["imp-change-fill"]}).length) chgSelect(null);
 });
-const fmtLL = (lat,lng)=>`${Math.abs(lat).toFixed(4)}° ${lat>=0?"N":"S"}  ${Math.abs(lng).toFixed(4)}° ${lng>=0?"O":"W"}`;
 
 fetch("karte.json", {cache:"no-cache"}).then(r=>r.ok?r.json():K.emptyData()).catch(()=>K.emptyData()).then(d=>{
   DATA = d && d.elemente ? d : K.emptyData();
@@ -539,11 +536,6 @@ function render(){
 function icon(el){
   if(el.typ==="symbol") return `<span class="ic">${K.symbolSVG(el,18).svg}</span>`;
   return `<span class="ic"><i class="sw${el.typ==="flaeche"?" area":""}" style="background:${esc(K.farbe(el.farbe))}"></i></span>`;
-}
-function measure(el){
-  if(el.typ==="linie"||el.typ==="pfeil") return Math.round(K.lineKm(el.koordinaten)).toLocaleString("de-DE")+" km";
-  if(el.typ==="flaeche") return Math.round(K.areaKm2(el.koordinaten)).toLocaleString("de-DE")+" km²";
-  return "";
 }
 const fmtDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d||""); return m ? `${m[3]}.${m[2]}.${m[1]}` : (d||""); };
 /* ===== Leiste: Veränderungen der Front, nach Gruppen (Offensiven) ===== */
@@ -620,20 +612,17 @@ function chgSelect(cid, fly, ohneKarte){
   if(cid && sel) select(null);
   chgSel = cid || null; ensureChgLayers(); renderList();
   const card = $("card"), f = cid ? K.changes().find(x=>x.properties.cid===cid) : null;
-  const ok = $("ordnerKarte");
-  if(f && ohneKarte){ card.hidden = true; ok.hidden = true; if(mq.matches) document.body.classList.remove("k-auf"); if(fly) flyChg(f); return; }
+  if(f && ohneKarte){ card.hidden = true; if(mq.matches) document.body.classList.remove("k-auf"); if(fly) flyChg(f); return; }
   try{ history.replaceState(null, "", f ? "#chg=" + encodeURIComponent(cid) : location.pathname + (location.hash.startsWith("#stand=") ? location.hash : "")); }catch(e){}
-  if(!f){ ok.hidden = true; if(!sel) card.hidden = true; return; }
-  const p = f.properties, g = K.gruppen().find(x=>x.id===p.gruppe), W = Math.min(360, innerWidth - 24);
-  ok.innerHTML = '<button class="o-x" id="cx" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-    + Bogen.ordner({cid, r:CCOL[p.richtung] ? p.richtung : "grau", name:chgTitle(p), d:p.datum, km2:K.changeArea(f),
-        dir:[p.direktion ? dirLabel(p.direktion) : "", g ? g.name : ""].filter(Boolean).join(" · ")}, W, Math.round(W * .72),
-      '<span class="o-knoepfe"><button id="cLink">Link</button><button class="hell" id="cZoom">Hinzoomen</button></span>');
-  card.hidden = true; ok.hidden = false;
+  document.body.classList.toggle("c-auf", !!f); if(f) document.body.classList.remove("k-auf");
+  if(!f){ if(!sel) card.hidden = true; return; }
+  /* Gewinn: kommt wie die Zeichen aus dem Plyus heraus; links ein Farbfeld der Seite, darunter Fläche und Richtung */
+  const p = f.properties, nf = new Intl.NumberFormat("de-DE", {maximumFractionDigits:1});
+  const unter = [p.name && p.name !== K.SEITE[p.richtung] ? K.SEITE[p.richtung] : "", nf.format(K.changeArea(f)) + " km²", p.direktion ? dirLabel(p.direktion) : ""].filter(Boolean).join(" · ");
+  card.innerHTML = kartenKopf(`<span class="c-feld" style="--c:${CCOL[p.richtung] || CCOL.grau}"></span>`, chgTitle(p), unter)
+    + (p.text ? `<p>${esc(p.text)}</p>` : "") + K.medienHTML(p);
+  card.hidden = false;
   $("cx").onclick = ()=>chgSelect(null);
-  $("cZoom").onclick = ()=>flyChg(f);
-  $("cLink").onclick = ()=>{ const url = location.href.split("#")[0] + "#chg=" + encodeURIComponent(cid);
-    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(()=>toast("Link kopiert"), ()=>prompt("Link:", url)); else prompt("Link:", url); };
   if(fly) flyChg(f);
 }
 /* Hinzoomen so, dass der Gewinn frei zwischen Tools oben und Pille/Liste unten liegt – auch am Handy */
@@ -647,40 +636,24 @@ function highlight(){
   markers.forEach(m=>m.getElement().classList.toggle("sel", !!sel && sel.id===m._id));
   if(map._natoPruefen) map._natoPruefen();
 }
-function center(el){
-  const c = el.typ==="symbol" ? [el.koordinaten] : el.koordinaten;
-  const lng = c.reduce((a,p)=>a+p[0],0)/c.length, lat = c.reduce((a,p)=>a+p[1],0)/c.length;
-  return [lng, lat];
-}
 function toast(t){ const el=$("toast"); el.textContent=t; el.hidden=false; clearTimeout(el._t); el._t=setTimeout(()=>el.hidden=true,2200); }
+/* Kopf der Auswahlkarte: Zeichen links, Titel und eine kleine Zeile, schlichtes X */
+const kartenKopf = (ic, titel, unter)=>`<div class="c-kopf"><span class="c-ic">${ic}</span><div class="c-titel"><h2>${esc(titel)}</h2>${unter ? `<small>${esc(unter)}</small>` : ""}</div>`
+  + `<button class="c-x" id="cx" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
 function select(el, fly){
   sel = el || null; highlight(); renderList();
-  if(sel) $("ordnerKarte").hidden = true;
   try{ history.replaceState(null, "", sel ? "#"+encodeURIComponent(sel.id) : location.pathname); }catch(e){}
   const card = $("card");
   /* die Auswahl kommt aus dem Plyus unten heraus; das Gewinne-Menü geht dafür zu */
-  document.body.classList.toggle("c-auf", !!sel); if(sel) document.body.classList.remove("k-auf");
-  if(!sel){ card.hidden = true; return; }
+  document.body.classList.toggle("c-auf", !!sel || !!chgSel); if(sel) document.body.classList.remove("k-auf");
+  if(!sel){ if(!chgSel) card.hidden = true; return; }   /* ein offener Gewinn bleibt stehen */
   const was = sel.beschreibung || K.describe(sel);
-  const m = measure(sel), [lng,lat] = center(sel);
-  const visual = sel.typ==="symbol" ? `<div class="big">${K.symbolSVG(sel,40).svg}</div>`
-    : `<div class="stripe${sel.stil==="gestrichelt"?" dash":""}" style="background:${sel.stil==="gestrichelt"?`repeating-linear-gradient(90deg,${esc(K.farbe(sel.farbe))} 0 9px,transparent 9px 14px)`:esc(K.farbe(sel.farbe))}"></div>`;
-  card.innerHTML = `<div class="row"><h2>${esc(sel.name||was)}</h2><button class="x" id="cx" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    ${visual}
-    <div class="meta"><span>${esc(was)}</span>${m?`<span>${m}</span>`:""}${sel.datum?`<span>${esc(fmtDate(sel.datum))}</span>`:""}</div>
-    ${sel.text?`<p>${esc(sel.text)}</p>`:""}
-    ${K.medienHTML(sel)}
-    <div class="coords">${fmtLL(lat,lng)}</div>
-    <div class="acts"><button id="cLink">Link kopieren</button><button id="cZoom">Hinzoomen</button></div>`;
+  /* links das Zeichen (bzw. ein Farbstrich), daneben der Name; keine Koordinaten, keine Knöpfe */
+  const ic = sel.typ==="symbol" ? K.symbolSVG(sel, 34).svg
+    : `<span class="c-strich" style="background:${sel.stil==="gestrichelt" ? `repeating-linear-gradient(90deg,${esc(K.farbe(sel.farbe))} 0 7px,transparent 7px 11px)` : esc(K.farbe(sel.farbe))}"></span>`;
+  card.innerHTML = kartenKopf(ic, sel.name || was, sel.name ? was : "") + (sel.text ? `<p>${esc(sel.text)}</p>` : "") + K.medienHTML(sel);
   card.hidden = false;
   $("cx").onclick = ()=>select(null);
-  $("cZoom").onclick = ()=>select(sel, true);
-  $("cLink").onclick = ()=>{
-    const url = location.href.split("#")[0] + "#" + encodeURIComponent(sel.id);
-    const ok = ()=>toast("Link kopiert");
-    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, ()=>prompt("Link:", url));
-    else prompt("Link:", url);
-  };
   if(fly){
     const c = sel.typ==="symbol" ? [sel.koordinaten] : sel.koordinaten;
     if(c.length===1) map.flyTo({center:c[0], zoom:Math.max(map.getZoom(),11), duration:1200});
@@ -769,6 +742,6 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sel) select(nul
 })();
 });
 </script>
-<script src="zaehler.js?v=202612141554" defer></script>
+<script src="zaehler.js?v=202612141609" defer></script>
 </body>
 </html>

@@ -351,7 +351,26 @@ const UNITS = {
   mar:  {name:"Marineinfanterie",        fn:"UCIN--"},
   vers: {name:"Versorgung",              fn:"USS---"},
   san:  {name:"Sanität",                 fn:"USM---"},
-  fm:   {name:"Fernmelder",              fn:"UUS---"}
+  fm:   {name:"Fernmelder",              fn:"UUS---"},
+  luftl:{name:"Luftlandetruppen",        fn:"UCIA--"},
+  leicht:{name:"Leichte Infanterie",     fn:"UCIL--"},
+  radpz:{name:"Radpanzer",               fn:"UCAW--"},
+  paw:  {name:"Panzerabwehr",            fn:"UCAA--"},
+  haub: {name:"Haubitzen",               fn:"UCFH--"},
+  moer: {name:"Mörser",                  fn:"UCFM--"},
+  flarak:{name:"Flugabwehrraketen",      fn:"UCDM--"},
+  flakg:{name:"Flugabwehrkanonen",       fn:"UCDG--"},
+  rakt: {name:"Raketentruppen",          fn:"UCM---"},
+  heli: {name:"Hubschrauber",            fn:"UCVR--"},
+  flz:  {name:"Flugzeuge",               fn:"UCVF--"},
+  kpio: {name:"Kampfpioniere",           fn:"UCEC--"},
+  sich: {name:"Sicherung",               fn:"UCS---"},
+  trans:{name:"Transport",               fn:"UST---"},
+  inst: {name:"Instandsetzung",          fn:"USX---"},
+  nd:   {name:"Militärnachrichtendienst",fn:"UUM---"},
+  abc:  {name:"ABC-Abwehr",              fn:"UUA---"},
+  mp:   {name:"Militärpolizei",          fn:"UUL---"},
+  kmb:  {name:"Kampfmittelbeseitigung",  fn:"UUE---"}
 };
 const ECHELONS = {"-":"–", D:"Zug", E:"Kompanie", F:"Bataillon", G:"Regiment", H:"Brigade", I:"Division", J:"Korps", K:"Armee"};
 function sidcOf(s){
@@ -373,7 +392,13 @@ const BILDER = {
   treffer:     {name:"Treffer",      d:"M16 1.5l3.2 8 7.3-4.5-3 8 8 1.5-7 4.5 5.5 6.5-8.5-1.5L20 30.5l-4-7.5-4 7.5-1.5-6.5L2 25.5 7.5 19l-7-4.5 8-1.5-3-8 7.3 4.5z"},
   schiff:      {name:"Schiff",       d:"M2.5 20h27l-4.5 8H7zM9.5 13.5h13V20h-13zM14.8 6h2.4v7.5h-2.4z"},
   fahrzeug:    {name:"Fahrzeug",     d:"M2.5 10h17v12h-17zM19.5 14h6l4 4.5V22h-10zM8.5 20.5a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zM23.5 20.5a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2z"},
-  stellung:    {name:"Stellung",     d:"M7 3h2.6v26H7zM9.6 4.5H26l-4.5 5.5 4.5 5.5H9.6z"}
+  stellung:    {name:"Stellung",     d:"M7 3h2.6v26H7zM9.6 4.5H26l-4.5 5.5 4.5 5.5H9.6z"},
+  mine:        {name:"Minen",        d:"M16 8.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM14.8 2h2.4v5h-2.4zM14.8 25h2.4v5h-2.4zM2 14.8h5v2.4H2zM25 14.8h5v2.4h-5z"},
+  bruecke:     {name:"Brücke",       d:"M2 11h28v3H2zM4 14h3v13H4zM25 14h3v13h-3zM7 14h18v2.5q-9 9.5-18 0z"},
+  feuer:       {name:"Brand",        d:"M16 2q9 8 9 17a9 9 0 0 1-18 0q0-6 4.5-10 .2 5.5 3.3 6.5Q17 9 16 2z"},
+  radar:       {name:"Radar",        d:"M4 5q15 1 22 15L14.5 24.5zM13.5 23l-3.5 7h12l-3.5-7zM24.5 3l3 3-6.5 6.5-1.8-1.8z"},
+  nachschub:   {name:"Nachschub",    d:"M4 9.5L16 5l12 4.5L16 14zM4 11.5l11 4.2V28L4 23.8zM17 15.7l11-4.2v12.3L17 28z"},
+  bunker:      {name:"Bunker",       d:"M3 27h26v-8.5Q29 9 16 9T3 18.5zM10 18h12v3H10z"}
 };
 /* Bildsymbol: Achteck in der Farbe der Seite, Motiv schwarz, schmale schwarze Kontur; vermutete gestrichelt */
 const ACHT = "M9.4 0H22.6L32 9.4V22.6L22.6 32H9.4L0 22.6V9.4Z";
@@ -652,7 +677,7 @@ function addImportLayers(map){
   map.addLayer({id:"imp-change-label", type:"symbol", source:"imp", minzoom:8, filter:recentLine(), layout:{"text-field":["case",["==",["get","nameAuto"],true],"",["coalesce",["get","name"],""]], "text-font":font, "text-size":11, "symbol-placement":"point"},
     paint:{"text-color":"#ffffff","text-halo-color":"rgba(0,0,0,0.9)","text-halo-width":1.5}}, before);
   const sym = (id, minzoom, size)=>({id, type:"symbol", source:"imp", minzoom, layout:{
-      "icon-image":["concat","imp-",["get","sidc"]], "icon-size":["interpolate",["linear"],["zoom"], ...SYM_ZOOM.flatMap(([z, f])=>[z, size*f])],
+      "icon-image":["concat","imp-",["get","sidc"]], "icon-size":size*SYM_GROESSE.m.f,
       "icon-allow-overlap":false, "text-optional":true,
       "text-field":["step",["zoom"],"",7.5,["coalesce",["get","name"],""]], "text-font":font, "text-size":11,
       "text-offset":[0,1.5], "text-anchor":"top", "text-max-width":9},
@@ -875,8 +900,10 @@ function createMap(opts){
 /* ---------------- NATO-Symbole als Marker ---------------- */
 /* Zeichen werden beim Herauszoomen kleiner (Zoom 5: knapp halb so gross), damit sie die Karte nicht zudecken */
 /* Symbolgröße nach Zoom: weit draußen klein, nah dran normal (eigene Symbole und Lagedaten gleich) */
-const SYM_ZOOM = [[4,.14],[6,.24],[8,.41],[10,.57],[12,.74]];      /* gleiche Kurve wie die Truppenzeichen der Lagedaten (icon-size) */
-function markerScale(z){ const S = SYM_ZOOM; if(z <= S[0][0]) return S[0][1]*26/30; for(let i=1;i<S.length;i++) if(z <= S[i][0]){ const [z0,a] = S[i-1], [z1,b] = S[i]; return (a + (b-a)*(z-z0)/(z1-z0))*26/30; } return S[S.length-1][1]*26/30; }
+/* Zeichen bleiben bei jedem Zoom gleich groß (überlappende werden ausgeblendet). Eigene Zeichen in drei Größen, Lagedaten wie „mittel“ */
+const SYM_GROESSE = {s:{name:"Klein", f:.42}, m:{name:"Mittel", f:.57}, l:{name:"Groß", f:.76}};
+const zeichenFaktor = el=>(SYM_GROESSE[el && el.zgr] || SYM_GROESSE.m).f;
+function markerScale(z, el){ return zeichenFaktor(el)*26/30; }
 /* Überlappende Zeichen ausblenden: der Reihe nach (wichtigste zuerst) behalten, was frei liegt.
    items: {x, y, w, h} in Pixeln (links oben, Größe); liefert, welche sichtbar bleiben */
 function freiLiegend(items){
@@ -888,9 +915,9 @@ const natoReihe = (a, b)=>(b.sel - a.sel) || (b.el.datum||"").localeCompare(a.el
 function hookMarkerZoom(map){
   if(map._nzHook) return; map._nzHook = true; map._natos = new Set();
   let lauf = 0;
-  const f = ()=>{ lauf = 0; try{ const nz = markerScale(map.getZoom()); map.getContainer().style.setProperty("--nz", nz.toFixed(3));
+  const f = ()=>{ lauf = 0; try{
     const liste = [...map._natos].filter(n=>n.m._map === map || !map._natos.delete(n)).map(n=>Object.assign(n, {sel: +n.div.classList.contains("sel")})).sort(natoReihe);
-    const sicht = freiLiegend(liste.map(n=>{ const p = map.project(n.m.getLngLat()); return {x:p.x - n.r.ax*nz, y:p.y - n.r.ay*nz, w:n.r.w*nz, h:n.r.h*nz}; }));
+    const sicht = freiLiegend(liste.map(n=>{ const p = map.project(n.m.getLngLat()), nz = markerScale(0, n.el); return {x:p.x - n.r.ax*nz, y:p.y - n.r.ay*nz, w:n.r.w*nz, h:n.r.h*nz}; }));
     liste.forEach((n, i)=>{ n.div.style.visibility = sicht[i] ? "" : "hidden"; }); }catch(e){} };
   map._natoPruefen = ()=>{ if(!lauf) lauf = requestAnimationFrame(f); };
   map.on("move", map._natoPruefen); f();
@@ -902,7 +929,7 @@ function symbolMarker(map, el, o){
   const div = document.createElement("div");
   div.className = "nato"; div.title = (el.name||"")+(el.name?" – ":"")+describe(el);
   if((el.datum||"") >= changeCutoff()) div.dataset.neu = "1";
-  div.innerHTML = `<div class="nz" style="transform-origin:${r.ax}px ${r.ay}px">${r.svg}<i class="ring" style="left:${r.ax}px;top:${r.ay}px"></i></div>`;
+  div.innerHTML = `<div class="nz" style="transform-origin:${r.ax}px ${r.ay}px;--nz:${markerScale(0, el).toFixed(3)}">${r.svg}<i class="ring" style="left:${r.ax}px;top:${r.ay}px"></i></div>`;
   div.style.width = r.w+"px"; div.style.height = r.h+"px";
   const m = new maplibregl.Marker({element:div, anchor:"top-left", offset:[-r.ax,-r.ay], draggable:!!o.draggable})
     .setLngLat(el.koordinaten).addTo(map);
@@ -2066,10 +2093,10 @@ async function exportImage(map, o){
     };
     g.save(); g.beginPath(); g.rect(M.x, M.y, M.w, M.h); g.clip();
     /* wie auf der Karte: so groß wie bei diesem Zoom, überlappende Zeichen fallen weg */
-    const nz = markerScale(map.getZoom())*(cssW/fw), zeichen = shown.filter(e=>e.typ==="symbol").map(el=>({el, sel:0, r:symbolSVG(el, 30)})).sort(natoReihe);
-    const frei = freiLiegend(zeichen.map(({el, r})=>{ const p = main.m.project(el.koordinaten); return {x:p.x - r.ax*nz, y:p.y - r.ay*nz, w:r.w*nz, h:r.h*nz}; }));
+    const nzE = el=>markerScale(0, el)*(cssW/fw), zeichen = shown.filter(e=>e.typ==="symbol").map(el=>({el, sel:0, r:symbolSVG(el, 30)})).sort(natoReihe);
+    const frei = freiLiegend(zeichen.map(({el, r})=>{ const p = main.m.project(el.koordinaten), nz = nzE(el); return {x:p.x - r.ax*nz, y:p.y - r.ay*nz, w:r.w*nz, h:r.h*nz}; }));
     for(const el of zeichen.filter((z, i)=>frei[i]).map(z=>z.el)){
-      const p = main.m.project(el.koordinaten), s = await symbolImg(el, 60), k = sx*nz/2;
+      const p = main.m.project(el.koordinaten), s = await symbolImg(el, 60), k = sx*nzE(el)/2;
       if(!s) continue;
       g.save(); g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 3*sx; g.shadowOffsetY = 1*sx;
       g.drawImage(s.img, M.x + p.x*sx - s.r.ax*k, M.y + p.y*sx - s.r.ay*k, s.r.w*k, s.r.h*k); g.restore();
@@ -2149,6 +2176,6 @@ async function exportImage(map, o){
 function emptyData(){ return {version:1, aktualisiert:null, elemente:[]}; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-window.Karte = {impTeil, istNeu, changeCutoff, snapInsert, introRings, markerScale, BILDER, medienHTML, exportWeekVideo, exportGainVideo, weekChanges, videoMime, canVideo, setRefDate, standSummary, SEITE, changes, gewinne, gruppen, ensureCids, changeArea, changeBounds, STYLES, START, SIDES, UNITS, ECHELONS, sidcOf, symbolSVG, describe, lineKm, areaKm2, toFeatures,
+window.Karte = {impTeil, istNeu, changeCutoff, snapInsert, introRings, markerScale, SYM_GROESSE, BILDER, medienHTML, exportWeekVideo, exportGainVideo, weekChanges, videoMime, canVideo, setRefDate, standSummary, SEITE, changes, gewinne, gruppen, ensureCids, changeArea, changeBounds, STYLES, START, SIDES, UNITS, ECHELONS, sidcOf, symbolSVG, describe, lineKm, areaKm2, toFeatures,
   addDataLayers, DATA_LAYERS, createMap, symbolMarker, emptyData, esc, applyTheme, exportImage, exportLayout, farbe, loadImport, replaceFront, nearestEdge, applyFrontEdit, undoFrontEdit, setImportData, refreshImport, importData: ()=>importData, importMeta: ()=>importData && importData.meta};
 })();

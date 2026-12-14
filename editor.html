@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612141554">
-<link rel="stylesheet" href="verwaltung.css?v=202612141554">
+<link rel="stylesheet" href="style.css?v=202612141609">
+<link rel="stylesheet" href="verwaltung.css?v=202612141609">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612141554"></script>
-<script src="karte.js?v=202612141554"></script>
+<script defer src="glas.js?v=202612141609"></script>
+<script src="karte.js?v=202612141609"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -955,7 +955,7 @@ function finishDraft(){
   draft = null; tool = "select"; change(); setTool("select"); select(el);
 }
 function placeSymbol(ll){
-  const el = {id:uid(), typ:"symbol", name:"", text:"", seite:prefs.seite, einheit:prefs.einheit, groesse:prefs.groesse, hq:prefs.hq, geplant:prefs.geplant, bild:prefs.bild||"", zusatz:"", koordinaten:ll};
+  const el = {id:uid(), typ:"symbol", name:"", text:"", seite:prefs.seite, einheit:prefs.einheit, groesse:prefs.groesse, hq:prefs.hq, geplant:prefs.geplant, bild:prefs.bild||"", zusatz:"", koordinaten:ll}; if(prefs.zgr) el.zgr = prefs.zgr;
   /* Werkzeug bleibt aktiv, damit man mehrere Symbole hintereinander setzen kann; Esc oder Auswahl beendet es */
   DATA.elemente.push(el); change();
   toast("Symbol gesetzt. Weiter tippen für noch eins, Esc zum Beenden.");
@@ -994,6 +994,7 @@ function symbolFields(s, mitArt = true, vorschau = true){
     <div><select class="f" id="fEch" aria-label="Größe" title="Größe">${Object.entries(K.ECHELONS).map(([k,v])=>`<option value="${k}" ${(s.groesse||"-")===k?"selected":""}>${v}</option>`).join("")}</select></div>
   </div>
   <div class="row"><label class="check"><input type="checkbox" id="fHq" ${s.hq?"checked":""}> Stab / Hauptquartier</label><label class="check"><input type="checkbox" id="fPlan" ${s.geplant?"checked":""}> Vermutet</label></div>`}
+  <div><label class="lbl">Größe auf der Karte</label><div class="sides" style="grid-template-columns:repeat(3,1fr)">${Object.entries(K.SYM_GROESSE).map(([k,v])=>`<button data-zg="${k}" class="${(s.zgr||"m")===k?"on":""}" style="${(s.zgr||"m")===k?"background:#fff;color:#09090a":""}">${v.name}</button>`).join("")}</div></div>
   ${vorschau ? `<div class="preview" id="pv">${K.symbolSVG(s,34).svg}</div>` : ""}`;
 }
 function wireSymbolFields(s, onChange){
@@ -1001,6 +1002,7 @@ function wireSymbolFields(s, onChange){
   o.querySelectorAll("[data-art]").forEach(b=>b.onclick=()=>{ s.bild = b.dataset.art === "bild" ? (s.bild || "panzer") : ""; onChange(true); toolsMarkieren(); });
   o.querySelectorAll("[data-bild]").forEach(b=>b.onclick=()=>{ s.bild = b.dataset.bild; onChange(true); });
   o.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{ s.seite=b.dataset.side; onChange(true); });
+  o.querySelectorAll("[data-zg]").forEach(b=>b.onclick=()=>{ if(b.dataset.zg === "m") delete s.zgr; else s.zgr = b.dataset.zg; onChange(true); });
   if($("fUnit")) $("fUnit").onchange = e=>{ s.einheit=e.target.value; onChange(); };
   if($("fEch")) $("fEch").onchange = e=>{ s.groesse=e.target.value; onChange(); };
   if($("fHq")) $("fHq").onchange = e=>{ s.hq=e.target.checked; onChange(); };
