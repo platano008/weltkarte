@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612140938">
-<link rel="stylesheet" href="verwaltung.css?v=202612140938">
+<link rel="stylesheet" href="style.css?v=202612141554">
+<link rel="stylesheet" href="verwaltung.css?v=202612141554">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612140938"></script>
-<script src="karte.js?v=202612140938"></script>
+<script defer src="glas.js?v=202612141554"></script>
+<script src="karte.js?v=202612141554"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -42,6 +42,7 @@
 .frame i:nth-child(4){right:-3px;bottom:-3px;border-right-width:3px;border-bottom-width:3px}
 .frame span{position:absolute;left:0;top:-26px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;background:var(--volt);color:var(--ink);padding:3px 7px}
 .shot{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:24px}
+.shot-text{display:grid;gap:8px}.shot-text textarea{resize:vertical;font-size:13px;line-height:1.45}.shot-text .btn{justify-self:start}
 .shot-in{background:var(--bg);border:1px solid var(--line-2);border-top:2px solid var(--volt);max-width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px;padding:16px;overflow:auto}
 .shot-in img{max-width:100%;max-height:65vh;display:block;object-fit:contain;background:#000}
 .shot-in img[hidden]{display:none}
@@ -426,7 +427,7 @@ body:not(.ed-auf) .panel .mehr{display:block}
   </details>
 </div>
 <div class="frame" id="frame" hidden><i></i><i></i><i></i><i></i><span id="frameLbl"></span></div>
-<div class="shot" id="shot" hidden><div class="shot-in"><img id="shotImg" alt="Exportierter Kartenausschnitt"><video id="shotVid" controls playsinline loop muted hidden></video><div class="row"><span class="status" id="shotInfo"></span><div class="row"><button class="btn sm" id="shotClose">Schließen</button><a class="btn sm volt" id="shotDl" download style="text-decoration:none">Herunterladen</a></div></div></div></div>
+<div class="shot" id="shot" hidden><div class="shot-in"><img id="shotImg" alt="Exportierter Kartenausschnitt"><video id="shotVid" controls playsinline loop muted hidden></video><div class="shot-text" id="shotTextBox" hidden><label class="lbl" for="shotText">Beschreibung für TikTok, Instagram, YouTube</label><textarea class="f" id="shotText" rows="6"></textarea><button class="btn sm" id="shotCopy">Text kopieren</button></div><div class="row"><span class="status" id="shotInfo"></span><div class="row"><button class="btn sm" id="shotClose">Schließen</button><a class="btn sm volt" id="shotDl" download style="text-decoration:none">Herunterladen</a></div></div></div></div>
 
 <script>
 const K = Karte, $ = id => document.getElementById(id), esc = K.esc;
@@ -1115,6 +1116,8 @@ async function videoErstellen(btnId, prefix, label, dateiname, erstellen){
     $("shotImg").hidden = true; const v = $("shotVid"); v.hidden = false; v.src = shotUrl; v.play().catch(()=>{});
     $("shotDl").href = shotUrl; $("shotDl").download = `${dateiname}.${r.ext}`;
     $("shotInfo").textContent = `${r.width} × ${r.height} · ${Math.round(r.seconds)} s · ${r.ext.toUpperCase()} · ${(r.blob.size/1048576).toFixed(1).replace(".",",")} MB · erstellt in ${fmtT((performance.now()-t0)/1000)}`;
+    /* fertige Beschreibung zum Video (nur beim Gewinn-Video), zum Anpassen und Kopieren */
+    $("shotTextBox").hidden = !r.text; $("shotText").value = r.text || "";
     $("shot").hidden = false;
   }catch(e){
     toast(e && e.code==="empty" ? "Keine Änderungen in diesem Zeitraum." : e && e.code==="nomedia" ? "Dieser Browser kann das Video nicht erstellen. Bitte Chrome oder Edge am PC nutzen." : e && e.code==="stuck" ? "Der Video-Encoder deines Browsers reagiert nicht. Bitte Seite neu laden und nochmal versuchen, am besten in Chrome." : e && e.name==="SecurityError" ? "Ein Kartendienst erlaubt keinen Export. Probier eine andere Kartenart." : "Video konnte nicht erstellt werden.");
@@ -1143,7 +1146,7 @@ async function makeShot(){
     if(shotUrl) URL.revokeObjectURL(shotUrl);
     shotUrl = URL.createObjectURL(r.blob);
     const d = new Date(), stamp = d.toISOString().slice(0,10);
-    $("shotImg").src = shotUrl; $("shotImg").hidden = false; $("shotVid").hidden = true; $("shotVid").removeAttribute("src");
+    $("shotImg").src = shotUrl; $("shotImg").hidden = false; $("shotVid").hidden = true; $("shotVid").removeAttribute("src"); $("shotTextBox").hidden = true;
     $("shotDl").href = shotUrl; $("shotDl").download = `lagekarte-${stamp}.${shot.format==="jpg"?"jpg":"png"}`;
     $("shotInfo").textContent = `${r.width} × ${r.height} px · ${(r.blob.size/1048576).toFixed(1).replace(".",",")} MB`;
     $("shot").hidden = false;
@@ -1153,6 +1156,7 @@ async function makeShot(){
   btn.disabled = false; btn.textContent = "Bild erstellen";
 }
 $("shotClose").onclick = ()=>{ $("shot").hidden = true; try{ $("shotVid").pause(); }catch(e){} };
+$("shotCopy").onclick = async ()=>{ const t = $("shotText"); try{ await navigator.clipboard.writeText(t.value); }catch(e){ t.select(); document.execCommand("copy"); } toast("Beschreibung kopiert"); };
 
 /* ---------- Frontlinie ---------- */
 function ensureFrontEdge(){
