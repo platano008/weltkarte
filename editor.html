@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612141609">
-<link rel="stylesheet" href="verwaltung.css?v=202612141609">
+<link rel="stylesheet" href="style.css?v=202612141722">
+<link rel="stylesheet" href="verwaltung.css?v=202612141722">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612141609"></script>
-<script src="karte.js?v=202612141609"></script>
+<script defer src="glas.js?v=202612141722"></script>
+<script src="karte.js?v=202612141722"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -661,7 +661,7 @@ function bytesToB64(bytes){ let s = ""; for(let i=0;i<bytes.length;i+=0x8000) s 
 function bildKlein(file){ return new Promise((ok, no)=>{ const im = new Image(), url = URL.createObjectURL(file); im.onload = ()=>{ const k = Math.min(1, 1600/Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.85)); }; im.onerror = no; im.src = url; }); }
 /* Bilder und Videos an einem eigenen Element oder einem Truppenzeichen der Lagedaten.
    holen() liefert das Objekt mit "medien" immer frisch (nach Rückgängig ist es ein neues), fertig() speichert die Änderung. */
-const medienKnoepfe = ()=>`<label class="ib" title="Bild hinzufügen"><svg viewBox="0 0 24 24">${IC.bild}</svg><input type="file" id="medImg" accept="image/*" hidden></label><label class="ib" title="Videodatei hinzufügen"><svg viewBox="0 0 24 24">${IC.video}</svg><input type="file" id="medVid" accept="video/mp4,video/webm,video/quicktime" hidden></label>${ic("link", "Video-Link hinzufügen", 'id="medLink"')}`;
+const medienKnoepfe = ()=>`<label class="ib" title="Bild hinzufügen"><svg viewBox="0 0 24 24">${IC.bild}</svg><input type="file" id="medImg" accept="image/*" multiple hidden></label><label class="ib" title="Videodatei hinzufügen"><svg viewBox="0 0 24 24">${IC.video}</svg><input type="file" id="medVid" accept="video/mp4,video/webm,video/quicktime" multiple hidden></label>${ic("link", "Video-Link hinzufügen", 'id="medLink"')}`;
 const medienLink = ()=>`<div class="row" id="medUrlZeile" hidden style="flex-wrap:nowrap"><input class="f" id="medUrl" type="url" placeholder="Video-Link (YouTube oder MP4)">${ic("plus", "Link hinzufügen", 'id="medAdd"')}</div>`;
 function wireMedien(holen, fertig, name){
   const L = $("medList"), M = holen().medien || [];
@@ -671,9 +671,10 @@ function wireMedien(holen, fertig, name){
   const hoch = async (b64, ext, t, vorschau)=>{ const tk = token(); if(!tk){ toast("Erst den GitHub-Schlüssel eintragen"); $("ghBox").open = true; return; }
     const pfad = "medien/" + String(name).replace(/[^\w-]/g, "") + "-" + Date.now().toString(36) + "." + ext; setStatus("Lädt hoch …");
     try{ await ghPutB64(tk, pfad, b64, "Karte: Medium"); if(vorschau) medPrev[pfad] = vorschau; dazu({t, src:pfad}); toast((t === "img" ? "Bild" : "Video") + " angehängt. Mit „Speichern“ wird es auf der Karte sichtbar."); }catch(e){ toast("Hochladen fehlgeschlagen"); } refreshStatus(); };
-  $("medImg").onchange = async e=>{ const f = e.target.files[0]; if(!f) return; try{ const d = await bildKlein(f); await hoch(d.split(",")[1], "jpg", "img", d); }catch(_){ toast("Bild konnte nicht gelesen werden"); } };
-  $("medVid").onchange = async e=>{ const f = e.target.files[0]; if(!f) return; if(f.size > MAX_VID){ toast("Video ist größer als 25 MB. Bitte als Link anhängen."); return; }
-    const ext = (f.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4"; await hoch(bytesToB64(new Uint8Array(await f.arrayBuffer())), ext, "vid"); };
+  /* mehrere Dateien auf einmal: nacheinander hochladen */
+  $("medImg").onchange = async e=>{ for(const f of [...e.target.files]){ try{ const d = await bildKlein(f); await hoch(d.split(",")[1], "jpg", "img", d); }catch(_){ toast("Bild konnte nicht gelesen werden"); } } };
+  $("medVid").onchange = async e=>{ for(const f of [...e.target.files]){ if(f.size > MAX_VID){ toast("Video ist größer als 25 MB. Bitte als Link anhängen."); continue; }
+    const ext = (f.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4"; await hoch(bytesToB64(new Uint8Array(await f.arrayBuffer())), ext, "vid"); } };
   $("medLink").onclick = ()=>{ const z = $("medUrlZeile"); z.hidden = !z.hidden; if(!z.hidden) $("medUrl").focus(); };
   $("medAdd").onclick = ()=>{ const u = $("medUrl").value.trim(); if(!/^https:\/\/\S+$/.test(u)){ toast("Bitte einen Link einfügen, der mit https:// beginnt."); return; } dazu({t:"vid", src:u}); };
 }

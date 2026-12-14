@@ -416,9 +416,12 @@ function medienHTML(el){
   const M = (el && el.medien) || []; if(!M.length) return "";
   const ok = u => /^(medien\/[\w.\-]+|https:\/\/[^\s"'<>]+)$/.test(u||"") ? u : "";
   const yt = u => { const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/.exec(u||""); return m ? m[1] : null; };
-  return '<div class="med">' + M.map(m=>{ const src = ok(m.src); if(!src) return "";
+  /* ein Medium direkt zeigen, mehrere als ausklappbares Band zum Wischen */
+  const nB = M.filter(m=>m.t === "img").length, nV = M.length - nB;
+  const titel = [nB ? nB + (nB === 1 ? " Bild" : " Bilder") : "", nV ? nV + (nV === 1 ? " Video" : " Videos") : ""].filter(Boolean).join(" · ");
+  return `<details class="med"${M.length === 1 ? " open" : ""}><summary>${titel}</summary><div class="med-band">` + M.map(m=>{ const src = ok(m.src); if(!src) return "";
     if(m.t === "img") return `<a href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="" loading="lazy"></a>`;
-    const y = yt(src); return y ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(y)}" allow="fullscreen; picture-in-picture" loading="lazy" title="Video"></iframe>` : `<video src="${esc(src)}" controls playsinline preload="metadata"></video>`; }).join("") + "</div>";
+    const y = yt(src); return y ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(y)}" allow="fullscreen; picture-in-picture" loading="lazy" title="Video"></iframe>` : `<video src="${esc(src)}" controls playsinline preload="metadata"></video>`; }).join("") + "</div></details>";
 }
 function symbolSVG(s, size){
   size = size||30;
