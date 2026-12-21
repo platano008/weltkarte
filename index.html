@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612211245">
+<link rel="stylesheet" href="style.css?v=202612211248">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -194,7 +194,6 @@ a.gate:hover{border-color:var(--fg)}
 a.gate .gv svg{transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
 a.gate:hover .gv svg{transform:scale(1.035)}
 .gate.off .gt b{color:#9a9a9a}
-.gnote{position:absolute;left:14px;bottom:10px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 /* Radar */
 .gate.ruht *,.gate.ruht *::before{animation-play-state:paused!important}
 @media (max-width:640px){.gate{margin-top:18px}
@@ -235,7 +234,6 @@ a.gate:hover{border:0}
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(180deg,transparent 0,#000 16%,#000 80%,transparent 100%);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(180deg,transparent 0,#000 16%,#000 80%,transparent 100%);mask-composite:intersect}
 .gt{position:relative;margin-top:clamp(-46px,-3vw,-18px);padding-left:0;padding-right:0}
-.gnote{left:50%;transform:translateX(-50%);bottom:26px}
 .hero{border-bottom:0}
 .f{background:none;padding:0}
 .gk-ua{fill:none;stroke:#5aa9f0;stroke-width:3}
@@ -302,7 +300,7 @@ a.gate:hover{border:0}
 .gates #g3 .gv{aspect-ratio:auto;height:clamp(200px,30vw,340px)}
 .gates .gt{margin-top:-10px;gap:8px;padding-bottom:0}
 .gates .gt b{font-size:clamp(22px,3.6vw,44px);line-height:1;margin-top:8px}
-.gates .gnote{font-size:8px;bottom:14%;white-space:nowrap}}
+}
 @media (min-width:700px) and (max-width:1099px){.orbit{transform:rotateX(56deg) scale(1.75)}}
 /* ===== Karten nebeneinander ab Tablet-Breite ===== */
 @media (min-width:700px){.gates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.4vw,34px);margin-top:clamp(30px,5vw,70px)}
@@ -310,7 +308,7 @@ a.gate:hover{border:0}
 .gates .gv{margin:0;height:auto;aspect-ratio:4/3}
 .gates .gt{margin-top:-10px;gap:8px;padding-bottom:0}
 .gates .gt b{font-size:clamp(22px,3.4vw,52px);line-height:1;margin-top:8px}
-.gates .gnote{font-size:9px;bottom:12%;white-space:nowrap}}
+}
 /* ===== Berichte ===== */
 .be-liste{display:grid;gap:14px}
 .akte{position:relative;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;padding:22px 22px 24px;border:1px solid var(--line-2);background:linear-gradient(180deg,#0d0d0d,#060606);color:inherit;text-decoration:none;overflow:hidden;transition:border-color .3s,transform .4s cubic-bezier(.2,.7,.2,1)}
@@ -398,8 +396,7 @@ a.gate:hover .gt b::after{transform:translateX(.25em)}
   transition:--rx .9s cubic-bezier(.2,.7,.2,1),--rz .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
 .gate.breit .g3d.maus{animation:none}
 @keyframes schwingB{from{--rz:-6deg;--rx:39deg}to{--rz:-2deg;--rx:44deg}}
-.gate.breit .gnote{left:calc(5% + 22px)!important;right:auto!important;bottom:calc(12% + 14px)!important;transform:none!important;z-index:5}
-.gd-nb{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1.4;stroke-linejoin:round}
+.gate.breit .gd-nb{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1.4;stroke-linejoin:round}
 a.gate.breit:hover .grahmen{border-color:rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 50px -8px rgba(255,255,255,.4)}
 .gate.breit .gt{position:absolute;inset:12% 5%;z-index:5;display:grid;place-items:center;margin:0;padding:0;pointer-events:none}
 .gate.breit .gt-in{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 34px 16px;border-radius:calc(22px * var(--ecke,1))!important;corner-shape:squircle;
@@ -484,8 +481,7 @@ html.lite .tick div{animation-duration:70s}
 /* Kartenblöcke dicht untereinander: Rahmen gleich groß wie vorher, aber weniger Leerraum drumherum */
 .gate.breit,.gates .gate.breit{--rh:calc(clamp(340px,44vw,560px)*.76);height:calc(var(--rh) + 90px)}
 .gate.breit .grahmen,.gate.breit .gt{inset:45px 5%}
-.gate.breit .gnote{bottom:calc(45px + 14px)!important}
-.gate.breit .gv{inset:-30px -3%}
+.gate.breit .gate.breit .gv{inset:-30px -3%}
 .gate.breit::after{inset:-30px -3%;background:linear-gradient(180deg,#000 0,#000 30px,transparent 80px,transparent calc(100% - 80px),#000 calc(100% - 30px),#000),linear-gradient(90deg,#000,transparent 9%,transparent 91%,#000)}
 .gates,.gates.gates{gap:0!important}
 .gate.breit + .gate.breit .gv,.gate.breit + .gate.breit::after{top:0}
@@ -596,8 +592,7 @@ html.lite .tick div{animation-duration:70s}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612211245" defer></script>
-<script src="beta.js?v=202612211245"></script>
+<script src="lang.js?v=202612211248" defer></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -648,7 +643,6 @@ html.lite .tick div{animation-duration:70s}
     <div class="gv gv-unten"><div class="g3d" id="g3dD"><svg id="gDrohnen" class="eb" style="--z:0px" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div></div>
     <div class="grahmen"></div>
     <div class="gv gv-oben" aria-hidden="true"><div class="g3d"><svg id="gDrohnenF" class="eb" style="--z:4px" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div></div>
-    <span class="gnote">Beispielhafte Darstellung</span>
     <div class="gt"><span class="gt-in"><b>Dronemap</b><span class="gt-sub">In Arbeit</span></span></div>
   </div>
   </div>
@@ -1013,7 +1007,7 @@ function drawViz(imp, recent){
   } else drohnen();
 })();
 if("IntersectionObserver" in window){
-  new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) Beta.verstecken(); else Beta.zeigen("seite", "Diese Seite ist in Beta"); $("hero").classList.toggle("paused", !e.isIntersecting); document.querySelector("section.hero").classList.toggle("paused", !e.isIntersecting); (window.__kreis || []).forEach(a=>{ try{ e.isIntersecting ? a.play() : a.pause(); }catch(_){} }); })).observe($("hero"));
+  new IntersectionObserver(es=>es.forEach(e=>{ $("hero").classList.toggle("paused", !e.isIntersecting); document.querySelector("section.hero").classList.toggle("paused", !e.isIntersecting); (window.__kreis || []).forEach(a=>{ try{ e.isIntersecting ? a.play() : a.pause(); }catch(_){} }); })).observe($("hero"));
   const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {rootMargin:"0px 0px -8% 0px"});
   document.querySelectorAll(".rv").forEach(n=>io.observe(n));
 } else document.querySelectorAll(".rv").forEach(n=>n.classList.add("in"));
@@ -1209,6 +1203,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612211245" defer></script>
+<script src="zaehler.js?v=202612211248" defer></script>
 </body>
 </html>

@@ -26,14 +26,13 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612211245">
+<link rel="stylesheet" href="style.css?v=202612211248">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612211245"></script>
-<script defer src="sicht.js?v=202612211245"></script>
-<script defer src="fz-bild.js?v=202612211245"></script>
-<script defer src="werkzeuge.js?v=202612211245"></script>
-<script defer src="beta.js?v=202612211245"></script>
+<script defer src="karte.js?v=202612211248"></script>
+<script defer src="sicht.js?v=202612211248"></script>
+<script defer src="fz-bild.js?v=202612211248"></script>
+<script defer src="werkzeuge.js?v=202612211248"></script>
 <style>
 .item.chg .ic{width:22px}
 .item .fl{display:block;width:16px;height:16px;border-radius:3px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
@@ -250,8 +249,6 @@ body.d-ansicht .ansicht{display:flex}
 @media (max-width:520px){.an-bilder{max-width:calc(100vw - 70px);gap:6px;padding:6px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:calc(18px * var(--ecke,1))!important;corner-shape:squircle}
   .an-bilder::-webkit-scrollbar{display:none}.an-bilder button{flex:none;width:76px;font-size:9px;letter-spacing:.02em;scroll-snap-align:start}
   .an-bild{height:56px;border-radius:calc(12px * var(--ecke,1))!important;corner-shape:squircle}.an-zeile{gap:6px}}
-/* Beta-Hinweis am Handy oben unter der Leiste – unten liegt dort das Werkzeugfeld */
-@media (max-width:720px){.beta{top:calc(max(14px,env(safe-area-inset-top)) + 56px);bottom:auto!important}}
 /* ===== Ebenen: Kacheln wie bei der Ansicht – an = hell, aus = gedimmt ===== */
 .ebenen{position:fixed;z-index:9;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);display:none;align-items:flex-start;gap:8px;max-width:calc(100vw - 16px)}
 body.d-ebenen .ebenen{display:flex}
@@ -328,7 +325,7 @@ body.d-ebenen .ebenen{display:flex}
 .wz-lbl.ring b{font-size:11px}
 .wz-lbl.ring.fahr{border-style:dashed}
 </style>
-<script src="lang.js?v=202612211245" defer></script>
+<script src="lang.js?v=202612211248" defer></script>
 </head>
 <body>
 <div id="map"></div>
@@ -407,7 +404,7 @@ const mq = window.matchMedia("(max-width:720px)");
 function setDock(name){
   ["ansicht","ebenen","wz","tl"].forEach(n=>{ const on = n===name; document.body.classList.toggle("d-"+n, on);
     const b = $("dock").querySelector(`[data-d=${n}]`); if(b) b.classList.toggle("on", on); });
-  if(name !== "wz"){ if(window.WZ && WZ.active()) WZ.stop(); Beta.verstecken(); }
+  if(name !== "wz"){ if(window.WZ && WZ.active()) WZ.stop(); }
   if(name){ toolsAuf(true); select(null); document.body.classList.remove("k-auf"); }
 }
 function toolsAuf(on){ document.body.classList.toggle("t-auf", on); $("toolsKnopf").setAttribute("aria-expanded", on); if(!on) setDock(null); }
@@ -523,8 +520,7 @@ window.plyusMap = map;
 })();
 /* Aus der Fahrzeugliste: karte.html#fz=Name öffnet „Fahrzeug setzen“ mit diesem Fahrzeug */
 setTimeout(()=>{ const m = /^#fz=(.+)$/.exec(fzHash); if(m && window.WZ && WZ.fahrzeug){ try{ setDock("wz"); }catch(e){} WZ.fahrzeug(decodeURIComponent(m[1])); } }, 600);
-window.WZ = window.Werkzeuge ? Werkzeuge.init(map, {onStart: t=>{ select(null); document.body.classList.remove("k-auf");
-  if(t === "sicht" || t === "fahrzeug") Beta.zeigen("werkzeug", "Dieses Werkzeug ist in Beta", {unten:74}); else Beta.verstecken(); }, onZurueck: ()=>setDock(null)}) : null;
+window.WZ = window.Werkzeuge ? Werkzeuge.init(map, {onStart: ()=>{ select(null); document.body.classList.remove("k-auf"); }, onZurueck: ()=>setDock(null)}) : null;
 const hideLoading = ()=>{ const rest = Math.max(0, 1400 - performance.now()); setTimeout(()=>{ $("loading").classList.add("done"); setTimeout(()=>{ $("loading").hidden = true; }, 900); }, rest); };
 
 map.on("load", hideLoading); setTimeout(hideLoading, 8000);
@@ -766,6 +762,6 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sel) select(nul
 })();
 });
 </script>
-<script src="zaehler.js?v=202612211245" defer></script>
+<script src="zaehler.js?v=202612211248" defer></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
   const W = {
     // Menü, Kopf, allgemein
     "Neueste Gewinne":"Latest gains", "Plyus – neueste Gewinne":"Plyus – latest gains", "Alle Gewinne anzeigen":"Show all gains", "Alle Gewinne":"All gains", "Startseite":"Home",
-    "Tools schließen":"Close tools", "Andere Kartenart wählen":"Choose another map type", "Ebenen: Flächen, Symbole und Pfeile ein- und ausblenden":"Layers: show or hide areas, symbols and arrows", "Ebenen":"Layers", "Pfeile":"Arrows", "Diese Seite ist in Beta":"This site is in beta", "Dieses Werkzeug ist in Beta":"This tool is in beta", "Hinweis schließen":"Close notice", "Zur flachen Karte":"Flat map", "Zum Globus":"Globe", "3D-Gelände":"3D terrain", "Topo":"Topo", "Zurück zu den Tools":"Back to tools", "Messen":"Measure", "Messen: Lineal, Fläche, Radius, Koordinate, Sichtfeld, Fahrzeug":"Measure: ruler, area, radius, coordinate, line of sight, vehicle",
+    "Tools schließen":"Close tools", "Andere Kartenart wählen":"Choose another map type", "Ebenen: Flächen, Symbole und Pfeile ein- und ausblenden":"Layers: show or hide areas, symbols and arrows", "Ebenen":"Layers", "Pfeile":"Arrows", "Hinweis schließen":"Close notice", "Zur flachen Karte":"Flat map", "Zum Globus":"Globe", "3D-Gelände":"3D terrain", "Topo":"Topo", "Zurück zu den Tools":"Back to tools", "Messen":"Measure", "Messen: Lineal, Fläche, Radius, Koordinate, Sichtfeld, Fahrzeug":"Measure: ruler, area, radius, coordinate, line of sight, vehicle",
     "Kartenwerkzeuge":"Map tools", "Plyus · Frontverlauf":"Plyus · Front line", "Fläche gesamt":"Total area", "Keine Gewinne eingetragen.":"No gains recorded.", "Liste konnte nicht geladen werden.":"The list could not be loaded.",
     "Jede eingetragene Gebietsänderung mit Datum, Seite und Fläche. Ein Klick öffnet die Stelle auf der Karte.":"Every recorded territorial change with date, side and area. A click opens the spot on the map.",
     "Karte":"Map", "Drohnenkarte":"Drone map", "in Arbeit":"in progress", "In Arbeit":"In progress", "folgt":"soon",
@@ -14,7 +14,7 @@
     "Nach unten":"Scroll down", "Sprache":"Language", "Zur Startseite":"Back to home", "Schließen":"Close",
     // Startseite
     "Sektor":"Sector", "Russo-Ukrainian War":"Russo-Ukrainian War", "Lagedaten":"Map data", "Veränderungen":"Changes", "Lagekarte Ukraine":"Ukraine situation map",
-    "Zur Lagekarte":"Open the map", "Beispielhafte Darstellung":"Illustrative example", "03 · Berichte":"03 · Reports", "Berichte":"Reports",
+    "Zur Lagekarte":"Open the map", "03 · Berichte":"03 · Reports", "Berichte":"Reports",
     "Einordnung":"Context", "statt Eilmeldung.":"not breaking news.",
     "Hintergründe zu den wichtigsten Veränderungen: was passiert ist, warum es zählt und was als Nächstes kommen kann.":"Background on the most important changes: what happened, why it matters and what could come next.",
     "Alle Berichte":"All reports", "Akte in Vorbereitung":"File in preparation", "In Vorbereitung":"In preparation",
