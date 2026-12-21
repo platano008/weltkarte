@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612210849">
+<link rel="stylesheet" href="style.css?v=202612210852">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -873,15 +873,16 @@ html.lite .tick div{animation-duration:70s}
 /* Ende der weißen Fläche: ruhige Wellenkante mit grauem Rand wie oben; Telegram/X als schwarze Pillen unter den Berichten */
 .w-sozial .wb{width:96px;height:52px;border-radius:999px!important}
 .w-sozial .wb svg{width:24px;height:24px}
-/* Farben der Kanäle, an den Originalen orientiert */
-.w-sozial .wb[data-sozial="telegram"]{background:linear-gradient(180deg,#2aabee,#229ed9)}
-.w-sozial .wb[data-sozial="twitter"]{background:#000}
-.w-sozial .wb[data-sozial="tiktok"]{background:#000;box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
+/* alle Knöpfe schwarz, jeder leuchtet in den Farben seines Kanals (an den Originalen orientiert) */
+.w-sozial .wb{background:#000}
+.w-sozial .wb[data-sozial="telegram"]{box-shadow:0 0 18px -2px rgba(42,171,238,.9),0 0 4px rgba(42,171,238,.6)}
+.w-sozial .wb[data-sozial="twitter"]{box-shadow:0 0 18px -3px rgba(120,120,120,.9),0 0 4px rgba(160,160,160,.5)}
+.w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="tiktok"] svg{filter:drop-shadow(-1.5px -1.5px 0 #25f4ee) drop-shadow(1.5px 1.5px 0 #fe2c55)}
-.w-sozial .wb[data-sozial="instagram"]{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}
+.w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612210849" defer></script>
-<script src="beta.js?v=202612210849"></script>
+<script src="lang.js?v=202612210852" defer></script>
+<script src="beta.js?v=202612210852"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1597,6 +1598,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612210849" defer></script>
+<script src="zaehler.js?v=202612210852" defer></script>
 </body>
 </html>
