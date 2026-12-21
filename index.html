@@ -17,7 +17,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|arsenal)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612141815">
+<link rel="stylesheet" href="style.css?v=202612210806">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -51,9 +51,6 @@ a{color:inherit}
 @keyframes flyin{from{opacity:0}to{opacity:1}}
 #viz{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 /* Radar: dreht sich um den Schwerpunkt der Front (nur transform, läuft auf der Grafikkarte) */
-.radar{position:absolute;width:56%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:0;animation:fadeIn 1.4s 3.2s both}
-.radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,59,82,0) 0deg,rgba(255,59,82,0) 300deg,rgba(255,59,82,.20) 357deg,rgba(255,120,135,.55) 360deg);-webkit-mask:radial-gradient(circle,transparent 0,#000 1%,#000 62%,transparent 70%);mask:radial-gradient(circle,transparent 0,#000 1%,#000 62%,transparent 70%);animation:spin 7s linear infinite;will-change:transform}
-.radar::after{content:"";position:absolute;inset:19%;border-radius:50%;border:1px solid rgba(255,255,255,.08);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes ping{from{transform:scale(.15);opacity:1}to{transform:scale(1.7);opacity:0}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -82,22 +79,16 @@ a{color:inherit}
 @keyframes flash{0%{opacity:0}30%{opacity:1;fill:#fff}100%{opacity:1}}
 /* Dauer-Effekte liegen als kleine eigene Ebenen über der Grafik: nur transform/opacity, die große Grafik wird nicht neu gezeichnet */
 .ov{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
-.v-pulse{fill:none;stroke:#ff3b52;stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:pulse2 2.4s ease-out 4.8s infinite backwards}
-@keyframes pulse2{from{transform:scale(.3);opacity:1}to{transform:scale(2.6);opacity:0}}
-.v-ret{transform-box:fill-box;transform-origin:center;animation:lock 1.1s cubic-bezier(.2,.8,.2,1) 5s both}
-.v-ret path{fill:none;stroke:#f2f3f5;stroke-width:1.6}
-.v-ret circle{fill:none;stroke:#f2f3f5;stroke-width:1;stroke-dasharray:3 5}
 @keyframes lock{from{opacity:0;transform:scale(5) rotate(90deg)}60%{opacity:1}}
 /* Lauflicht: ein Lichtpunkt mit Schweif fährt die Front entlang */
-.ov .run{position:absolute;left:0;top:0;width:46px;height:3px;margin:-1.5px 0 0 -46px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,160,170,.7) 70%,#fff);border-radius:2px;box-shadow:0 0 10px 1px rgba(255,90,110,.55);offset-rotate:auto;offset-anchor:100% 50%;offset-distance:0%;opacity:0;animation:fadeIn .6s 4.4s both,runp 22s linear 4.4s infinite;will-change:transform}
 @keyframes runp{to{offset-distance:100%}}
 /* Sparmodus: schaltet sich selbst ein, wenn das Gerät die Effekte nicht flüssig schafft */
 .lite #vizbox{perspective:none}
 .lite .tilt{transform:none!important;will-change:auto;transition:none;animation:none!important;opacity:1}
-.lite .radar,.lite .ov .run,.lite .scan,.radar,.ov .run,.v-ret,.hero .hud,.hero .brk{display:none}
+.lite .scan,.hero .hud,.hero .brk{display:none}
 .v-callg{animation:fadeIn .7s 5.9s both}
 /* nach dem Intro: Einmal-Animationen ablegen, damit nichts mehr mitgerechnet wird */
-.settled .v-ua,.settled .v-front,.settled .v-uafront,.settled .v-uaglow,.settled .v-gz,.settled .v-ru,.settled .v-glow,.settled .v-unit,.settled .v-chg,.settled .v-callg,.settled .v-ret{animation:none}
+.settled .v-ua,.settled .v-front,.settled .v-uafront,.settled .v-uaglow,.settled .v-gz,.settled .v-ru,.settled .v-glow,.settled .v-unit,.settled .v-chg,.settled .v-callg{animation:none}
 .settled .v-ua,.settled .v-front,.settled .v-uafront{stroke-dasharray:none}
 .v-call{stroke:#f2f3f5;stroke-width:1;fill:none}
 .v-callt{fill:#f2f3f5;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.06em}
@@ -271,8 +262,6 @@ footer a{color:var(--muted)}
   #vizbox{width:200%;right:-22%;top:-2%;transform:none;perspective:none}
   /* Handy: gleiche Abfolge, aber ohne 3D-Kippen und mit einfachem Radar-Ping statt drehendem Kegel (schont Akku und Grafik) */
   .tilt{will-change:auto}
-  .radar::before{background:none;-webkit-mask:none;mask:none;inset:32%;border:1px solid rgba(255,96,116,.6);animation:ping 3.4s ease-out 3.2s infinite backwards}
-  .radar::after{display:none}
   .hud{display:none}
   .band .wrap{flex-direction:column;align-items:flex-start}
   section.blk{padding-top:56px}
@@ -481,27 +470,9 @@ footer .mark{height:22px}
 .lay .f{fill:#6d1220;fill-opacity:.55}
 .lay.l2 .f{fill:#c21d2e;fill-opacity:.42}
 .lay .k{fill:none;stroke:#ff5a6e;stroke-width:2.2;stroke-linejoin:round}
-.ov .run{translate:0 0 15px}
 /* Verbände: Stab mit Zeichen, zum Betrachter gedreht */
 .mast{width:0;height:0;transform-style:preserve-3d;transform:rotateZ(15deg)}
 .mast .st{position:absolute;left:-1px;bottom:0;width:2px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(0deg,rgba(255,255,255,.75),rgba(255,255,255,.15));animation:hoch .7s cubic-bezier(.2,1.5,.4,1) both}
-.mast.stadt .st{width:2px;background:linear-gradient(0deg,#fff,rgba(255,255,255,.35))}
-.ort{width:0;height:0}
-.ort::before,.ort::after{content:"";position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
-.ort::before{width:9px;height:9px;background:#fff;box-shadow:0 0 12px 2px rgba(255,255,255,.55)}
-.ort::after{width:30px;height:30px;border:1.5px solid rgba(255,255,255,.7)}
-.kopf .sn{position:absolute;left:0;bottom:4px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:5px 10px 5px 8px;background:#000;border:1px solid rgba(255,255,255,.6);
-  font:700 13px/1 var(--display);letter-spacing:.2em;text-transform:uppercase;color:#fff;white-space:nowrap}
-.kopf .sn::before{content:"";width:7px;height:7px;background:#fff}
-.kopf .sn i{display:none;width:0;height:0;border-left:8px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent;transform:rotate(var(--pw,0rad))}
-.kopf.rand .sn{opacity:.8}
-.kopf.rand .sn::before{display:none}
-.kopf.rand .sn i{display:block}
-.welle{width:0;height:0}
-.welle::before,.welle::after{content:"";position:absolute;left:-260px;top:-260px;width:520px;height:520px;border-radius:50%;opacity:0;
-  border:2px solid rgba(255,90,110,.95);box-shadow:0 0 30px rgba(255,60,80,.55),inset 0 0 30px rgba(255,60,80,.35);animation:welle 2s cubic-bezier(.1,.7,.3,1) var(--w) both}
-.welle::after{border-color:rgba(255,255,255,.9);box-shadow:0 0 24px rgba(255,255,255,.4);animation-delay:calc(var(--w) + .22s)}
-@keyframes welle{from{transform:scale(.02);opacity:1}60%{opacity:.6}to{transform:scale(1.9);opacity:0}}
 @keyframes hoch{from{transform:rotateX(-90deg) scaleY(0)}}
 .mast .st{transform-style:preserve-3d}
 .mast b{position:absolute;left:50%;bottom:100%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(var(--kipp,48deg))}
@@ -514,12 +485,6 @@ footer .mark{height:22px}
 .saeule::after{content:"";position:absolute;left:50%;bottom:-9px;width:46px;height:18px;margin-left:-23px;border:2px solid #ff6b7d;border-radius:50%;animation:ping 2.2s ease-out infinite}
 @keyframes glimmen{to{opacity:.45}}
 /* Pfeil des Vorstoßes: liegt knapp über der Karte und wächst */
-.pfeil{width:0;height:0;transform-origin:0 0}
-.pfeil b{position:absolute;left:0;top:-3.5px;width:var(--l);height:7px;background:#e23a50;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);transform-origin:0 50%;animation:pfw 5.4s cubic-bezier(.5,0,.2,1) var(--w) infinite both}
-.pfeil i{position:absolute;left:0;top:-9px;width:16px;height:18px;background:#e23a50;clip-path:polygon(0 0,100% 50%,0 100%);animation:pfk 5.4s cubic-bezier(.5,0,.2,1) var(--w) infinite both}
-.pfeil.ua b{background:#2f7fe0}.pfeil.ua i{background:#2f7fe0}
-@keyframes pfw{0%{transform:scaleX(0);opacity:0}6%{opacity:1}48%,84%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
-@keyframes pfk{0%{transform:translateX(0);opacity:0}6%{opacity:1}48%,84%{transform:translateX(calc(var(--l) - 2px));opacity:1}100%{transform:translateX(calc(var(--l) - 2px));opacity:0}}
 /* schwebendes Schild */
 .schild{width:0;height:0;transform:translateZ(205px) rotateZ(5deg) rotateX(-90deg);animation:fadeIn .8s 5.6s both}
 .schild span,.schild small{position:absolute;left:14px;white-space:nowrap;font-family:var(--mono);color:#fff}
@@ -529,7 +494,6 @@ footer .mark{height:22px}
 .wand{left:0;top:0;width:0;height:0;transform-style:preserve-3d;animation:wand 9s linear 4s infinite both}
 @keyframes wand{from{transform:translateX(0)}to{transform:translateX(var(--weg))}}
 .wand-i{position:absolute;left:0;top:0;height:120px;transform-origin:0 0;transform:rotateZ(90deg) rotateX(90deg);background:linear-gradient(0deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.05) 80%,rgba(255,255,255,.5) 100%)}
-.radar{transform:translate(-50%,-50%) translateZ(16px)}
 .lite #vizbox{perspective:2600px}
 .lite .wand,.lite .saeule::after{display:none}
 .scan{display:none}
@@ -678,7 +642,7 @@ a.gate:hover .gv .eb{transform:translateZ(var(--z))}
 .gd-ua{fill:#161616;stroke:#d9d9d9;stroke-width:2}
 .gd-ru{fill:rgba(194,29,46,.16);stroke:#b23a47}
 .gd-z{animation-duration:15s;stroke-width:2.5}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.v-front,.v-ua,.v-uafront{stroke-dasharray:none}.ov .run,.radar{display:none}.rv,.tilt{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.v-front,.v-ua,.v-uafront{stroke-dasharray:none}.rv,.tilt{opacity:1;transform:none}}
 
 /* ===== Neue Textschrift + mittige Kartenblöcke + Weltkugel ===== */
 .gates .gt,.gt{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
@@ -816,7 +780,7 @@ html.lite .gx-funken,html.lite .gx-feuer{display:none}
 /* sparsamer Modus (Tablets, Handys, schwache Rechner) */
 html.lite .nb{-webkit-mask-image:none;mask-image:none}
 html.lite .szug{filter:none}
-html.lite .scan,html.lite .radar{display:none}
+html.lite .scan{display:none}
 html.lite .tick div{animation-duration:70s}
 
 /* Kartenblöcke enger zusammen und weiter oben; kräftigere Farben in der Dronemap */
@@ -964,8 +928,8 @@ html.lite .tick div{animation-duration:70s}
 #chg .row.getroffen,#chg.xp-an .row.getroffen{animation:getroffen .7s cubic-bezier(.3,.7,.4,1)}
 @keyframes getroffen{0%{background:rgba(255,150,60,.35);transform:translateY(3px)}30%{transform:translateY(-2px)}100%{background:transparent;transform:none}}
 </style>
-<script src="lang.js?v=202612141815" defer></script>
-<script src="beta.js?v=202612141815"></script>
+<script src="lang.js?v=202612210806" defer></script>
+<script src="beta.js?v=202612210806"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -996,7 +960,7 @@ html.lite .tick div{animation-duration:70s}
   <div class="menu-logo"><a class="menu-heim" href="./" aria-label="Plyus – Startseite"><svg class="szug-k" viewBox="0 0 558.8 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L436.0 0.0Q438.0 0.0 438.0 2.0L438.0 26.7Q438.0 28.7 436.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L434.9 35.7Q438.0 35.7 438.0 38.7L438.0 96.1Q438.0 100.0 434.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L405.5 71.3Q406.0 71.3 406.0 70.8L406.0 64.8Q406.0 64.3 405.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z"/></g></svg></a><p class="menu-klein"><a href="mitwirkende.html">Mitwirkende</a><a href="kontakt.html">Kontakt</a><a href="impressum.html">Impressum</a></p></div>
 </div>
 <section class="hero">
-  <div id="hero" aria-hidden="true"><div id="vizbox"><div class="tilt" id="tilt"><div class="orbit" id="orbit"><div class="dreh" id="dreh"><svg id="viz"></svg><div class="radar" id="radar"></div><div class="ov" id="ov"></div></div></div></div></div><div class="scan"></div><span class="brk a"></span><span class="brk b"></span>
+  <div id="hero" aria-hidden="true"><div id="vizbox"><div class="tilt" id="tilt"><div class="orbit" id="orbit"><div class="dreh" id="dreh"><svg id="viz"></svg><div class="ov" id="ov"></div></div></div></div></div><div class="scan"></div><span class="brk a"></span><span class="brk b"></span>
     <div class="hud"><div>Sektor <b>Ukraine</b></div><div>Lagedaten <b id="hudSrc">–</b></div><div>Veränderungen 14T <b id="hudChg">–</b></div></div></div>
   <div class="hero-mid">
     <div class="kicker"><i></i><span id="kick">Russo-Ukrainian War</span></div>
@@ -1154,23 +1118,15 @@ function drawViz(imp, recent){
   /* Überlagerung in Zeichen-Koordinaten, wird mit der Grafik mitskaliert */
   const ov = $("ov"); ov.innerHTML = ""; ov.style.width = W.toFixed(0) + "px"; ov.style.height = H.toFixed(0) + "px";
   const fit = ()=>{ ov.style.transform = "scale(" + ($("vizbox").clientWidth / W).toFixed(4) + ")"; };
-  fit(); if("ResizeObserver" in window) new ResizeObserver(fit).observe($("vizbox")); else addEventListener("resize", fit);
-  const hv = (cls, x, y, html)=>{ const n = document.createElement("div"); n.className = cls; n.style.left = x.toFixed(1) + "px"; n.style.top = y.toFixed(1) + "px"; if(html) n.innerHTML = html; ov.appendChild(n); return n; };
-  /* Lauflicht auf der längsten Frontlinie */
-  if(big && window.CSS && CSS.supports && CSS.supports("offset-path", "path('M0 0L1 1')")){ const r = hv("run", 0, 0); r.style.offsetPath = "path('" + big.d + "')"; }
+  fit(); if("ResizeObserver" in window) new ResizeObserver(fit).observe($("vizbox")); else addEventListener("resize", fit); 
   /* Großverbände als Punkte */
   F.filter(f=>f.properties && f.properties.art==="symbol" && f.properties.ebene==="units" && f.geometry && f.geometry.type==="Point").forEach((f,k)=>{
     const [x,y] = P(f.geometry.coordinates), sid = (f.properties.sidc||"")[1], col = sid==="H" ? "#ff7685" : sid==="F" ? "#6aa8ff" : "#c9ccd2";
     el("rect",{x:(x-3).toFixed(1),y:(y-3).toFixed(1),width:6,height:6,fill:col,class:"v-unit",style:`animation-delay:${(3.4+k*0.045).toFixed(2)}s`},g); });
   /* Veränderungen: kräftig, mit Puls */
   recent.forEach(x=>{ polys({geometry:x.g}).forEach(p=>el("path",{d:d(p[0],0.3),class:"v-chg"},g)); });
-  if(recent[0]){ const x = recent.reduce((a,b)=>b.km2>a.km2?b:a), [cx,cy] = P(x.c), tx = Math.max(cx-300, 20), ty = Math.max(cy-80, 40);
-    const r = el("g",{class:"v-ret"},g); el("circle",{cx,cy,r:22},r);
-    el("path",{d:`M${cx-30} ${cy-18}V${cy-30}H${cx-18}M${cx+18} ${cy-30}H${cx+30}V${cy-18}M${cx+30} ${cy+18}V${cy+30}H${cx+18}M${cx-18} ${cy+30}H${cx-30}V${cy+18}`},r);
-}
-  /* Radar um den Schwerpunkt der Front */
+  /* Schwerpunkt der Front: um ihn dreht sich die Bühne */
   const rc = recent[0] ? P(recent.reduce((a,b)=>b.km2>a.km2?b:a).c) : big ? P(big.ring.reduce((s,q)=>[s[0]+q[0]/big.ring.length, s[1]+q[1]/big.ring.length],[0,0])) : [W*.7,H*.5];
-  $("radar").style.left = (rc[0]/W*100).toFixed(2) + "%"; $("radar").style.top = (rc[1]/H*100).toFixed(2) + "%";
 
   /* Blickpunkt: die Bühne dreht sich um den Schwerpunkt der Front, und der liegt im Bild rechts oberhalb der Mitte */
   { const fx = (rc[0]/W*100).toFixed(1) + "%", fy = (rc[1]/H*100).toFixed(1) + "%"; $("vizbox").style.setProperty("--fx", fx); $("vizbox").style.setProperty("--fy", fy); $("orbit").style.transformOrigin = $("dreh").style.transformOrigin = fx + " " + fy; }
@@ -1191,42 +1147,18 @@ function drawViz(imp, recent){
     const us = F.filter(f=>f.properties && f.properties.art==="symbol" && f.properties.ebene==="units" && f.geometry && f.geometry.type==="Point")
       .map(f=>{ const [x,y] = P(f.geometry.coordinates); return {x, y, s:(f.properties.sidc||"")[1], dd:Math.hypot(x-rc[0], y-rc[1])}; })
       .filter(u=>u.x > 20 && u.x < W-20 && u.y > 20 && u.y < H-20).sort((a,b)=>a.dd-b.dd);
-    const pick = []; for(const u of us){ if(pick.length >= (mob ? 12 : 26)) break; if(pick.every(q=>Math.hypot(q.x-u.x, q.y-u.y) > 26)) pick.push(u); }
+    const pick = []; for(const u of us){ if(pick.length >= (mob ? 8 : 16)) break; if(pick.every(q=>Math.hypot(q.x-u.x, q.y-u.y) > 26)) pick.push(u); }
     pick.forEach((u,i)=>{ const hgt = 34 + (i*37 % 30), k = u.s === "H" ? "ru" : u.s === "F" ? "ua" : "nn";
       div("mast " + k, `left:${u.x.toFixed(1)}px;top:${u.y.toFixed(1)}px`).innerHTML = `<div class="st" style="height:${hgt}px;animation-delay:${(3.2 + i*0.07).toFixed(2)}s"><b></b></div>`; kopfDazu(k, 3.2 + i*0.07 + 0.5); });
-    /* Hauptstädte: Ring auf der Karte, Stab und Namensschild darüber */
-    [["Kiew", 30.52, 50.45, 62], ["Moskau", 37.62, 55.76, 84]].forEach(([name, lo, la, hgt], i)=>{ const [x, y] = P([lo, la]), ab = 3 + i*0.3;
-      div("ort", `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`);
-      div("mast stadt", `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`).innerHTML = `<div class="st" style="height:${hgt}px;animation-delay:${ab.toFixed(2)}s"><b></b></div>`;
-      kopfDazu("stadt", ab + 0.5, name); });
     /* Die Zeichen selbst sitzen nicht in der 3D-Ebene (dort würden sie unscharf und gestaucht),
        sondern flach darüber: jedes Bild wird an die Spitze seines Stabs gesetzt. */
-    function kopfDazu(k, ab, name){
+    function kopfDazu(k, ab){
       const n = document.createElement("div"); n.className = "kopf";
-      if(k === "stadt") n.dataset.stadt = "1";
-      n.innerHTML = k === "stadt" ? `<span class="sn"><i></i>${name}</span>` : k === "ru"
+      n.innerHTML = k === "ru"
         ? '<svg width="26" height="26" viewBox="-2 -2 32 32"><path d="M14 0L28 14L14 28L0 14Z" fill="#ff8080" stroke="#000" stroke-width="2"/><path d="M7 7L21 21M21 7L7 21" stroke="#000" stroke-width="1.8"/></svg>'
         : k === "ua" ? '<svg width="30" height="21" viewBox="-1.5 -1.5 33 23"><rect x="0" y="0" width="30" height="20" fill="#80e0ff" stroke="#000" stroke-width="2"/><path d="M0 0L30 20M30 0L0 20" stroke="#000" stroke-width="1.8"/></svg>'
         : '<svg width="22" height="22" viewBox="-2 -2 26 26"><rect width="22" height="22" fill="#ffff80" stroke="#000" stroke-width="2"/></svg>';
       $("koepfe").appendChild(n); setTimeout(()=>n.classList.add("an"), ab*1000); }
-    /* Veränderungen: Lichtsäule, Pfeil des Vorstoßes, schwebendes Schild */
-    /* Pfeile entlang der Front: frei verteilt, damit es gut aussieht (keine Lageangabe). Rot stößt von der besetzten Seite vor, blau hält dagegen. */
-    if(big){
-      const ruR = [], uaR = []; ru.forEach(f=>polys(f).forEach(q=>ruR.push(q[0].map(P)))); terr.filter(f=>!isRed(f)).forEach(f=>polys(f).forEach(q=>uaR.push(q[0].map(P))));
-      const drin = (pt, r)=>{ let c = false; for(let i=0,j=r.length-1;i<r.length;j=i++){ const a = r[i], b = r[j]; if((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
-      const kand = [];
-      ruR.forEach(ring=>{ const n = ring.length, K = Math.max(2, Math.round(n/220));
-        for(let i=0;i<n;i+=K){ const p0 = ring[i], dd = Math.hypot(p0[0]-rc[0], p0[1]-rc[1]); if(dd > 520) continue;
-          const a = ring[(i-K+n)%n], b = ring[(i+K)%n]; let tx = b[0]-a[0], ty = b[1]-a[1]; const tl = Math.hypot(tx,ty); if(tl < 0.5) continue; tx /= tl; ty /= tl;
-          let nx = -ty, ny = tx; if(!drin([p0[0]+nx*10, p0[1]+ny*10], ring)){ nx = -nx; ny = -ny; }                  // Normale zeigt ins besetzte Gebiet
-          const o1 = [p0[0]-nx*12, p0[1]-ny*12]; if(ruR.some(r=>drin(o1, r))) continue;                             // Grenze zwischen zwei besetzten Flächen: keine Front
-          if(![12, 30, 55].some(m=>uaR.some(r=>drin([p0[0]-nx*m, p0[1]-ny*m], r)))) continue;                       // gegenüber muss ukrainisches Gebiet liegen
-          kand.push({p:p0, nx, ny, dd}); } });
-      const wahl = []; kand.sort((a,b)=>a.dd-b.dd).forEach(k=>{ if(wahl.length < (mob ? 7 : 13) && wahl.every(q=>Math.hypot(q.p[0]-k.p[0], q.p[1]-k.p[1]) > 46)) wahl.push(k); });
-      wahl.forEach((k,i)=>{ const ua = i % 3 === 2, L = 34 + (i*23 % 26), ab = ua ? 9 : 7, s = ua ? -1 : 1;
-        const tx = k.p[0] + s*k.nx*(L + ab), ty = k.p[1] + s*k.ny*(L + ab), th = Math.atan2(-s*k.ny, -s*k.nx)*180/Math.PI;
-        const a = div("pfeil" + (ua ? " ua" : ""), `left:${tx.toFixed(1)}px;top:${ty.toFixed(1)}px;--l:${(L-9).toFixed(0)}px;--w:${(i*0.55 % 4.4).toFixed(2)}s;transform:translateZ(${ua ? 9 : 21}px) rotate(${th.toFixed(1)}deg)`); a.innerHTML = "<b></b><i></i>"; });
-    }
     /* Kamera: Die Drehung um die Front läuft vom ersten Bild an gleichmässig. Kippen und Heranfahren kommen weich dazu,
        danach senkt und hebt sich die Kamera langsam. So gibt es zwischen Anflug und Kreisen keinen Ruck. */
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches && "animate" in Element.prototype){
@@ -1234,8 +1166,6 @@ function drawViz(imp, recent){
       const k = (rx, sc, rz = 0)=>({transform:`rotateX(${rx}deg) scale(${sc}) rotateZ(${rz}deg)`});
       /* Anflug: aus großer Höhe senkrecht von oben, mit einer halben Drehung im Sturzflug tief über die Front, dann fängt sich die Kamera */
       A.push($("orbit").animate([{...k(0, S*0.1, -170), easing:"cubic-bezier(.55,0,.25,1)"}, {...k(70, S*1.22, -12), offset:.7, easing:"cubic-bezier(.3,0,.2,1)"}, k(54, S)], {duration:AN, fill:"both"}));
-      /* Aufsetzen: Druckwelle läuft von der Front aus über die Karte */
-      div("welle", `left:${rc[0].toFixed(1)}px;top:${rc[1].toFixed(1)}px;--w:${(AN*.62/1000).toFixed(2)}s`);
       A.push($("orbit").animate([k(54, S), k(62, S*1.1)], {duration:23000, delay:AN, iterations:Infinity, direction:"alternate", easing:"ease-in-out"}));
       A.push($("dreh").animate([{transform:`rotateZ(${TH}deg)`}, {transform:`rotateZ(${TH - 360}deg)`}], {duration:RUNDE, iterations:Infinity, easing:"linear"}));
       ov.querySelectorAll(".mast").forEach(n=>A.push(n.animate([{transform:`rotateZ(${-TH}deg)`}, {transform:`rotateZ(${-TH + 360}deg)`}], {duration:RUNDE, iterations:Infinity, easing:"linear"})));
@@ -1567,14 +1497,11 @@ function berg(seiten){
   function lauf(){
     requestAnimationFrame(lauf);
     if(hero.classList.contains("paused")) return;
-    if(LITE && (jeder++ & 1)) return;                                   // sparsam: Köpfe nur jedes 2. Bild nachführen
+    if((jeder++ & 1) || (LITE && (jeder & 2))) return;                 // sparsam: Köpfe nur jedes 2. Bild nachführen (schwache Geräte jedes 4.)
     if(k.length !== b.length || !k.length){ k = [...document.querySelectorAll("#koepfe .kopf")]; b = [...document.querySelectorAll(".mast .st b")]; if(!k.length) return; }
     const h = sec.getBoundingClientRect(), s = Math.max(0.62, Math.min(1.15, $("vizbox").clientWidth/1500));
     const rs = k.map((n,i)=>n.classList.contains("an") ? b[i].getBoundingClientRect() : null);            // erst alles messen …
-    for(let i=0;i<k.length;i++){ const r = rs[i]; if(!r) continue; let x = r.left - h.left, y = r.top - h.top + 1;
-      if(k[i].dataset.stadt){                                                                       // Städte bleiben am Rand stehen und zeigen in ihre Richtung
-        const cx = Math.min(Math.max(x, 70), h.width - 70), cy = Math.min(Math.max(y, 110), h.height - 40), rand = cx !== x || cy !== y;
-        if(k[i].classList.toggle("rand", rand)) k[i].style.setProperty("--pw", Math.atan2(y - cy, x - cx).toFixed(2) + "rad"); x = cx; y = cy; }
+    for(let i=0;i<k.length;i++){ const r = rs[i]; if(!r) continue; const x = r.left - h.left, y = r.top - h.top + 1;
       k[i].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`; }   // … dann schreiben
   }
   requestAnimationFrame(lauf);
@@ -1831,7 +1758,7 @@ function flimmern(root){
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="fz-bild.js?v=202612141815"></script>
+<script src="fz-bild.js?v=202612210806"></script>
 <script>
 /* Arsenal: je sechs Beispiele für die Ukraine und Russland, umschaltbar. Erst die gezeichnete Ansicht, dann – wenn frei lizenziert vorhanden –
    das Titelbild des Wikipedia-Artikels (Fotograf und Lizenz im Steckbrief). */
@@ -1882,10 +1809,10 @@ function flimmern(root){
   io.observe(box);
   /* Fahrzeugliste (200 KB) erst laden, wenn der Abschnitt in die Nähe kommt */
   const vorab = new IntersectionObserver(es=>{ if(!es.some(e=>e.isIntersecting)) return; vorab.disconnect();
-    fetch("daten/fahrzeuge.json?v=202612141815").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
+    fetch("daten/fahrzeuge.json?v=202612210806").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
   vorab.observe(sek);
 })();
 </script>
-<script src="zaehler.js?v=202612141815" defer></script>
+<script src="zaehler.js?v=202612210806" defer></script>
 </body>
 </html>
