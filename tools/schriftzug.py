@@ -37,8 +37,8 @@ x = yx; w = 86
 T.append([rund([(x,0,0),(x+S,0,0),(x+S,36,5),(x+58,36,5),(x+58,0,0),(x+w,0,0),(x+w,100,0),(x+58,100,0),(x+58,R2,3),(x,R2,28)])]); x += w + G
 # u: Block mit Schlitz von oben
 w = 92; T.append([rund([(x,0,0),(x+S,0,0),(x+S,R2,6),(x+w-S,R2,6),(x+w-S,0,0),(x+w,0,0),(x+w,100,30),(x,100,30)])]); x += w + G
-# s: ein Stück, drei Balken, zwei Schlitze mit runden Enden
-w = 118; T.append([rund([(x,0,24),(x+w,0,B/2),(x+w,B,B/2),(x+32,B,3.5),(x+32,R1,3.5),(x+w,R1,22),(x+w,100,28),(x,100,B/2),(x,R2+G,B/2),(x+w-32,R2+G,3.5),(x+w-32,R2,3.5),(x,R2,22)])]); x += w
+# s: ein Stück, drei Balken, zwei Schlitze mit runden Enden, so breit wie das u
+w = 92; T.append([rund([(x,0,24),(x+w,0,B/2),(x+w,B,B/2),(x+32,B,3.5),(x+32,R1,3.5),(x+w,R1,22),(x+w,100,28),(x,100,B/2),(x,R2+G,B/2),(x+w-32,R2+G,3.5),(x+w-32,R2,3.5),(x,R2,22)])]); x += w
 W = (x + KS*100)*SX
 json.dump({"w": round(W, 1), "h": 100, "m": f"matrix({SX} 0 {-KS*SX:.3f} 1 {KS*100*SX:.1f} 0)", "teile": T}, open(__import__("sys").argv[1] if len(__import__("sys").argv) > 1 else "schriftzug.json", "w"))
 print(round(W))
