@@ -7,8 +7,8 @@ html,body{height:auto;overflow:auto;overflow-x:hidden;background:#000}
 .kopf .logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--fg)}
 .kopf .logo img{height:30px}
 .kopf .szug-k{display:block;height:20px;width:auto}
-.burger{width:46px;height:46px;display:grid;align-content:center;justify-content:center;gap:6px;padding:0;border:0;background:none;cursor:pointer}
-.burger i{display:block;width:34px;height:6px;background:var(--fg)}   /* so hoch wie das Plus (30 px), gleiche Schräge */
+.burger{width:46px;height:46px;display:grid;align-content:center;justify-content:center;gap:3px;padding:0;border:0;background:none;cursor:pointer}
+.burger i{display:block;width:34px;height:8px;background:var(--fg)}   /* so hoch wie das Plus (30 px), Strich so dick wie sein Balken, gleiche Schräge */
 /* drei Balken im Stil des PLYUS-Schriftzugs: schräge Blöcke mit gleich breiten Schlitzen, nach unten versetzt wie das Logo */
 .burger i:nth-child(1){transform:translateX(3px) skewX(-13.7deg)}
 .burger i:nth-child(2){transform:skewX(-13.7deg)}
