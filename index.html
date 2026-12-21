@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612210908">
+<link rel="stylesheet" href="style.css?v=202612211156">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -166,10 +166,12 @@ section.blk{padding:72px 0 8px}
 #lage{position:relative;isolation:isolate}
 #lage .chg{margin-bottom:34px}
 /* Neueste Veränderungen als Kameraflug über die Lagekarte, über die ganze Breite und zu den Rändern ins Schwarze verblendet */
-.b-rahmen{position:relative;margin:0 calc(50% - 50vw) 30px}
-.berg{position:relative;display:block;height:clamp(420px,58vw,780px);margin:0;overflow:hidden;border:0;border-radius:0!important;
+.b-rahmen{position:relative;margin:calc(-1*var(--oben,0px)) calc(50% - 50vw) 30px}   /* --oben (JS): Karte reicht hinter der Überschrift hoch bis zur weißen Linie */
+#lage .k-kopf{position:relative;z-index:2}
+#lage .k-kopf .w-titel{text-shadow:0 2px 18px rgba(0,0,0,.85)}
+.berg{position:relative;display:block;height:calc(clamp(420px,58vw,780px) + var(--oben,0px));margin:0;overflow:hidden;border:0;border-radius:0!important;
   background:radial-gradient(ellipse 70% 60% at 50% 58%,#0d1218 0%,#05070a 60%,#000 100%);color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.berg{perspective:1300px;perspective-origin:50% 64%}
+.berg{--y0:calc(var(--oben,0px) + (100% - var(--oben,0px))*.64);perspective:1300px;perspective-origin:50% 0}   /* Fluchtpunkt ganz oben: die geneigte Karte reicht bis an die weiße Linie */
 .b-ebene{position:absolute;transform-style:preserve-3d;transform:rotateX(calc(var(--a,40)*1deg)) rotateZ(calc(var(--r,0)*1deg))}
 .b-ebene svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 .b-ebene svg *{animation:none!important;vector-effect:non-scaling-stroke}
@@ -177,7 +179,7 @@ section.blk{padding:72px 0 8px}
 .b-ebene .v-uafront{stroke-dasharray:none;stroke-width:7}
 .b-ebene .v-front{stroke-width:2}
 .b-ebene .nb-l{stroke:rgba(255,255,255,.2)}
-.berg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000 0%,#000 8%,rgba(0,0,0,.5) 22%,transparent 40%,transparent 82%,#000 100%),linear-gradient(90deg,#000,transparent 12%,transparent 88%,#000)}
+.berg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 88%,#000 100%),linear-gradient(90deg,#000,transparent 5%,transparent 95%,#000)}
 .b-gew{fill:#ff3b52;fill-opacity:.55;stroke:#fff;stroke-opacity:.5;stroke-width:1}
 .b-gew.an{fill-opacity:.9;stroke-opacity:1;stroke-width:2}
 .b-gew.ua{fill:#3d8bff}
@@ -190,7 +192,7 @@ section.blk{padding:72px 0 8px}
 .b-wahl button:disabled{opacity:.35;cursor:default}
 .b-wahl button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (max-width:640px){.b-wahl{bottom:14px}.b-wahl button{padding:9px 11px;font-size:10px;letter-spacing:.08em}}
-.b-mast{position:absolute;z-index:1;left:50%;top:64%;width:0;height:0;pointer-events:none}
+.b-mast{position:absolute;z-index:1;left:50%;top:var(--y0);width:0;height:0;pointer-events:none}
 .b-mast::before{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(var(--bc,255,64,84),.35),0 0 16px rgba(var(--bc,255,64,84),.9);opacity:0;transform:scale(.3);transition:opacity .3s,transform .3s}
 .b-mast i{position:absolute;left:-1.5px;bottom:0;width:3px;height:var(--mh,140px);transform-origin:50% 100%;transform:scaleY(0);transition:transform .25s;
   background:linear-gradient(0deg,rgb(var(--bc,255,64,84)),#fff);box-shadow:0 0 12px rgba(var(--bc,255,64,84),.8)}
@@ -880,8 +882,8 @@ html.lite .tick div{animation-duration:70s}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612210908" defer></script>
-<script src="beta.js?v=202612210908"></script>
+<script src="lang.js?v=202612211156" defer></script>
+<script src="beta.js?v=202612211156"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1401,16 +1403,20 @@ function berg(seiten){
   const UEBER = {cx:W/2, cy:H/2, v:W*1.15, a:36, r:0};
   /* Ebene so gross, dass sie den gekippten Ausschnitt füllt; die Kamera schaut auf ihren Mittelpunkt */
   let bw = 0, bh = 0, PW = 0;
-  function groesse(){ bw = box.clientWidth; bh = box.clientHeight; PW = Math.round(Math.max(bw*2.2, bh*3.6));
-    Object.assign(ebene.style, {width:PW + "px", height:PW + "px", left:(bw/2 - PW/2).toFixed(0) + "px", top:(bh*.64 - PW/2).toFixed(0) + "px"});
-    mh = Math.max(50, Math.min(150, bh*.64 - 100)); box.style.setProperty("--mh", mh.toFixed(0) + "px"); }
+  /* Die Karte beginnt direkt unter der weißen Linie: oben = Überschrift samt Abstand + Höhe der Welle darüber */
+  const kopf = document.querySelector("#lage .k-kopf"), rahmen = $("bRahmen"); let oben = 0, y0 = 0;
+  function groesse(){ oben = Math.round(kopf.offsetTop + kopf.offsetHeight + parseFloat(getComputedStyle(kopf).marginBottom) + $("wUnten").getBoundingClientRect().height);
+    rahmen.style.setProperty("--oben", oben + "px");
+    bw = box.clientWidth; bh = box.clientHeight; y0 = oben + (bh - oben)*.64; PW = Math.round(Math.max(bw*2.2, bh*3.6));
+    Object.assign(ebene.style, {width:PW + "px", height:PW + "px", left:(bw/2 - PW/2).toFixed(0) + "px", top:(y0 - PW/2).toFixed(0) + "px"});
+    mh = Math.max(50, Math.min(150, y0 - oben - 100)); box.style.setProperty("--mh", mh.toFixed(0) + "px"); }
   /* Kamerastand: Ausschnitt (cx, cy, v), Neigung a und Drehung r; folge = Überblick und dann die Gewinne der gewählten Seite */
   let vb = "", jetzt = UEBER, von = UEBER, folge = [UEBER, ...ziele], i = 0, t0 = 0;
   function setzen(k){ jetzt = k; const n = `${(k.cx - k.v/2).toFixed(2)} ${(k.cy - k.v/2).toFixed(2)} ${k.v.toFixed(2)} ${k.v.toFixed(2)}`; if(n !== vb) svg.setAttribute("viewBox", vb = n);   // nur neu zeichnen, wenn sich der Ausschnitt ändert
     ebene.style.setProperty("--a", k.a.toFixed(2)); ebene.style.setProperty("--r", k.r.toFixed(2)); }
   /* Der Strich steht senkrecht über dem Blickpunkt der Kamera, das Schild sitzt an seiner Spitze */
   let mh = 140;
-  function schild(){ const lw = lbl.offsetWidth, lh = lbl.offsetHeight, lx = Math.max(10, Math.min(bw - lw - 10, bw/2 - lw/2)), ly = Math.max(10, bh*.64 - mh - lh - 8);
+  function schild(){ const lw = lbl.offsetWidth, lh = lbl.offsetHeight, lx = Math.max(10, Math.min(bw - lw - 10, bw/2 - lw/2)), ly = Math.max(oben + 10, y0 - mh - lh - 8);
     lbl.style.transform = `translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px)`; }
   function zeigen(z){ const x = z.x, [txt] = LBL[x.p.richtung] || LBL.grau;
     box.href = "karte.html#chg=" + encodeURIComponent(cidVon(x)); box.style.setProperty("--bc", x.p.richtung === "ua" ? "62,160,255" : "255,64,84");
@@ -1597,6 +1603,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612210908" defer></script>
+<script src="zaehler.js?v=202612211156" defer></script>
 </body>
 </html>
