@@ -15,9 +15,9 @@
 <link rel="icon" type="image/png" href="bild/favicon.png?v=3">
 <link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
-if(location.hash.length > 1 && !/^#(lage|zeigt|arsenal)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
+if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612210814">
+<link rel="stylesheet" href="style.css?v=202612210820">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -654,38 +654,6 @@ a.gate .gt b::after{content:"";width:.62em;height:.62em;flex:none;background:cur
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M3 12h17M13 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 a.gate:hover .gt b::after{transform:translateX(.25em)}
 .gbald{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
-/* Arsenal-Hintergrund färbt sich je nach gewählter Seite: Ukraine blau, Russland rot */
-.ars{--ars-bg:#2463c4;position:relative;isolation:isolate;padding-top:clamp(60px,8vw,110px);padding-bottom:clamp(60px,8vw,110px)}
-.ars.ru{--ars-bg:#c42a40}
-.ars::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:var(--ars-bg);transition:background .5s ease}
-.ars-seite{position:relative;display:flex;width:max-content;margin:0 auto clamp(30px,4vw,52px);padding:5px;border-radius:999px!important;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25)}
-.ars-seite button{position:relative;z-index:1;min-width:128px;padding:11px 22px;border:0;background:none;color:#fff;font:600 13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border-radius:999px!important;transition:color .3s}
-.ars-seite button[aria-checked="true"]{color:#0a0a0a}
-.ars-seite i{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px!important;background:#fff;transition:transform .35s cubic-bezier(.3,.8,.3,1)}
-.ars.ru .ars-seite i{transform:translateX(100%)}
-.ars-liste{transition:opacity .25s}
-/* Einblenden: Karten steigen nacheinander auf, wenn das Arsenal ins Bild kommt und nach jedem Seitenwechsel */
-.ars-liste:not(.an) .ars-k{opacity:0}
-.ars-liste.an .ars-k{animation:arsRein .7s cubic-bezier(.2,.8,.2,1) calc(var(--i)*90ms) backwards}
-@keyframes arsRein{0%{opacity:0;transform:translateY(34px) scale(.95)}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.ars-liste .ars-k{animation:none!important;opacity:1!important}}
-.ars-liste.wechsel{opacity:0}
-/* Arsenal: ein paar Beispiele im Stil der Berichte-Karten – Bild mit dünnem Rahmen, ragt über den Rand und blendet ins Schwarze aus,
-   darunter eine runde weiße Textbox mit Name und Typ */
-.ars{--ars-r:26px}
-.ars-liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--ars-r)*2 + 8px);padding:var(--ars-r) var(--ars-r) 0}
-.ars-k{position:relative;display:flex;flex-direction:column;color:#0a0a0a;text-decoration:none;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
-.ars-k:hover{transform:translateY(-4px)}
-.ars-bildr{position:relative;aspect-ratio:1;z-index:1}
-.ars-bildr::after{content:"";position:absolute;inset:0 0 -24px 0;border:1.5px solid rgba(255,255,255,.95);border-bottom:0;border-radius:calc(22px * var(--ecke,1)) calc(22px * var(--ecke,1)) 0 0!important;corner-shape:squircle;pointer-events:none;z-index:2}
-.ars-bild{position:absolute;inset:calc(var(--ars-r)*-1);overflow:hidden;border-radius:calc(46px * var(--ecke,1))!important;corner-shape:squircle;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.16),transparent 68%)}
-.ars-bild img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:cover;border-radius:calc(43px * var(--ecke,1))!important;corner-shape:squircle}
-.ars-bild svg{width:72%;height:auto}
-.ars-bild::after{content:"";position:absolute;inset:0;border:6px solid var(--ars-bg);border-radius:inherit;corner-shape:inherit;box-shadow:inset 0 0 10px 9px var(--ars-bg),inset 0 0 4px 4px var(--ars-bg);pointer-events:none;transition:border-color .5s,box-shadow .5s}
-.ars-txt{position:relative;z-index:3;margin-top:-24px;padding:16px 16px 18px;background:#fff;border-radius:calc(22px * var(--ecke,1))!important;corner-shape:squircle;box-shadow:0 18px 34px -16px rgba(0,0,0,.6)}
-.ars-txt h3{margin:0 0 6px;font-family:var(--display);font-weight:700;font-size:clamp(15px,1.3vw,17px);line-height:1.08;text-transform:uppercase;overflow-wrap:anywhere}
-.ars-txt p{margin:0;color:#222;font-size:13px;line-height:1.45}
-@media (max-width:900px){.ars{--ars-r:14px}.ars-liste{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px calc(var(--ars-r)*2 + 6px)}.ars-txt{padding:14px 12px 15px}}
 
 .menu-logo{display:flex;flex-direction:column;align-items:center;gap:22px;padding:clamp(40px,8vh,80px) 16px 60px;animation:rise .6s .3s cubic-bezier(.2,.7,.2,1) both}
 .menu-heim{display:block;color:var(--fg);transition:opacity .2s}
@@ -806,6 +774,9 @@ html.lite .tick div{animation-duration:70s}
 .w-flaeche{fill:#fff}
 .w-rand{fill:none;stroke:#8f8f8f;stroke-width:5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .w-kante.unten .w-rand{stroke-width:4}
+.mehr{padding:clamp(70px,10vw,140px) 0 clamp(50px,7vw,100px);text-align:center}
+.mehr-linie{height:4px;background:#8f8f8f;border-radius:2px}
+.mehr-txt{margin:26px 0 0;font:600 13px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
 .weiss .w-kopf{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:clamp(20px,3vw,36px)}
 .weiss h2{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(54px,9vw,132px);line-height:.88;color:#0a0a0a}
 .w-alle{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border:1.5px solid #0a0a0a;border-radius:999px!important;color:#0a0a0a;text-decoration:none;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;transition:background .3s,color .3s}
@@ -893,43 +864,12 @@ html.lite .tick div{animation-duration:70s}
 .wb svg{width:22px;height:22px;fill:currentColor}
 .wb:hover{transform:translateY(-3px)}
 .wb.bald{cursor:default}
-.w-pfeil{position:absolute;z-index:200;left:50%;top:-38px;width:34px;height:38px;pointer-events:none;opacity:0}
-.w-jet{position:absolute;inset:0}
-.w-jet svg{position:absolute;inset:0;width:100%;height:100%;fill:#8f8f8f}
-.w-spur{position:absolute;left:50%;top:80%;width:2px;height:0;margin-left:-1px;background:linear-gradient(180deg,rgba(160,160,160,.7),rgba(160,160,160,0));border-radius:2px!important}
-.w-pfeil.los .w-jet{animation:wJet 3.2s cubic-bezier(.5,0,.75,.4) .2s forwards}
-.w-pfeil.los .w-spur{animation:wSpur 3.2s cubic-bezier(.5,0,.75,.4) .2s forwards}
-@keyframes wJet{0%{transform:translateY(0) scale(1);opacity:1}12%{transform:translateY(6px) scale(1)}75%{opacity:1}100%{transform:translateY(-460px) scale(.5);opacity:0}}
-@keyframes wSpur{0%{height:0;opacity:0}12%{opacity:1}75%{opacity:.9}100%{height:300px;opacity:0}}
 /* Ende der weißen Fläche: ruhige Wellenkante mit grauem Rand wie oben; Telegram/X als schwarze Pillen unter den Berichten */
 .w-sozial .wb{width:96px;height:52px;border-radius:999px!important}
 .w-sozial .wb svg{width:24px;height:24px}
-/* Jet wird über dem Schwarz weiß */
-.w-pfeil.los .w-jet svg{animation:wJetFarbe 3.2s cubic-bezier(.5,0,.75,.4) .2s forwards}
-@keyframes wJetFarbe{0%,30%{fill:#8f8f8f}40%,100%{fill:#fff}}
-.w-spur{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,0))!important}
-/* Jet startet sofort mit Schwung (schnell los, dann ausrollen) */
-.w-pfeil.los .w-jet{animation:wJet2 var(--jd,1.2s) cubic-bezier(.15,.55,.35,1) forwards!important}
-.w-pfeil.los .w-spur{animation:wSpur var(--jd,1.2s) cubic-bezier(.15,.55,.35,1) forwards!important}
-.w-pfeil.los .w-jet svg{animation:wJetFarbe2 var(--jd,1.2s) linear forwards!important}
-@keyframes wJet2{0%{transform:translateY(0) scale(1);opacity:1}70%{opacity:1}100%{transform:translateY(-480px) scale(.5);opacity:0}}
-@keyframes wJetFarbe2{0%,8%{fill:#8f8f8f}16%,100%{fill:#fff}}
-/* Jet: hoch, Looping, wieder runter in die Spitze – mit Kondensstreifen auf derselben Bahn */
-.w-pfeil .w-jet{position:absolute;left:50%;top:50%;width:34px;height:38px;inset:auto;margin:0;offset-distance:0%;offset-rotate:auto 90deg;offset-anchor:50% 50%}
-.w-pfeil .w-jet svg{fill:#8f8f8f}
-.w-bahn{position:absolute;left:50%;top:50%;width:400px;height:1400px;margin:-320px 0 0 -200px;overflow:visible;pointer-events:none}
-.w-bahn .w-spurl{fill:none;stroke:rgba(255,255,255,.75);stroke-width:2;stroke-linecap:round;stroke-dasharray:0 99999;visibility:hidden}
-.w-pfeil.los .w-jet{animation:wLoop var(--jd,4.2s) cubic-bezier(.35,.1,.45,1) forwards!important}
-.w-pfeil.los .w-jet svg{animation:wLoopFarbe var(--jd,4.2s) linear forwards!important}
-@keyframes wLoop{0%{offset-distance:0%;opacity:1}85%{opacity:1}100%{offset-distance:100%;opacity:0}}
-@keyframes wLoopFarbe{0%,4%{fill:#8f8f8f}10%,35%{fill:#fff}40%,100%{fill:#6f6f6f}}
-@keyframes wLoopSpur{0%{stroke-dashoffset:.16;stroke:rgba(255,255,255,.75)}35%{stroke:rgba(255,255,255,.75)}40%{stroke:rgba(140,140,140,.6)}100%{stroke-dashoffset:-.84;stroke:rgba(140,140,140,0)}}
-.w-luft{position:absolute;left:0;top:0;z-index:900;pointer-events:none;overflow:visible}
-#chg .row.getroffen,#chg.xp-an .row.getroffen{animation:getroffen .7s cubic-bezier(.3,.7,.4,1)}
-@keyframes getroffen{0%{background:rgba(255,150,60,.35);transform:translateY(3px)}30%{transform:translateY(-2px)}100%{background:transparent;transform:none}}
 </style>
-<script src="lang.js?v=202612210814" defer></script>
-<script src="beta.js?v=202612210814"></script>
+<script src="lang.js?v=202612210820" defer></script>
+<script src="beta.js?v=202612210820"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -988,8 +928,7 @@ html.lite .tick div{animation-duration:70s}
   </div>
   </div>
   <section class="weiss" id="weiss">
-    <svg class="w-kante" id="wKante" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true"><path class="w-flaeche" id="wFl"/><path class="w-rand" id="wRand"/></svg>
-    <div class="w-pfeil" id="wPfeil" aria-hidden="true"><svg class="w-bahn" viewBox="-200 -320 400 1400"><path class="w-spurl" d="M0 0L0 -110C0 -200 110 -210 120 -120C130 -20 20 380 0 1000"/><g class="w-jetg"><path d="M0 -32L4 -20L5 -8L28 8L28 13L5 6L4 20L12 27L12 31L2 28L0 31L-2 28L-12 31L-12 27L-4 20L-5 6L-28 13L-28 8L-5 -8L-4 -20Z" transform="scale(.567)" fill="#8f8f8f" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/></g></svg></div>
+    <svg class="w-kante" id="wKante" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true"><path class="w-flaeche"/><path class="w-rand"/></svg>
     <div class="wrap">
       <div class="w-kopf"><a class="w-titel" href="blog.html"><h2>Berichte</h2><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
       <div class="be-liste" id="beListe"></div>
@@ -1019,13 +958,8 @@ html.lite .tick div{animation-duration:70s}
     <div class="chg rv" id="chg"><div class="empty-l">Lädt …</div></div>
   </section>
 
-  <section class="blk ars" id="arsenal">
-    <div class="k-kopf rv"><a class="w-titel" href="fahrzeuge.html"><h2>Arsenal</h2><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
-    <div class="ars-seite" role="radiogroup" aria-label="Seite">
-      <button role="radio" aria-checked="true" data-seite="ua">Ukraine</button><button role="radio" aria-checked="false" data-seite="ru">Russland</button><i aria-hidden="true"></i>
-    </div>
-    <div class="ars-liste" id="arsListe"></div>
-  </section>
+  <!-- Platzhalter für Kommendes: eine Linie, darunter der Hinweis -->
+  <section class="blk mehr" id="mehr"><div class="mehr-linie" aria-hidden="true"></div><p class="mehr-txt" data-nolang>More coming soon</p></section>
 </div>
 
 <footer><div class="wrap">
@@ -1563,138 +1497,15 @@ function flimmern(root){
   let sicht = false; new IntersectionObserver(es=>{ sicht = es.some(e=>e.isIntersecting); }).observe(root);
   setInterval(()=>{ if(!sicht || document.hidden) return; for(const sp of spans){ const f = +sp.dataset.f, o = sp.dataset.o; sp.textContent = (!o || Math.random() < f*f*0.95) ? zuf() : o; } }, 110);
 }
-/* Weiße Fläche: beginnt als gerade Kante mit grauem Rand; beim Scrollen wölbt sie sich nach oben wie ein Vorstoß auf der Karte */
-(function(){
-  const sec = $("weiss"), fl = $("wFl"), rd = $("wRand"); if(!sec || !fl) return;
-  const BASIS = 200;
-  let letzt = -1;
-  function malen(){
-    const r = sec.getBoundingClientRect(), vh = innerHeight;
-    const p = Math.max(0, Math.min(1, (vh - r.top)/(vh*0.75)));
-    const e = p < .5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2)/2;
-    if(Math.abs(e - letzt) < 0.002) return; letzt = e;
-    const h = 92*e, y = BASIS - h;          /* breiter Bogen, oben etwas spitzer */
-    const d = `M0 ${BASIS}L120 ${BASIS}C390 ${BASIS} 470 ${y.toFixed(1)} 600 ${y.toFixed(1)}C730 ${y.toFixed(1)} 810 ${BASIS} 1080 ${BASIS}L1200 ${BASIS}`;
-    rd.setAttribute("d", d); fl.setAttribute("d", d + "L1200 220L0 220Z");
-    const pf = $("wPfeil"), kh = $("wKante").getBoundingClientRect().height;   /* kleiner Pfeil an der Spitze, zeigt die Richtung des Vorstoßes */
-    if(pf){ if(!pf._fliegt && !pf.classList.contains("los")){ pf.style.transform = `translate(-50%, ${((y - BASIS)/220*kh + 40).toFixed(1)}px)`; pf.style.opacity = Math.min(1, e*1.6).toFixed(2); }
-      /* Jet: steht in der Spitze; ist der Vorstoß ganz draußen, fliegt er hoch ins Schwarze und verschwindet */
-      if(e > 0.72 && !pf.classList.contains("los")){ pf.classList.add("los"); jetFlug(pf, true); }
-      else if(e < 0.25 && pf.classList.contains("los")){ pf.classList.remove("los"); jetFlug(pf, false); }
-    }
-  }
-  /* Jet-Flug: startet aus dem weißen Vorstoß und fliegt über die Seite zur neuesten Veränderung.
-     Dort holt ihn eine Flugabwehrrakete von der Seite herunter. Die Bahn hängt an der Seite, nicht am Bildschirm –
-     ist das Ziel nicht im Bild, fliegt er einfach hinaus. */
-  const SVGNS = "http://www.w3.org/2000/svg";
-  const JET_D = "M0 -32L4 -20L5 -8L28 8L28 13L5 6L4 20L12 27L12 31L2 28L0 31L-2 28L-12 31L-12 27L-4 20L-5 6L-28 13L-28 8L-5 -8L-4 -20Z";
-  function jetFlug(pf, an){
-    const g = pf.querySelector(".w-jetg"), sp = pf.querySelector(".w-spurl");
-    cancelAnimationFrame(pf._raf); pf._fliegt = false;
-    if(pf._luft){ pf._luft.remove(); pf._luft = null; }
-    if(sp) sp.style.visibility = "hidden";
-    if(!an){ g.style.opacity = 1; return; }
-    /* Alles in Seitenkoordinaten: der Jet fliegt zur neuesten Veränderung, auch aus dem Bild hinaus, wenn sie gerade nicht zu sehen ist */
-    const r = g.getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight, sx = scrollX, sy = scrollY;
-    const x0 = r.left + r.width/2 + sx, y0 = r.top + r.height/2 + sy;
-    const ziel = document.querySelector("#chg .row .tag i") || document.querySelector("#chg .row");
-    const zr = ziel && ziel.getBoundingClientRect(), T = zr ? {x: zr.left + zr.width/2 + sx, y: zr.top + zr.height/2 + sy} : null;
-    g.style.opacity = 0; pf._fliegt = true;
-    const sv = document.createElementNS(SVGNS, "svg"), DH = document.documentElement.scrollHeight;
-    sv.setAttribute("class", "w-luft"); sv.setAttribute("viewBox", `0 0 ${W} ${DH}`); sv.setAttribute("aria-hidden", "true");
-    sv.style.width = W + "px"; sv.style.height = DH + "px";
-    document.body.appendChild(sv); pf._luft = sv;
-    const el = (tag, at, in_) => { const n = document.createElementNS(SVGNS, tag); for(const k in at) n.setAttribute(k, at[k]); (in_ || sv).appendChild(n); return n; };
-    /* Bahn: kurz hoch aus dem Vorstoß, dann ein runder Halbkreis zur Seite (Radius passt sich der Bildschirmbreite an)
-       und im weiten Sturzflug auf die neueste Veränderung (ohne Ziel: oben hinaus). Kein Punkt kommt dem Rand näher als RAND,
-       die Richtung ändert sich überall gleichmäßig – keine Knicke, kein „Abprallen“. */
-    const f = n => n.toFixed(1), RAND = Math.min(48, W*0.1), K4 = 0.5523;
-    const raum = s => s > 0 ? W - RAND - x0 : x0 - RAND;
-    let seite = T && T.x < x0 ? -1 : 1; if(raum(seite) < 90 && raum(-seite) > raum(seite)) seite = -seite;
-    const R = Math.max(24, Math.min(raum(seite)/2, W*0.16, 190)), y1 = y0 - Math.min(H*0.08, 70), cx = x0 + seite*R, xE = x0 + 2*seite*R;
-    const bogen = `M${f(x0)} ${f(y0)}L${f(x0)} ${f(y1)}`
-      + `C${f(x0)} ${f(y1 - K4*R)} ${f(cx - seite*K4*R)} ${f(y1 - R)} ${f(cx)} ${f(y1 - R)}`
-      + `C${f(cx + seite*K4*R)} ${f(y1 - R)} ${f(xE)} ${f(y1 - K4*R)} ${f(xE)} ${f(y1)}`;
-    const D = T ? Math.max(140, T.y - y1) : 0;
-    const bahn = T
-      ? bogen + `C${f(xE)} ${f(y1 + D*0.42)} ${f(T.x)} ${f(T.y - D*0.42)} ${f(T.x)} ${f(T.y)}`
-      : `M${f(x0)} ${f(y0)}C${f(x0)} ${f(y0 - H*0.4)} ${f(cx)} ${f(y0 - H*0.6)} ${f(cx)} ${f(y0 - H*1.3)}`;
-    const unter = el("path", {d:bahn, fill:"none", stroke:"rgba(0,0,0,.28)", "stroke-width":"4", "stroke-linecap":"round"});
-    const sp2 = el("path", {d:bahn, fill:"none", stroke:"rgba(255,255,255,.85)", "stroke-width":"2", "stroke-linecap":"round"});
-    const L = sp2.getTotalLength(), SL = Math.min(170, L*0.12), DAUER = Math.max(2800, Math.min(5200, L*1.5)), RAK = 900;
-    [unter, sp2].forEach(p=>{ p.style.strokeDasharray = `0 ${L*3}`; });
-    const jg = el("g", {}); el("path", {d:JET_D, transform:"scale(.6)", fill:"#fff", stroke:"#3a3a3a", "stroke-width":"2.4", "stroke-linejoin":"round", "paint-order":"stroke"}, jg);
-    const winkel = d => { const a = sp2.getPointAtLength(Math.min(L, d + 1)), b = sp2.getPointAtLength(Math.max(0, d - 1)); return Math.atan2(a.y - b.y, a.x - b.x)*180/Math.PI + 90; };
-    let rak = null, treffer = null, t0 = performance.now(), tl = t0;
-    /* Flugabwehrrakete: steigt seitlich unter dem Ziel auf und trifft den Jet genau über der neuesten Veränderung */
-    function rakete(){
-      const links = T.x < W/2, S = {x: links ? -40 : W + 40, y: T.y + H*0.45}, K = {x: links ? W*0.1 : W*0.9, y: T.y + H*0.1};
-      const rs = el("path", {d:`M${f(S.x)} ${f(S.y)}Q${f(K.x)} ${f(K.y)} ${f(T.x)} ${f(T.y)}`, fill:"none", stroke:"rgba(190,190,190,.65)", "stroke-width":"3", "stroke-linecap":"round"});
-      const RL = rs.getTotalLength(); rs.style.strokeDasharray = `0 ${RL*2}`;
-      const rk = el("g", {});
-      rk.innerHTML = '<circle cx="0" cy="11" r="4" fill="#ffb347"/><circle cx="0" cy="12" r="2.2" fill="#fff"/><path d="M0 -12L2.4 -7L2.4 8L5 11L-5 11L-2.4 8L-2.4 -7Z" fill="#e8e8e8" stroke="#555" stroke-width=".6"/>';
-      return {rs, rk, RL, t: 0};
-    }
-    function boom(P){
-      jg.style.opacity = 0;
-      const fx = el("g", {transform:`translate(${P.x.toFixed(1)} ${P.y.toFixed(1)})`});
-      let h = '<defs><radialGradient id="bFeuer"><stop offset="0" stop-color="#fffbe6"/><stop offset=".3" stop-color="#ffd25a"/><stop offset=".62" stop-color="#ff6a1f"/><stop offset="1" stop-color="#c8102e" stop-opacity="0"/></radialGradient></defs>';
-      for(let k=0;k<7;k++){ const w = Math.random()*Math.PI*2, r = 6 + Math.random()*20;
-        h += `<circle class="b-rauch" cx="${(Math.cos(w)*r).toFixed(1)}" cy="${(Math.sin(w)*r).toFixed(1)}" r="${(10 + Math.random()*9).toFixed(1)}" fill="#262626" opacity="0"/>`; }
-      h += '<circle class="b-ring" r="10" fill="none" stroke="#ffd9a0" stroke-width="2.5"/><circle class="b-feuer" r="8" fill="url(#bFeuer)"/>';
-      for(let k=0;k<4;k++){ const w = Math.random()*Math.PI*2, r = 10 + Math.random()*16;
-        h += `<circle class="b-ball" data-s="${(0.6 + Math.random()*0.6).toFixed(2)}" cx="${(Math.cos(w)*r).toFixed(1)}" cy="${(Math.sin(w)*r).toFixed(1)}" r="14" fill="url(#bFeuer)"/>`; }
-      h += '<circle class="b-blitz" r="10" fill="#fff"/>';
-      for(let k=0;k<14;k++){ const w = k/14*Math.PI*2 + Math.random()*0.3, l = 40 + Math.random()*60;
-        h += `<line class="b-funke" x1="0" y1="0" x2="${(Math.cos(w)*l).toFixed(1)}" y2="${(Math.sin(w)*l).toFixed(1)}" stroke="${k%3 ? "#ffb347" : "#fff"}" stroke-width="2.4" stroke-linecap="round" pathLength="1" stroke-dasharray=".25 1" stroke-dashoffset=".25"/>`; }
-      fx.innerHTML = h; return {fx, t: 0};
-    }
-    function boomSchritt(b, dt){
-      b.t += dt; const t = b.t, q = n => b.fx.querySelectorAll(n);
-      q(".b-blitz").forEach(n=>{ n.setAttribute("r", (14 + t*200).toFixed(1)); n.setAttribute("opacity", Math.max(0, 1 - t*9).toFixed(2)); });
-      const wachs = 1 - Math.pow(1 - Math.min(1, t*3), 3);
-      q(".b-feuer").forEach(n=>{ n.setAttribute("r", (10 + wachs*58).toFixed(1)); n.setAttribute("opacity", Math.max(0, 1 - Math.max(0, t - 0.25)*1.6).toFixed(2)); });
-      q(".b-ball").forEach(n=>{ const s = +n.dataset.s; n.setAttribute("r", (6 + wachs*34*s).toFixed(1)); n.setAttribute("transform", `translate(0 ${(-t*22).toFixed(1)})`); n.setAttribute("opacity", Math.max(0, 1 - Math.max(0, t - 0.2)*1.5).toFixed(2)); });
-      q(".b-ring").forEach(n=>{ n.setAttribute("r", (10 + t*220).toFixed(1)); n.setAttribute("opacity", Math.max(0, 0.9 - t*2.4).toFixed(2)); });
-      q(".b-funke").forEach(n=>{ n.setAttribute("stroke-dashoffset", (0.25 - Math.min(1, t*1.8)).toFixed(3)); n.setAttribute("opacity", Math.max(0, 1 - t*1.4).toFixed(2)); });
-      q(".b-rauch").forEach((n,k)=>{ const s = 1 + t*2.2; n.setAttribute("transform", `translate(0 ${(-t*18).toFixed(1)}) scale(${s.toFixed(2)})`); n.setAttribute("opacity", (t < 0.3 ? t/0.3*0.4 : Math.max(0, 0.4 - (t-0.3)*0.24)).toFixed(2)); });
-      return t < 2.2;
-    }
-    const schritt = now => {
-      const dt = Math.min(0.05, (now - tl)/1000), ms = now - t0; tl = now;
-      if(!treffer){
-        const d = Math.min(L, L*ms/DAUER), a = sp2.getPointAtLength(d);
-        jg.setAttribute("transform", `translate(${f(a.x)} ${f(a.y)}) rotate(${winkel(d).toFixed(1)})`);
-        const lang = Math.min(SL, d); [unter, sp2].forEach(p=>{ p.style.strokeDasharray = `${lang.toFixed(1)} ${(L*3).toFixed(0)}`; p.style.strokeDashoffset = (lang - d).toFixed(1); });
-        if(T && !rak && ms >= DAUER - RAK) rak = rakete();
-        if(rak){
-          rak.t += dt; const q = Math.min(1, rak.t/(RAK/1000)), dd = (q*q*(3 - 2*q)*0.4 + q*0.6)*rak.RL;
-          const p = rak.rs.getPointAtLength(dd), p2 = rak.rs.getPointAtLength(Math.min(rak.RL, dd + 1)), p1 = rak.rs.getPointAtLength(Math.max(0, dd - 1));
-          rak.rk.setAttribute("transform", `translate(${f(p.x)} ${f(p.y)}) rotate(${(Math.atan2(p2.y - p1.y, p2.x - p1.x)*180/Math.PI + 90).toFixed(1)})`);
-          const rr = Math.min(dd, 260); rak.rs.style.strokeDasharray = `${rr.toFixed(1)} ${(rak.RL*2).toFixed(0)}`; rak.rs.style.strokeDashoffset = (rr - dd).toFixed(1);
-        }
-        if(ms >= DAUER){ if(rak) rak.rk.remove(); if(!T){ pf._fliegt = false; sv.remove(); if(pf._luft === sv) pf._luft = null; return; }
-          treffer = boom(a); const row = ziel.closest(".row"); if(row){ row.classList.remove("getroffen"); void row.offsetWidth; row.classList.add("getroffen"); } }
-      } else {
-        const weiter = boomSchritt(treffer, dt), o = Math.max(0, 1 - treffer.t/1.2);
-        unter.style.opacity = sp2.style.opacity = o; if(rak) rak.rs.style.opacity = o*0.9;
-        if(!weiter){ pf._fliegt = false; sv.remove(); if(pf._luft === sv) pf._luft = null; return; }
-      }
-      pf._raf = requestAnimationFrame(schritt);
-    };
-    pf._raf = requestAnimationFrame(schritt);
-  }
-  let raf = 0; addEventListener("scroll", ()=>{ if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; malen(); }); }, {passive:true});
-  addEventListener("resize", malen); malen();
-})();
-/* ===== Ende der Berichte: ruhige Frontlinie, die sich beim Hinscrollen an drei Stellen in weichen Bögen nach vorn schiebt (ohne Pfeile) ===== */
-(function(){
-  const sv = $("wUnten"); if(!sv) return;
-  const fl = sv.querySelector(".w-flaeche"), rand = sv.querySelector(".w-rand");
-  const B = [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1080, d:26, b:120}], g = B.map(()=>0);
-  const y = x=>26 + 6*Math.sin(x/1200*Math.PI*3 + 0.6) + B.reduce((s, b, i)=>s + b.d*g[i]*Math.exp(-Math.pow((x - b.x)/b.b, 2)), 0);
+/* ===== Kanten der weißen Fläche: ruhige Frontlinie, die sich beim Hinscrollen an drei Stellen in weichen Bögen vorschiebt
+   (oben nach oben ins Schwarze, unten nach unten) ===== */
+function frontKante(sv, oben, B){
+  if(!sv) return;
+  const fl = sv.querySelector(".w-flaeche"), rand = sv.querySelector(".w-rand"), g = B.map(()=>0);
+  const H = sv.viewBox.baseVal.height, basis = oben ? H - 26 : 26, s = oben ? -1 : 1;
+  const y = x=>basis + s*(6*Math.sin(x/1200*Math.PI*3 + 0.6) + B.reduce((sum, b, i)=>sum + b.d*g[i]*Math.exp(-Math.pow((x - b.x)/b.b, 2)), 0));
   function zeichnen(){ let d = ""; for(let x = 0; x <= 1200; x += 15) d += (x ? "L" : "M") + x + " " + y(x).toFixed(1);
-    rand.setAttribute("d", d); fl.setAttribute("d", d + "L1200 0L0 0Z"); }
+    rand.setAttribute("d", d); fl.setAttribute("d", d + (oben ? `L1200 ${H}L0 ${H}Z` : "L1200 0L0 0Z")); }
   zeichnen();
   if(matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)){ g.fill(1); zeichnen(); return; }
   const ease = t=>t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
@@ -1705,7 +1516,9 @@ function flimmern(root){
       zeichnen(); if(!fertig) requestAnimationFrame(schritt); })(t0);
   }, {threshold:0.6});
   io.observe(sv);
-})();
+}
+frontKante($("wKante"), true, [{x:250, d:62, b:170}, {x:720, d:96, b:210}, {x:1060, d:50, b:140}]);
+frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1080, d:26, b:120}]);
 /* ===== Berichte: die neuesten Beiträge, sonst gesperrte Akten ===== */
 (function(){
   const box = $("beListe"); if(!box) return;
@@ -1764,61 +1577,6 @@ function flimmern(root){
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="fz-bild.js?v=202612210814"></script>
-<script>
-/* Arsenal: je sechs Beispiele für die Ukraine und Russland, umschaltbar. Erst die gezeichnete Ansicht, dann – wenn frei lizenziert vorhanden –
-   das Titelbild des Wikipedia-Artikels (Fotograf und Lizenz im Steckbrief). */
-(function(){
-  const box = document.getElementById("arsListe"); if(!box) return;
-  const BEISPIELE = {
-    ua: ["Leopard 2A6", "M142 HIMARS", "PzH 2000", "M2A2 Bradley ODS-SA", "Patriot", "CV90"],
-    ru: ["T-90M „Proryv“", "TOS-1A „Solnzepjok“", "9K720 Iskander-M", "Pantsir-S1 / S1M", "BMPT „Terminator“", "2S19 Msta-S"]
-  };
-  const API = "https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query";
-  const esc = s=>String(s == null ? "" : s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const text = html=>(new DOMParser().parseFromString(String(html || ""), "text/html").body.textContent || "").replace(/\s+/g, " ").trim();
-  const holen = q=>fetch(API + q).then(r=>r.ok ? r.json() : Promise.reject(r.status));
-  const ziel = (q, t)=>{ const m = {}; [...(q.normalized || []), ...(q.redirects || [])].forEach(n=>{ m[n.from] = n.to; }); for(let i = 0; i < 3 && m[t]; i++) t = m[t]; return t; };
-  async function fotos(liste){
-    const titel = liste.map(f=>f.wiki).filter(Boolean); if(!titel.length) return;
-    const a = (await holen("&redirects=1&prop=pageimages&piprop=name&titles=" + encodeURIComponent(titel.join("|")))).query || {};
-    const name = {}; (a.pages || []).forEach(p=>{ if(p.pageimage) name[p.title] = p.pageimage; });
-    const datei = {}; liste.forEach(f=>{ const n = f.wiki && name[ziel(a, f.wiki)]; if(n) datei[f.n] = "File:" + n.replace(/_/g, " "); });
-    const dateien = [...new Set(Object.values(datei))]; if(!dateien.length) return;
-    const b = (await holen("&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&titles=" + encodeURIComponent(dateien.join("|")))).query || {};
-    const info = {}; (b.pages || []).forEach(p=>{ const ii = p.imageinfo && p.imageinfo[0]; if(ii) info[p.title] = ii; });
-    liste.forEach(f=>{ const ii = datei[f.n] && info[ziel(b, datei[f.n])]; if(!ii || !ii.thumburl) return;
-      const k = box.querySelector(`[data-n="${CSS.escape(f.n)}"]`), m = ii.extmetadata || {}, img = new Image();
-      img.alt = f.n; img.referrerPolicy = "no-referrer"; img.decoding = "async";
-      /* Fotograf und Lizenz stehen ausführlich im Steckbrief; hier als Hinweis beim Darüberfahren */
-      img.title = `Foto: ${text(m.Artist && m.Artist.value) || "unbekannt"} · ${text(m.LicenseShortName && m.LicenseShortName.value) || "Lizenz"} · Wikimedia Commons`;
-      img.onload = ()=>{ k.querySelector(".ars-bild").replaceChildren(img); };
-      img.src = ii.thumburl; });
-  }
-  const sek = box.closest("section"), knoepfe = [...sek.querySelectorAll("[data-seite]")];
-  let D = null, seite = "ua";
-  function zeigen(){
-    const liste = BEISPIELE[seite].map(n=>D.fahrzeuge.find(f=>f.n === n)).filter(Boolean);
-    box.innerHTML = liste.map((f, i)=>{ const m = (f.mod || [])[0], s = f.seite.length > 1 ? "beide" : f.seite[0];
-      const bild = window.FzBild ? window.FzBild(Object.assign({}, f.b, typeof m === "object" && m.b || {}), s) : "";
-      return `<a class="ars-k" style="--i:${i}" data-n="${esc(f.n)}" href="fahrzeug.html?n=${encodeURIComponent(f.n)}">
-        <div class="ars-bildr"><div class="ars-bild">${bild}</div></div>
-        <div class="ars-txt"><h3 data-nolang>${esc(f.n)}</h3><p>${esc(D.typen[f.typ].l)}</p></div></a>`; }).join("");
-    fotos(liste).catch(()=>{});
-  }
-  knoepfe.forEach(b=>b.addEventListener("click", ()=>{
-    if(!D || b.dataset.seite === seite) return; seite = b.dataset.seite;
-    sek.classList.toggle("ru", seite === "ru"); knoepfe.forEach(k=>k.setAttribute("aria-checked", String(k === b)));
-    box.classList.add("wechsel"); setTimeout(()=>{ zeigen(); box.classList.remove("wechsel"); }, 250);
-  }));
-  const io = new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ box.classList.add("an"); io.disconnect(); } }, {threshold:0.15});
-  io.observe(box);
-  /* Fahrzeugliste (200 KB) erst laden, wenn der Abschnitt in die Nähe kommt */
-  const vorab = new IntersectionObserver(es=>{ if(!es.some(e=>e.isIntersecting)) return; vorab.disconnect();
-    fetch("daten/fahrzeuge.json?v=202612210814").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
-  vorab.observe(sek);
-})();
-</script>
-<script src="zaehler.js?v=202612210814" defer></script>
+<script src="zaehler.js?v=202612210820" defer></script>
 </body>
 </html>
