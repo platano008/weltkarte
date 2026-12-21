@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612210903">
+<link rel="stylesheet" href="style.css?v=202612210905">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -349,16 +349,16 @@ a.gate:hover .gv svg{transform:scale(1.035)}
 /* ===== Kopf und Menü ===== */
 .logo{font-family:var(--korn);font-size:27px;letter-spacing:.03em}
 .burger{width:46px;height:46px;display:grid;align-content:center;justify-content:center;gap:3px;padding:0;border:1px solid var(--line-2);background:rgba(0,0,0,.5)}
-.burger i{display:block;width:34px;height:6px;background:var(--fg)}   /* Breite wie das Plus, gleiche Schräge */
+.burger i{display:block;width:26px;height:5px;background:var(--fg)}
 /* drei Balken im Stil des PLYUS-Schriftzugs: schräge Blöcke mit gleich breiten Schlitzen, nach unten versetzt wie das Logo */
-.burger i:nth-child(1){transform:translateX(3px) skewX(-13.7deg)}
+.burger i:nth-child(1){transform:translateX(2px) skewX(-13.7deg)}
 .burger i:nth-child(2){transform:skewX(-13.7deg)}
-.burger i:nth-child(3){transform:translateX(-3px) skewX(-13.7deg)}
+.burger i:nth-child(3){transform:translateX(-2px) skewX(-13.7deg)}
 .burger:hover{border-color:var(--fg)}
 .menu{position:fixed;inset:0;z-index:60;background:#000;overflow-y:auto;animation:fadeIn .25s both}
 .menu-x{border:0!important;background:none!important;position:fixed;z-index:61;right:max(16px,calc((100vw - 1200px)/2 + 16px));top:max(18px,env(safe-area-inset-top));width:46px;height:46px;border:1px solid var(--line-2);display:grid;place-items:center}
 /* Kreuz: zwei Striche so dick wie die drei Striche des Menüknopfs */
-.menu-x::before,.menu-x::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:6px;margin:-3px 0 0 -17px;background:var(--fg);transform:rotate(45deg)}
+.menu-x::before,.menu-x::after{content:"";position:absolute;left:50%;top:50%;width:28px;height:5px;margin:-2.5px 0 0 -14px;background:var(--fg);transform:rotate(45deg)}
 .menu-x::after{transform:rotate(-45deg)}
 .hero h1::after{display:none}
 .hero h1{margin-bottom:calc(.3em + 10px)}
@@ -880,8 +880,8 @@ html.lite .tick div{animation-duration:70s}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612210903" defer></script>
-<script src="beta.js?v=202612210903"></script>
+<script src="lang.js?v=202612210905" defer></script>
+<script src="beta.js?v=202612210905"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1597,6 +1597,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612210903" defer></script>
+<script src="zaehler.js?v=202612210905" defer></script>
 </body>
 </html>
