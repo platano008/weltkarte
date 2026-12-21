@@ -17,7 +17,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|arsenal)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612210806">
+<link rel="stylesheet" href="style.css?v=202612210810">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -928,8 +928,8 @@ html.lite .tick div{animation-duration:70s}
 #chg .row.getroffen,#chg.xp-an .row.getroffen{animation:getroffen .7s cubic-bezier(.3,.7,.4,1)}
 @keyframes getroffen{0%{background:rgba(255,150,60,.35);transform:translateY(3px)}30%{transform:translateY(-2px)}100%{background:transparent;transform:none}}
 </style>
-<script src="lang.js?v=202612210806" defer></script>
-<script src="beta.js?v=202612210806"></script>
+<script src="lang.js?v=202612210810" defer></script>
+<script src="beta.js?v=202612210810"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1169,7 +1169,11 @@ function drawViz(imp, recent){
       A.push($("orbit").animate([k(54, S), k(62, S*1.1)], {duration:23000, delay:AN, iterations:Infinity, direction:"alternate", easing:"ease-in-out"}));
       A.push($("dreh").animate([{transform:`rotateZ(${TH}deg)`}, {transform:`rotateZ(${TH - 360}deg)`}], {duration:RUNDE, iterations:Infinity, easing:"linear"}));
       ov.querySelectorAll(".mast").forEach(n=>A.push(n.animate([{transform:`rotateZ(${-TH}deg)`}, {transform:`rotateZ(${-TH + 360}deg)`}], {duration:RUNDE, iterations:Infinity, easing:"linear"})));
-      const t0 = document.timeline.currentTime || 0; A.forEach(a=>{ a.startTime = t0; });
+      /* erst senkrecht von oben stehen lassen und den Anflug starten, wenn die Seite fertig aufgebaut und gezeichnet ist;
+         sonst läuft der Anfang ungesehen ab, während der Browser noch rechnet */
+      A.forEach(a=>a.pause());
+      const los = ()=>{ const t0 = document.timeline.currentTime; A.forEach(a=>{ a.startTime = t0; }); };
+      requestAnimationFrame(()=>requestAnimationFrame(()=>"requestIdleCallback" in window ? requestIdleCallback(los, {timeout:700}) : setTimeout(los, 150)));
       window.__kreis = A;
     }
   })();
@@ -1758,7 +1762,7 @@ function flimmern(root){
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="fz-bild.js?v=202612210806"></script>
+<script src="fz-bild.js?v=202612210810"></script>
 <script>
 /* Arsenal: je sechs Beispiele für die Ukraine und Russland, umschaltbar. Erst die gezeichnete Ansicht, dann – wenn frei lizenziert vorhanden –
    das Titelbild des Wikipedia-Artikels (Fotograf und Lizenz im Steckbrief). */
@@ -1809,10 +1813,10 @@ function flimmern(root){
   io.observe(box);
   /* Fahrzeugliste (200 KB) erst laden, wenn der Abschnitt in die Nähe kommt */
   const vorab = new IntersectionObserver(es=>{ if(!es.some(e=>e.isIntersecting)) return; vorab.disconnect();
-    fetch("daten/fahrzeuge.json?v=202612210806").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
+    fetch("daten/fahrzeuge.json?v=202612210810").then(r=>r.json()).then(d=>{ D = d; zeigen(); }).catch(()=>{ sek.hidden = true; }); }, {rootMargin:"1200px 0px"});
   vorab.observe(sek);
 })();
 </script>
-<script src="zaehler.js?v=202612210806" defer></script>
+<script src="zaehler.js?v=202612210810" defer></script>
 </body>
 </html>
