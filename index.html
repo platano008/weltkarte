@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612211411">
+<link rel="stylesheet" href="style.css?v=202612211413">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -111,7 +111,7 @@ section.blk{padding:72px 0 8px}
 .k-kopf{display:flex;justify-content:center;text-align:center;margin-bottom:clamp(26px,3.6vw,48px)}
 .k-kopf .w-titel{display:inline-block;color:var(--fg);font-family:var(--display);font-weight:700;font-size:clamp(34px,5.6vw,84px);line-height:.95}
 .k-kopf h2{display:inline;margin:0;font:inherit}
-.k-kopf .w-titel svg{display:inline-block;width:auto;height:.64em;margin-left:.28em;vertical-align:0}
+.k-kopf .w-titel svg{display:inline-block;width:.85em;height:.85em;margin-left:.2em;vertical-align:-.08em}
 /* Satellitenbild (Esri) unter den neuesten Veränderungen, über die ganze Breite, zu den Rändern ins Schwarze verblendet */
 #lage{position:relative;isolation:isolate}
 /* Neueste Veränderungen als Kameraflug über die Lagekarte, über die ganze Breite und zu den Rändern ins Schwarze verblendet */
@@ -536,7 +536,7 @@ html.lite .tick div{animation-duration:70s}
 .be-karte p{margin:0 4px;color:#222;font-size:13px;line-height:1.45}
 /* kleinere Karten, erste mittig, Punkte darunter, Pfeil am Titel */
 .w-titel{display:inline-flex;align-items:center;gap:clamp(12px,1.6vw,24px);color:#0a0a0a;text-decoration:none}
-.w-titel svg{flex:none;width:auto;height:clamp(32px,4.8vw,68px);fill:currentColor;transition:transform .35s cubic-bezier(.2,.7,.2,1)}   /* Pfeil im PLYUS-Stil: gleiche Neigung und Balkenstärke wie das Plus */
+.w-titel svg{width:clamp(40px,6vw,90px);height:clamp(40px,6vw,90px);fill:none;stroke:currentColor;stroke-width:2.2;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .w-titel:hover svg{transform:translateX(10px)}
 .weiss .w-kopf{justify-content:center}
 .be-punkte{display:flex;justify-content:center;gap:7px;margin-top:2px}
@@ -592,7 +592,7 @@ html.lite .tick div{animation-duration:70s}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612211411" defer></script>
+<script src="lang.js?v=202612211413" defer></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -651,7 +651,7 @@ html.lite .tick div{animation-duration:70s}
   <section class="weiss" id="weiss">
     <svg class="w-kante" id="wKante" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true"><path class="w-flaeche"/><path class="w-rand"/></svg>
     <div class="wrap">
-      <div class="w-kopf"><a class="w-titel" href="blog.html"><h2>Berichte</h2><svg viewBox="0 0 45 28" aria-hidden="true"><path d="M24.42 0L34.42 0L41 14L27.58 28L17.58 28L28.65 17.50L3.15 17.50L4.85 10.50L30.35 10.50Z"/></svg></a></div>
+      <div class="w-kopf"><a class="w-titel" href="blog.html"><h2>Berichte</h2><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
       <div class="be-liste" id="beListe"></div>
       <div class="w-sozial">
         <a class="wb" data-sozial="telegram" href="#" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24"><path d="M21.5 4.2L2.9 11.4c-.9.4-.9 1.6.1 1.9l4.6 1.4 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.5 4.7 3.5c.7.5 1.7.1 1.9-.7L23 5.4c.2-.9-.7-1.6-1.5-1.2zM9.8 14.6l-.4 3.6-1.3-4.3 9.6-6.3-7.9 7z"/></svg></a>
@@ -667,7 +667,7 @@ html.lite .tick div{animation-duration:70s}
   <div class="wrap">
 
   <section class="blk" id="lage">
-    <div class="k-kopf rv"><a class="w-titel" href="karte.html"><h2>Neueste Veränderungen</h2><svg viewBox="0 0 45 28" aria-hidden="true"><path d="M24.42 0L34.42 0L41 14L27.58 28L17.58 28L28.65 17.50L3.15 17.50L4.85 10.50L30.35 10.50Z"/></svg></a></div>
+    <div class="k-kopf rv"><a class="w-titel" href="karte.html"><h2>Neueste Veränderungen</h2><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
     <div class="b-rahmen rv" id="bRahmen" hidden>
       <a class="berg" id="berg" href="karte.html" aria-label="Gewinn auf der Karte ansehen"><div class="b-ebene" aria-hidden="true"><svg></svg></div><div class="b-mast" aria-hidden="true"><i></i></div><div class="berg-lbl"><small></small><b></b><span></span><em>Zur Karte →</em></div></a>
       <div class="b-wahl" id="bWahl" role="group" aria-label="Welche Gewinne zeigen"><button type="button" data-s="ru" aria-pressed="true">Russische Gewinne</button><button type="button" data-s="ua" aria-pressed="false">Ukrainische Gewinne</button></div>
@@ -1203,6 +1203,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612211411" defer></script>
+<script src="zaehler.js?v=202612211413" defer></script>
 </body>
 </html>
