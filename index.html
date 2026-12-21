@@ -10,14 +10,16 @@
 <meta property="og:title" content="Plyus · Lagekarte Ukraine">
 <meta property="og:description" content="Frontverlauf, Veränderungen, Bewegungen und Einheiten auf einer Karte. Regelmäßig aktualisiert.">
 <meta property="og:url" content="https://platano008.github.io/weltkarte/">
-<meta property="og:image" content="https://platano008.github.io/weltkarte/bild/icon-512.png">
-<meta name="twitter:card" content="summary">
-<link rel="icon" type="image/png" href="bild/favicon.png?v=3">
-<link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
+<meta property="og:image" content="https://platano008.github.io/weltkarte/bild/teilen.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="bild/plyus-64.png">
+<link rel="apple-touch-icon" href="bild/plyus-180.png">
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612210823">
+<link rel="stylesheet" href="style.css?v=202612210828">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -869,8 +871,8 @@ html.lite .tick div{animation-duration:70s}
 .w-sozial .wb{width:96px;height:52px;border-radius:999px!important}
 .w-sozial .wb svg{width:24px;height:24px}
 </style>
-<script src="lang.js?v=202612210823" defer></script>
-<script src="beta.js?v=202612210823"></script>
+<script src="lang.js?v=202612210828" defer></script>
+<script src="beta.js?v=202612210828"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1578,6 +1580,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612210823" defer></script>
+<script src="zaehler.js?v=202612210828" defer></script>
 </body>
 </html>

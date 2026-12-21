@@ -6,12 +6,21 @@
 <meta name="theme-color" content="#000000">
 <title>Alle Gewinne · Plyus</title>
 <meta name="description" content="Alle eingetragenen Gebietsgewinne im Russland-Ukraine-Krieg: Datum, Seite, Fläche und Lage auf der Karte.">
-<link rel="icon" type="image/png" href="bild/favicon.png?v=3">
-<link rel="apple-touch-icon" href="bild/icon-180.png?v=3">
-<link rel="stylesheet" href="style.css?v=202612210823">
-<link rel="stylesheet" href="seiten.css?v=202612210823">
-<link rel="stylesheet" href="bogen.css?v=202612210823">
-<script src="lang.js?v=202612210823" defer></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plyus">
+<meta property="og:title" content="Alle Gewinne · Plyus">
+<meta property="og:description" content="Alle eingetragenen Gebietsgewinne im Russland-Ukraine-Krieg: Datum, Seite, Fläche und Lage auf der Karte.">
+<meta property="og:url" content="https://platano008.github.io/weltkarte/gewinne.html">
+<meta property="og:image" content="https://platano008.github.io/weltkarte/bild/teilen.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="bild/plyus-64.png">
+<link rel="apple-touch-icon" href="bild/plyus-180.png">
+<link rel="stylesheet" href="style.css?v=202612210828">
+<link rel="stylesheet" href="seiten.css?v=202612210828">
+<link rel="stylesheet" href="bogen.css?v=202612210828">
+<script src="lang.js?v=202612210828" defer></script>
 <style>
 .gw-leiste{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0 16px;margin-bottom:10px;background:linear-gradient(#000 80%,rgba(0,0,0,0))}
 .gw-leiste button{padding:8px 14px;border:1px solid rgba(255,255,255,.18);border-radius:999px!important;background:none;color:#cfcfcf;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
@@ -61,7 +70,7 @@
 </main>
 <footer class="sk-fuss"><a href="mitwirkende.html">Mitwirkende</a><a href="kontakt.html">Kontakt</a><a href="impressum.html">Impressum</a><a href="https://x.com/plyusmap" target="_blank" rel="noopener">X / Twitter</a><span class="r">© <span id="jahr">2026</span> Plyus</span></footer>
 
-<script src="bogen.js?v=202612210823"></script>
+<script src="bogen.js?v=202612210828"></script>
 <script>
 /* Alle Gewinne als Kartenbogen (bogen.js), neueste vorn, filterbar nach Seite */
 (function(){
@@ -81,7 +90,7 @@
   }).catch(()=>{ box.innerHTML = '<div class="gw-leer">Liste konnte nicht geladen werden.</div>'; });
 })();
 </script>
-<script src="seiten.js?v=202612210823"></script>
-<script src="zaehler.js?v=202612210823" defer></script>
+<script src="seiten.js?v=202612210828"></script>
+<script src="zaehler.js?v=202612210828" defer></script>
 </body>
 </html>
