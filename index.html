@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612211228">
+<link rel="stylesheet" href="style.css?v=202612211231">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -835,8 +835,8 @@ html.lite .tick div{animation-duration:70s}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612211228" defer></script>
-<script src="beta.js?v=202612211228"></script>
+<script src="lang.js?v=202612211231" defer></script>
+<script src="beta.js?v=202612211231"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -928,7 +928,7 @@ html.lite .tick div{animation-duration:70s}
   </section>
 
   <!-- Platzhalter für Kommendes: eine Linie, darunter der Hinweis -->
-  <section class="blk mehr" id="mehr"><svg class="mehr-linie" viewBox="0 0 700 28" aria-hidden="true"><path d="M349.14 0L357.69 0L355.12 10.50L700 10.50L698.29 17.50L353.42 17.50L350.86 28L342.31 28L344.88 17.50L0 17.50L1.71 10.50L346.58 10.50Z"/></svg><h2 class="mehr-txt"><img src="bild/mehr-schrift.svg?v=3" alt="More coming soon"></h2></section>
+  <section class="blk mehr" id="mehr"><svg class="mehr-linie" viewBox="0 0 480 28" aria-hidden="true"><path d="M239.15 0L247.69 0L245.12 10.50L480 10.50L478.29 17.50L243.41 17.50L240.85 28L232.31 28L234.88 17.50L0 17.50L1.71 10.50L236.59 10.50Z"/></svg><h2 class="mehr-txt"><img src="bild/mehr-schrift.svg?v=3" alt="More coming soon"></h2></section>
 </div>
 
 <footer><div class="wrap">
@@ -1529,6 +1529,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612211228" defer></script>
+<script src="zaehler.js?v=202612211231" defer></script>
 </body>
 </html>
