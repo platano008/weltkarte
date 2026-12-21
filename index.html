@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612211305">
+<link rel="stylesheet" href="style.css?v=202612211411">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -592,7 +592,7 @@ html.lite .tick div{animation-duration:70s}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612211305" defer></script>
+<script src="lang.js?v=202612211411" defer></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1203,6 +1203,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612211305" defer></script>
+<script src="zaehler.js?v=202612211411" defer></script>
 </body>
 </html>

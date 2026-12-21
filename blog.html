@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="bild/plyus-16.png">
 <link rel="icon" type="image/png" sizes="64x64" href="bild/plyus-64.png">
 <link rel="apple-touch-icon" href="bild/plyus-180.png">
-<link rel="stylesheet" href="style.css?v=202612211305">
+<link rel="stylesheet" href="style.css?v=202612211411">
 <style>
 /* Blog in Weiß wie die Berichte auf der Startseite: Farben umgedreht */
 :root{--fg:#0a0a0a;--muted:#6b6b6b;--faint:#9a9a9a;--line:#e6e6e6;--line-2:#d4d4d4;--volt:#0a0a0a;--ink:#fff;color-scheme:light}
@@ -67,13 +67,13 @@ body.artikel main{width:100%;max-width:none;padding:0;margin:0}
 .b-logo{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
 .b-logo img{height:30px;width:auto;display:block}
 .b-logo svg{height:20px;width:auto;display:block}
-.b-zurueck{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px!important;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);transition:background .2s}
-.b-zurueck:hover{background:rgba(255,255,255,.38)}
+.b-burger{filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
+.b-oben .b-burger i{background:#fff}
 article.b-blatt{position:relative;z-index:1;width:auto;margin:calc(-1 * clamp(120px,24vh,280px)) calc(var(--rand-b) + 2px) 0;padding:clamp(30px,5vw,72px) clamp(18px,4vw,60px) 120px;background:#fff;border-radius:calc(38px * var(--ecke,1)) calc(38px * var(--ecke,1)) 0 0!important;corner-shape:squircle;min-height:60vh;box-shadow:0 -24px 60px -30px rgba(0,0,0,.45)}
 .b-text{width:min(760px,100%);margin:0 auto}
 .b-text figure{margin:2em 0}
 @media (min-width:1000px){.b-text figure{margin:2.2em -90px}}
-@media (max-width:600px){.b-logo svg{display:none}.b-zurueck{height:38px;padding:0 12px}.b-held{height:62vh}article.b-blatt{margin-top:-90px}}
+@media (max-width:600px){.b-logo svg{display:none}.b-held{height:62vh}article.b-blatt{margin-top:-90px}}
 .zur{display:inline-block;margin-bottom:34px;color:var(--muted);text-decoration:none;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
 .zur:hover{color:var(--fg)}
 @media (max-width:640px){.post{grid-template-columns:1fr}}
@@ -137,7 +137,7 @@ article figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corn
 .post p.flimmer{overflow-wrap:normal}
 .flimmer .fz{display:inline-block;text-align:center;overflow:hidden;vertical-align:bottom;white-space:pre}
 </style>
-<script src="lang.js?v=202612211305" defer></script>
+<script src="lang.js?v=202612211411" defer></script>
 </head>
 <body>
 <script>(function(){ try{ const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; if(c <= 4 || m <= 4 || matchMedia("(hover:none),(pointer:coarse)").matches) document.documentElement.classList.add("lite"); }catch(e){} })();</script>
@@ -489,7 +489,7 @@ async function beitrag(id){
     const erstesBild = (b.bloecke || []).find(x=>x.t === "img" && sicher(x.src)), cover = sicher(b.cover) || (erstesBild ? sicher(erstesBild.src) : ""), logo = document.querySelector(".kopf .logo").innerHTML;
     document.body.classList.add("artikel");
     main.innerHTML = '<div class="b-seite" id="bSeite"><div class="b-held' + (cover ? '' : ' ohne') + '">' + (cover ? '<img id="bCover" src="' + esc(cover) + '" alt="">' : '') + '</div><div class="b-rahmen" aria-hidden="true"></div>'
-      + '<div class="b-oben"><a class="b-logo" href="./" aria-label="Plyus">' + logo + '</a><a class="b-zurueck" href="blog.html">← Alle Beiträge</a></div>'
+      + '<div class="b-oben"><a class="b-logo" href="./" aria-label="Plyus">' + logo + '</a><button class="burger b-burger" type="button" aria-label="Menü"><i></i><i></i><i></i></button></div>'
       + '<article class="b-blatt"><div class="b-text"><span class="eyebrow">' + esc(datum(b.datum)) + '</span><h1>' + esc(b.titel) + '</h1>' + (b.bloecke || []).map(x=>{
       if(x.t === "h") return "<h2>" + fmt(x.x) + "</h2>";
       if(x.t === "p") return String(x.x || "").split(/\n\s*\n/).map(a=>"<p>" + fmt(a.trim()).replace(/\n/g, "<br>") + "</p>").join("");
@@ -517,11 +517,12 @@ addEventListener("hashchange", route); route();
 (function(){ const m = document.getElementById("menu"), bt = document.getElementById("burger");
   const auf = on=>{ m.hidden = !on; bt.setAttribute("aria-expanded", on); document.documentElement.style.overflow = on ? "hidden" : ""; };
   bt.onclick = ()=>auf(true); document.getElementById("menuX").onclick = ()=>auf(false);
+  document.addEventListener("click", e=>{ if(e.target.closest(".b-burger")) auf(true); });   // Menüknopf im Beitragskopf
   m.querySelectorAll("a").forEach(a=>a.addEventListener("click", ()=>auf(false)));
   addEventListener("keydown", e=>{ if(e.key === "Escape") auf(false); });
 })();
 
 </script>
-<script src="zaehler.js?v=202612211305" defer></script>
+<script src="zaehler.js?v=202612211411" defer></script>
 </body>
 </html>

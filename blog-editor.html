@@ -9,8 +9,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="bild/plyus-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="bild/plyus-16.png">
 <link rel="icon" type="image/png" sizes="64x64" href="bild/plyus-64.png">
-<link rel="stylesheet" href="style.css?v=202612211305">
-<link rel="stylesheet" href="verwaltung.css?v=202612211305">
+<link rel="stylesheet" href="style.css?v=202612211411">
+<link rel="stylesheet" href="verwaltung.css?v=202612211411">
 <style>
 /* Blog-Editor im Look des fertigen Beitrags: oben groß das Coverbild mit weißem Rahmen und den Knöpfen
    „Überschrift“ und „Coverbild“, darunter der weiße Block mit Überschrift und Text. Rechts die Werkzeuge,
@@ -46,6 +46,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .b-logo img{height:30px;width:auto;display:block}
 .b-zurueck{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px!important;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);transition:background .2s}
 a.b-zurueck:hover{background:rgba(255,255,255,.38)}
+.b-burger{width:46px;height:46px;display:grid;align-content:center;justify-content:center;gap:3px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}   /* Vorschau: Menüknopf wie im Blog */
+.b-burger i{display:block;width:26px;height:5px;background:#fff;transform:skewX(-13.7deg)}
+.b-burger i:nth-child(1){transform:translateX(2px) skewX(-13.7deg)}.b-burger i:nth-child(3){transform:translateX(-2px) skewX(-13.7deg)}
 /* die Knöpfe „Überschrift“ und „Coverbild“ mitten auf dem sichtbaren Teil des Bildes */
 .held-mitte{position:absolute;z-index:3;top:0;left:0;right:var(--platz);transition:right .55s cubic-bezier(.2,.8,.2,1);height:calc(var(--held) - var(--ueber));display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:12px;padding:76px 20px 16px}
 .held-mitte{pointer-events:none}.held-mitte > *{pointer-events:auto}
@@ -264,7 +267,7 @@ body.wz-zu .wz-zeigen{opacity:1;visibility:visible;transform:none;transition:opa
 <div class="vorschau" id="vorschau" hidden></div>
 <div class="toast" id="toast"></div>
 
-<script defer src="glas.js?v=202612211305"></script>
+<script defer src="glas.js?v=202612211411"></script>
 <script>
 const $ = id => document.getElementById(id);
 const GH = {owner:"platano008", repo:"weltkarte", branch:"main"}, LS_TOKEN = "lage-gh-token";
@@ -534,7 +537,7 @@ function fmt(t){
 $("kVorschau").onclick = ()=>{
   const L = bausteine(), erstes = L.find(x=>x.t === "img" && (x._data || x.src)), cover = B._coverData || B.cover || (erstes ? erstes._data || erstes.src : "");
   $("vorschau").innerHTML = '<div class="seite" id="vSeite"><div class="b-held">' + (cover ? '<img id="vBild" src="' + esc(cover) + '" alt="">' : "") + '</div><div class="b-rahmen" aria-hidden="true"></div>' +
-    '<div class="b-oben"><span class="b-logo"><img src="bild/logo.svg?v=3" alt="Plyus"></span><span class="b-zurueck">← Alle Beiträge</span></div>' +
+    '<div class="b-oben"><span class="b-logo"><img src="bild/logo.svg?v=3" alt="Plyus"></span><span class="burger b-burger"><i></i><i></i><i></i></span></div>' +
     '<article class="b-blatt"><div class="b-text"><span class="eyebrow">' + esc(datum(B.datum)) + "</span><h1>" + esc(B.titel || "Ohne Überschrift") + "</h1>" +
     L.map(x=>{
       if(x.t === "h") return "<h2>" + fmt(x.x) + "</h2>";
