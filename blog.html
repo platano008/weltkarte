@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="bild/plyus-16.png">
 <link rel="icon" type="image/png" sizes="64x64" href="bild/plyus-64.png">
 <link rel="apple-touch-icon" href="bild/plyus-180.png">
-<link rel="stylesheet" href="style.css?v=202612210838">
+<link rel="stylesheet" href="style.css?v=202612210843">
 <style>
 /* Blog in Weiß wie die Berichte auf der Startseite: Farben umgedreht */
 :root{--fg:#0a0a0a;--muted:#6b6b6b;--faint:#9a9a9a;--line:#e6e6e6;--line-2:#d4d4d4;--volt:#0a0a0a;--ink:#fff;color-scheme:light}
@@ -124,7 +124,7 @@ article.b-blatt{position:relative;z-index:1;width:auto;margin:calc(-1 * clamp(12
 .menu nav.menu-sozial{padding-top:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .menu-sozial a em{display:none}
 @media (max-width:720px){.menu nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.menu nav > *{min-height:104px;padding:14px 16px}.menu nav em{top:15px;right:14px;font-size:9.5px}.menu nav b{font-size:clamp(18px,5vw,22px)}}
-@media (max-width:720px){.menu nav.menu-sozial{gap:6px}.menu-sozial > *{min-height:84px;padding:10px}.menu-sozial b{font-size:13px!important}.menu-sozial em{display:none}}
+@media (max-width:720px){.menu nav.menu-sozial{gap:6px}.menu nav.menu-sozial > *{min-height:72px;padding:10px;align-items:center;justify-content:center}.menu-sozial b,.menu-sozial em{display:none!important}.menu-sozial svg{width:34px!important;height:34px!important;margin:0!important}}
 .sprachwahl{position:fixed;z-index:61;left:max(16px,calc((100vw - 1200px)/2 + 16px));top:max(22px,env(safe-area-inset-top));display:flex;padding:3px;border:1px solid rgba(0,0,0,.14);border-radius:999px!important;background:rgba(0,0,0,.03)}
 .sprachwahl button{border:0;background:none;color:#8d8d8d;font-family:var(--mono);font-size:12px;letter-spacing:.14em;padding:9px 14px;border-radius:999px!important;cursor:pointer;transition:background .3s,color .3s}
 .sprachwahl button.an{background:#0a0a0a;color:#fff}
@@ -137,7 +137,7 @@ article figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corn
 .post p.flimmer{overflow-wrap:normal}
 .flimmer .fz{display:inline-block;text-align:center;overflow:hidden;vertical-align:bottom;white-space:pre}
 </style>
-<script src="lang.js?v=202612210838" defer></script>
+<script src="lang.js?v=202612210843" defer></script>
 </head>
 <body>
 <script>(function(){ try{ const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; if(c <= 4 || m <= 4 || matchMedia("(hover:none),(pointer:coarse)").matches) document.documentElement.classList.add("lite"); }catch(e){} })();</script>
@@ -522,6 +522,6 @@ addEventListener("hashchange", route); route();
 })();
 
 </script>
-<script src="zaehler.js?v=202612210838" defer></script>
+<script src="zaehler.js?v=202612210843" defer></script>
 </body>
 </html>
