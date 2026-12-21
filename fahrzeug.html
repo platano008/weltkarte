@@ -20,9 +20,9 @@
 <link rel="icon" type="image/png" sizes="16x16" href="bild/plyus-16.png">
 <link rel="icon" type="image/png" sizes="64x64" href="bild/plyus-64.png">
 <link rel="apple-touch-icon" href="bild/plyus-180.png">
-<link rel="stylesheet" href="style.css?v=202612211413">
-<link rel="stylesheet" href="seiten.css?v=202612211413">
-<script src="lang.js?v=202612211413" defer></script>
+<link rel="stylesheet" href="style.css?v=202612211417">
+<link rel="stylesheet" href="seiten.css?v=202612211417">
+<script src="lang.js?v=202612211417" defer></script>
 <style>
 .fzs-zurueck{display:inline-flex;margin:0 0 22px;color:#cfcfcf;text-decoration:none;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .fzs-zurueck:hover{color:#fff}
@@ -105,7 +105,7 @@
 </main>
 <footer class="sk-fuss"><a href="impressum.html">Impressum</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> · © <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">MapTiler</a> · <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a></footer>
 
-<script src="fz-bild.js?v=202612211413"></script>
+<script src="fz-bild.js?v=202612211417"></script>
 <script>
 (function(){
   const nf = new Intl.NumberFormat("de-DE", {maximumFractionDigits:1});
@@ -185,14 +185,14 @@
       box.querySelectorAll(".fz-mod button").forEach(x=>{ x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
       document.getElementById("fzsBild").innerHTML = bild(m); document.getElementById("fzsMod").innerHTML = modInfo(m); });
   }
-  fetch("daten/fahrzeuge.json?v=202612211413").then(r=>r.json()).then(D=>{
+  fetch("daten/fahrzeuge.json?v=202612211417").then(r=>r.json()).then(D=>{
     const f = D.fahrzeuge.find(x=>x.n === name);
     if(!f){ box.innerHTML = '<div class="fzs-leer">Fahrzeug nicht gefunden. <a href="fahrzeuge.html">Zur Liste →</a></div>'; return; }
     zeigen(D, f);
   }).catch(()=>{ box.innerHTML = '<div class="fzs-leer">Daten konnten nicht geladen werden.</div>'; });
 })();
 </script>
-<script src="seiten.js?v=202612211413"></script>
-<script src="zaehler.js?v=202612211413" defer></script>
+<script src="seiten.js?v=202612211417"></script>
+<script src="zaehler.js?v=202612211417" defer></script>
 </body>
 </html>
