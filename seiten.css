@@ -133,10 +133,9 @@ a.kt.gross:hover .pf{background:#fff;color:#000}
 .recht h3:first-child{margin-top:0}
 .sk-text a{color:#fff;text-decoration:underline;text-decoration-color:#ff3550;text-underline-offset:4px;text-decoration-thickness:2px}
 /* Fuß */
-.sk-fuss{width:min(1100px,100%);margin:0 auto;padding:30px 16px max(40px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
-.sk-fuss a{color:#8a8a8a;text-decoration:none}
-.sk-fuss a:hover,.sk-fuss a.an{color:#fff}
-.sk-fuss .r{margin-left:auto;color:#5c5c5c}
+.sk-fuss{margin:0 auto;padding:28px 20px max(32px,env(safe-area-inset-bottom));text-align:center;color:#5c5c5c;font-size:12px}
+.sk-fuss a{color:#8a8a8a}
+.sk-fuss a:hover{color:#fff}
 .rv{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 .lite .sk-gitter{animation:none}.lite .sk-boden{animation:none}

@@ -7,5 +7,4 @@
   const rv = document.querySelectorAll(".rv");
   if("IntersectionObserver" in window){ const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.12}); rv.forEach(r=>io.observe(r)); }
   else rv.forEach(r=>r.classList.add("in"));
-  const j = document.getElementById("jahr"); if(j) j.textContent = new Date().getFullYear();
 })();
