@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612211200">
+<link rel="stylesheet" href="style.css?v=202612211204">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -137,34 +137,13 @@ a{color:inherit}
 
 section.blk{padding:72px 0 8px}
 
-/* Veränderungen */
-.chg{border-top:1px solid var(--line-2)}
-.row{display:grid;grid-template-columns:120px 1fr 140px 210px 150px;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);text-decoration:none}
-.row:hover{background:linear-gradient(90deg,var(--surface) 0%,transparent 100%)}
-.row .d{font-family:var(--mono);font-size:13px;color:var(--muted)}
-.tag{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
-.tag i{width:14px;height:14px;display:inline-block;flex:none}
-/* kleine Flaggen statt Farbquadrat: Russland weiß-blau-rot, Ukraine blau-gelb */
-.tag i.fl-ru{background:linear-gradient(#fff 0 33.4%,#0039a6 0 66.7%,#d52b1e 0)!important;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
-.tag i.fl-ua{background:linear-gradient(#0057b7 0 50%,#ffd700 0)!important}
-.row .a{font-family:var(--display);font-size:24px}
-.row .a span{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:4px}
-.row .c{font-family:var(--mono);font-size:12px;color:var(--faint)}
-.row .go{justify-self:end;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.row:hover .go{color:var(--fg)}
-.empty-l{padding:26px 0;color:var(--muted);border-bottom:1px solid var(--line)}
 /* Überschrift mittig mit Pfeil – wie bei den Berichten, nur hell auf dunkel */
 .k-kopf{display:flex;justify-content:center;text-align:center;margin-bottom:clamp(26px,3.6vw,48px)}
 .k-kopf .w-titel{display:inline-block;color:var(--fg);font-family:var(--display);font-weight:700;font-size:clamp(34px,5.6vw,84px);line-height:.95}
 .k-kopf h2{display:inline;margin:0;font:inherit}
 .k-kopf .w-titel svg{display:inline-block;width:.85em;height:.85em;margin-left:.2em;vertical-align:-.08em}
-/* jede Veränderung in einem runden Rahmen wie die Berichte-Karten */
-.chg{display:grid;gap:12px}
-.chg .row{padding:18px 22px;border:1px solid rgba(255,255,255,.75);border-radius:calc(22px * var(--ecke,1))!important;corner-shape:squircle;overflow:hidden;background:#000}
-.chg .row:hover{background:rgba(20,20,20,.72)}
 /* Satellitenbild (Esri) unter den neuesten Veränderungen, über die ganze Breite, zu den Rändern ins Schwarze verblendet */
 #lage{position:relative;isolation:isolate}
-#lage .chg{margin-bottom:34px}
 /* Neueste Veränderungen als Kameraflug über die Lagekarte, über die ganze Breite und zu den Rändern ins Schwarze verblendet */
 .b-rahmen{position:relative;margin:calc(-1*var(--oben,0px)) calc(50% - 50vw) 30px}   /* --oben (JS): Karte reicht hinter der Überschrift hoch bis zur weißen Linie */
 #lage .k-kopf{position:relative;z-index:2}
@@ -206,23 +185,6 @@ section.blk{padding:72px 0 8px}
 .berg-lbl span{display:block;margin-top:4px;font:500 11.5px/1.2 var(--mono);color:#a9a9a9}
 .berg-lbl em{display:block;margin-top:8px;font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#fff}
 .berg:hover .berg-lbl{border-color:rgb(var(--bc))}
-/* Veränderungen wie ein Level-up: Zeilen fliegen ein, XP-Leiste füllt sich, Fläche zählt hoch und springt kurz auf */
-.row{position:relative}
-.row .xp{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.06);overflow:hidden;pointer-events:none}
-.row .xp i{position:absolute;left:0;top:0;bottom:0;width:var(--p);background:var(--col);box-shadow:0 0 14px var(--col);transform-origin:left;overflow:hidden}
-.row .xp i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-100%)}
-.tag .neu{font-family:var(--mono);font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:3px 7px;border-radius:999px!important;background:#fff;color:#000;box-shadow:0 0 0 0 rgba(255,255,255,.6)}
-#chg.xp-warte .row{opacity:0}
-#chg.xp-an .row{animation:xpRein .6s cubic-bezier(.2,.8,.2,1) calc(var(--n)*.14s) both}
-#chg.xp-an .row .xp i{animation:xpFill 1s cubic-bezier(.3,.8,.3,1) calc(var(--n)*.14s + .35s) both}
-#chg.xp-an .row .xp i::after{animation:xpGlanz .9s ease-out calc(var(--n)*.14s + 1.3s) both}
-#chg.xp-an .row .a{animation:xpPop .5s cubic-bezier(.3,1.7,.5,1) calc(var(--n)*.14s + 1.3s) both}
-#chg.xp-an .tag .neu{animation:xpNeu 1.6s ease-out calc(var(--n)*.14s + 1.5s) 3}
-@keyframes xpRein{0%{opacity:0;transform:translateX(-28px)}100%{opacity:1;transform:none}}
-@keyframes xpFill{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
-@keyframes xpGlanz{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-@keyframes xpPop{0%{transform:scale(1)}40%{transform:scale(1.32);text-shadow:0 0 18px var(--col)}100%{transform:scale(1)}}
-@keyframes xpNeu{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
 
 /* Was die Karte zeigt */
 .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
@@ -248,15 +210,6 @@ footer a{color:var(--muted)}
   .stat:nth-child(3){border-left:0;padding-left:0}
   .stat:nth-child(n+3){border-top:1px solid var(--line)}
   .feat{grid-template-columns:1fr}
-  /* Handy: links Flagge + Titel, darunter das Datum; rechts groß die Fläche */
-  .row{grid-template-columns:minmax(0,1fr) auto;row-gap:6px;column-gap:14px}
-  .chg .row{padding:16px 18px}
-  .chg .tag{display:block;grid-row:1;line-height:1.3}
-  .chg .tag i{vertical-align:-2px;margin-right:8px}
-  .chg .tag .neu{display:inline-block;margin-left:6px;vertical-align:1px}
-  .row .d{grid-row:2;grid-column:1;font-size:12px;padding-left:22px}
-  .row .a{grid-row:1/3;grid-column:2}
-  .row .c,.row .go{display:none}
 }
 @media (max-width:640px){
   .hero{min-height:88vh}
@@ -275,7 +228,7 @@ footer a{color:var(--muted)}
 }
 
 /* ===== Stil: schwarz-weiss, gekörnt ===== */
-.hero h1,.band h2,.stat b,.f h3,.row .a{font-family:var(--korn)}
+.hero h1,.band h2,.stat b,.f h3{font-family:var(--korn)}
 .hero h1{font-family:var(--korn)}
 .wm{display:flex;align-items:flex-start;gap:clamp(10px,2vw,28px)}
 .wm-plus{flex:none;width:auto;height:clamp(72px,14.5vw,188px);margin-top:calc(18px - .02em);font-size:clamp(84px,17vw,220px);animation:plusin 1.3s cubic-bezier(.2,.8,.2,1) .7s both}
@@ -424,7 +377,6 @@ a.gate:hover{border:0}
 .stat,.stat:nth-child(n){border:0}
 .feat{gap:clamp(16px,3vw,40px);background:none;border:0}
 .f{background:none;padding:0}
-.chg{border-top:0}
 .gk-ua{fill:none;stroke:#5aa9f0;stroke-width:3}
 .gk-pf{fill:#e23a50;stroke:#000;stroke-width:4;stroke-linejoin:round;paint-order:stroke}
 .rep i{animation:repl 9s cubic-bezier(.3,.6,.2,1) infinite both;animation-delay:calc(var(--n)*.5s)}
@@ -882,8 +834,8 @@ html.lite .tick div{animation-duration:70s}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612211200" defer></script>
-<script src="beta.js?v=202612211200"></script>
+<script src="lang.js?v=202612211204" defer></script>
+<script src="beta.js?v=202612211204"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -972,7 +924,6 @@ html.lite .tick div{animation-duration:70s}
       <a class="berg" id="berg" href="karte.html" aria-label="Gewinn auf der Karte ansehen"><div class="b-ebene" aria-hidden="true"><svg></svg></div><div class="b-mast" aria-hidden="true"><i></i></div><div class="berg-lbl"><small></small><b></b><span></span><em>Zur Karte →</em></div></a>
       <div class="b-wahl" id="bWahl" role="group" aria-label="Welche Gewinne zeigen"><button type="button" data-s="ru" aria-pressed="true">Russische Gewinne</button><button type="button" data-s="ua" aria-pressed="false">Ukrainische Gewinne</button></div>
     </div>
-    <div class="chg rv" id="chg"><div class="empty-l">Lädt …</div></div>
   </section>
 
   <!-- Platzhalter für Kommendes: eine Linie, darunter der Hinweis -->
@@ -998,19 +949,6 @@ const nf = new Intl.NumberFormat("de-DE",{maximumFractionDigits:1});
 
 
 
-/* Neueste Veränderungen: Level-up-Animation, sobald die Liste ins Bild kommt; die Flächen zählen dabei hoch */
-function levelUp(box){
-  const zahlen = [...box.querySelectorAll(".xp-zahl")];
-  if(!zahlen.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  box.classList.add("xp-warte");
-  const io = new IntersectionObserver(es=>{ if(!es.some(e=>e.isIntersecting)) return; io.disconnect();
-    box.classList.remove("xp-warte"); box.classList.add("xp-an");
-    zahlen.forEach((z, n)=>{ const v = +z.dataset.v, start = performance.now() + n*140 + 350; z.textContent = nf.format(0);
-      (function zaehl(now){ const t = Math.min(1, Math.max(0, (now - start)/950));
-        z.textContent = nf.format(v*(1 - Math.pow(1 - t, 3))); if(t < 1) requestAnimationFrame(zaehl); })(performance.now()); });
-  }, {threshold:0.25});
-  io.observe(box);
-}
 /* ===== Lagegrafik im Kopfbereich (SVG aus den Lagedaten, ohne Kartenbibliothek) ===== */
 const NS = "http://www.w3.org/2000/svg";
 function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); if(parent) parent.appendChild(e); return e; }
@@ -1363,19 +1301,6 @@ Promise.all([
   countUp("sArea", ru+ua, true);
   try{ drawViz(imp, recent); }catch(e){ console.warn("Lagegrafik:", e); }
   if(recent.length) $("sAreaS").textContent = "km² · " + nf.format(ru) + " ru / " + nf.format(ua) + " ua";
-  const list = ch.slice(0,8), grp = (imp && imp.meta && imp.meta.gruppen) || [], gname = id=>{ const g = grp.find(z=>z.id===id); return g ? g.name : ""; };
-  const esc = t=>String(t).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const maxKm = Math.max(...list.map(x=>x.km2), 0.1);
-  $("chg").innerHTML = list.length ? list.map((x, n)=>{
-    const [txt,col] = LBL[x.p.richtung] || LBL.grau, [lng,lat] = x.c;
-    return '<a class="row" style="--n:'+n+';--col:'+col+'" href="karte.html#@'+lng.toFixed(4)+','+lat.toFixed(4)+',11">'
-      + '<span class="d">'+(x.p.datum ? fmtD(x.p.datum) : "–")+'</span>'
-      + '<span class="tag"><i class="fl-'+(x.p.richtung || "grau")+'" style="background:'+col+'"></i>'+esc(x.p.name || txt)+(n ? '' : '<em class="neu">Neu</em>')+'</span>'
-      + '<span class="a"><b class="xp-zahl" data-v="'+x.km2+'">'+nf.format(x.km2)+'</b><span>km²</span></span>'
-      + '<span class="c">'+(x.p.direktion || gname(x.p.gruppe) ? esc([x.p.direktion ? (/richtung/i.test(x.p.direktion) ? x.p.direktion : x.p.direktion + "-Richtung") : "", gname(x.p.gruppe)].filter(Boolean).join(" · ")) : Math.abs(lat).toFixed(3)+'° N · '+Math.abs(lng).toFixed(3)+'° O')+'</span>'
-      + '<span class="go">Auf der Karte →</span><span class="xp"><i style="--p:'+Math.max(6, x.km2/maxKm*100).toFixed(1)+'%"></i></span></a>';
-  }).join("") : '<div class="empty-l">Noch keine eingetragenen Veränderungen.</div>';
-  levelUp($("chg"));
   try{ berg({ru:ch.filter(x=>x.p.richtung === "ru").slice(0, 6), ua:ch.filter(x=>x.p.richtung === "ua").slice(0, 6)}); }catch(e){ console.warn("Kameraflug:", e); }
 });
 
@@ -1603,6 +1528,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612211200" defer></script>
+<script src="zaehler.js?v=202612211204" defer></script>
 </body>
 </html>
