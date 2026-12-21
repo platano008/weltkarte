@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612210836">
+<link rel="stylesheet" href="style.css?v=202612210838">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -874,8 +874,8 @@ html.lite .tick div{animation-duration:70s}
 .w-sozial .wb{width:96px;height:52px;border-radius:999px!important}
 .w-sozial .wb svg{width:24px;height:24px}
 </style>
-<script src="lang.js?v=202612210836" defer></script>
-<script src="beta.js?v=202612210836"></script>
+<script src="lang.js?v=202612210838" defer></script>
+<script src="beta.js?v=202612210838"></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1105,12 +1105,17 @@ function drawViz(imp, recent){
     /* Kamera: Die Drehung um die Front läuft vom ersten Bild an gleichmässig. Kippen und Heranfahren kommen weich dazu,
        danach senkt und hebt sich die Kamera langsam. So gibt es zwischen Anflug und Kreisen keinen Ruck. */
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches && "animate" in Element.prototype){
-      const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5, A = [], TH = -15, RUNDE = 70000, AN = 5400;
+      const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5, A = [], TH = -15, RUNDE = 70000, AN = 5000;
       const k = (rx, sc, rz = 0)=>({transform:`rotateX(${rx}deg) scale(${sc}) rotateZ(${rz}deg)`});
       /* Anflug: aus großer Höhe senkrecht von oben, mit einer halben Drehung im Sturzflug tief über die Front, dann fängt sich die Kamera */
-      /* deutlich sichtbar: zuerst kurz senkrecht von oben auf die ganze Lage, dann sinkt die Kamera mit einer Drehung herab und kippt nach vorn */
-      A.push($("orbit").animate([{...k(0, S*0.34, -140), easing:"linear"}, {...k(0, S*0.36, -132), offset:.1, easing:"cubic-bezier(.35,0,.35,1)"},
-        {...k(28, S*0.78, -58), offset:.5, easing:"cubic-bezier(.3,0,.3,1)"}, {...k(66, S*1.2, -12), offset:.82, easing:"cubic-bezier(.3,0,.2,1)"}, k(54, S)], {duration:AN, fill:"both"}));
+      /* Sturzflug wie im Gewinn-Video: aus großer Höhe senkrecht von oben, die Höhe nimmt gleichmäßig (logarithmisch) ab,
+         dabei eine ruhige Drehung; erst im letzten Drittel kippt die Kamera weich nach vorn. Eine einzige glatte Kurve
+         (40 Stützpunkte, dazwischen linear), ohne Überschwingen und ohne Halt. */
+      const glatt = x=>x*x*(3 - 2*x), sturz = x=>1 - Math.pow(1 - x, 2.4);
+      const z0 = Math.log(S*0.3), z1 = Math.log(S), bahn = [];
+      for(let i = 0; i <= 40; i++){ const x = i/40, h = glatt(sturz(x)), kipp = glatt(Math.min(1, Math.max(0, (x - 0.38)/0.62)));
+        bahn.push({...k(54*kipp, Math.exp(z0 + (z1 - z0)*h), -150*(1 - glatt(x))), offset:x}); }
+      A.push($("orbit").animate(bahn, {duration:AN, fill:"both"}));
       A.push($("orbit").animate([k(54, S), k(62, S*1.1)], {duration:23000, delay:AN, iterations:Infinity, direction:"alternate", easing:"ease-in-out"}));
       A.push($("dreh").animate([{transform:`rotateZ(${TH}deg)`}, {transform:`rotateZ(${TH - 360}deg)`}], {duration:RUNDE, iterations:Infinity, easing:"linear"}));
       ov.querySelectorAll(".mast").forEach(n=>A.push(n.animate([{transform:`rotateZ(${-TH}deg)`}, {transform:`rotateZ(${-TH + 360}deg)`}], {duration:RUNDE, iterations:Infinity, easing:"linear"})));
@@ -1586,6 +1591,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612210836" defer></script>
+<script src="zaehler.js?v=202612210838" defer></script>
 </body>
 </html>
