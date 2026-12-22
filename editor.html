@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>if(!/^#(front|visuals)$/.test(location.hash)) location.replace("dashboard.html");</script>
+<script>if(!/^#(front|visuals|chg=.+)$/.test(location.hash)) location.replace("dashboard.html");</script>
 <title>Plyus bearbeiten</title>
 <meta name="theme-color" content="#0b0b0a">
 <link rel="icon" type="image/svg+xml" href="bild/plyus.svg">
@@ -15,12 +15,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612221141">
-<link rel="stylesheet" href="verwaltung.css?v=202612221141">
+<link rel="stylesheet" href="style.css?v=202612221155">
+<link rel="stylesheet" href="verwaltung.css?v=202612221155">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612221141"></script>
-<script src="karte.js?v=202612221141"></script>
+<script defer src="glas.js?v=202612221155"></script>
+<script src="karte.js?v=202612221155"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -1315,9 +1315,14 @@ try{ new ResizeObserver(panelOffset).observe($("panel")); }catch(e){}
 mq.addEventListener ? mq.addEventListener("change", panelOffset) : mq.addListener(panelOffset);
 panelOffset();
 
-setTool("select"); renderGh(); load();
+setTool("select"); renderGh();
+/* #chg=…: von der Editor-Startseite aus eine Änderung direkt zum Bearbeiten öffnen */
+load().then(()=>{ const m = /^#chg=(.+)$/.exec(location.hash); if(!m) return; history.replaceState(null, "", "#front");
+  const f = K.importData() && K.changes(K.importData()).find(x=>x.properties.cid === decodeURIComponent(m[1])); if(!f){ toast("Diese Änderung gibt es nicht mehr."); return; }
+  const r = chgRing(f); map.fitBounds(r.reduce((b, q)=>b.extend(q), new maplibregl.LngLatBounds(r[0], r[0])), {padding:80, maxZoom:12, duration:0});
+  chgE = f; chgMarkieren(); menuAuf(); renderOpts(); renderList(); });
 
-/* ---------- Einstieg: #front = Karte bearbeiten, #visuals = Bild/Video; ohne Angabe geht es zum Dashboard ---------- */
+/* ---------- Einstieg: #front = Karte bearbeiten, #visuals = Bild/Video, #chg=… = eine Änderung bearbeiten; ohne Angabe geht es zur Editor-Startseite ---------- */
 if(location.hash === "#visuals") setTimeout(()=>setTool("bild"), 0);
 
 $("draftSave").onclick = saveDraft; $("undo").onclick = undo; $("redo").onclick = redo;

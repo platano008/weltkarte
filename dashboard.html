@@ -10,198 +10,185 @@
 <link rel="icon" type="image/png" sizes="16x16" href="bild/plyus-16.png">
 <link rel="icon" type="image/png" sizes="64x64" href="bild/plyus-64.png">
 <link rel="apple-touch-icon" href="bild/plyus-180.png">
-<link rel="stylesheet" href="style.css?v=202612221141">
+<link rel="stylesheet" href="style.css?v=202612221155">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="karte.js?v=202612221141"></script>
-<link rel="stylesheet" href="verwaltung.css?v=202612221141">
-<link rel="stylesheet" href="bogen.css?v=202612221141">
+<script defer src="karte.js?v=202612221155"></script>
 <style>
-/* Editor (früher Dashboard): helle Glas-Kacheln über der echten Karte. Die Karte selbst ist anklickbar und führt in den Karten-Editor. */
+/* Editor-Startseite im Stil des Karten-Editors: schwarze, ruhige Flächen über der Karte, weiße Akzente, keine Glaseffekte.
+   Die Karte im Hintergrund ist anklickbar und führt in den Karten-Editor. style.css macht alles eckig, deshalb tragen Rundungen !important. */
+:root{--fl:#09090a;--fl2:#1c1c1f;--fl3:#26262a;--txt2:#9a9a9f;--rot:#ff5a6e;--ru:#e5383b;--ua:#3d8bff;--schatten:0 18px 44px -22px rgba(0,0,0,.9)}
 html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .grund{position:fixed;inset:0;z-index:-1;background:#000;cursor:pointer}
 .grund #grundKarte{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}
 .grund.da #grundKarte{opacity:1}
 .grund #grundKarte canvas{cursor:pointer!important}
 .grund #grundKarte .maplibregl-ctrl-top-right,.grund #grundKarte .maplibregl-ctrl-bottom-left{display:none}
-.knopf{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid var(--rand);border-radius:999px!important;background:var(--glas-2);color:#fff;font-size:13.5px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s}
-.knopf:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
-.knopf.hell{background:#fff;color:#000;border-color:#fff}
-.knopf.hell:hover{background:#dcdcdc}
-.knopf.rot{color:#ff8b98;border-color:rgba(255,107,107,.35)}
-.knopf.klein{min-height:32px;padding:0 12px;font-size:12.5px}
+.karte-tipp{position:fixed;left:0;top:0;z-index:30;display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px!important;background:#fff;color:#09090a;font-size:12.5px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(var(--x,0),var(--y,0)) scale(.9);transition:opacity .2s,transform .2s}
+.karte-tipp.an{opacity:1;transform:translate(var(--x,0),var(--y,0)) scale(1)}
+.karte-tipp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ----- Knöpfe und Felder ----- */
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 14px;border:0;border-radius:999px!important;background:var(--fl2);color:#fff;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .15s,transform .15s}
+.knopf:hover{background:var(--fl3)}
+.knopf:active{transform:scale(.96)}
+.knopf.hell{background:#fff;color:#09090a}
+.knopf.hell:hover{background:#dcdce0}
+.knopf.rot{color:var(--rot)}
+.knopf.klein{min-height:30px;padding:0 11px;font-size:12px}
 .knopf:disabled{opacity:.4;cursor:default}
-.rund{width:44px;height:44px;padding:0;flex:none}
-.knopf svg,.zeile svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.klein svg{width:16px;height:16px}
-.augen{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#9a9a9a}
-.f{width:100%;min-height:46px;padding:0 16px;border:1px solid var(--rand);border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(0,0,0,.35);color:#fff;font-size:15px}
+.knopf svg{width:16px;height:16px}
+.rund{width:40px;height:40px;padding:0;flex:none;background:var(--fl);box-shadow:var(--schatten)}
+.rund:hover{background:#fff;color:#09090a}
+.knopf:focus-visible,.zeile:focus-visible,.gw:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.augen{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--txt2)}
+.f{width:100%;min-height:42px;padding:0 14px;border:1px solid rgba(255,255,255,.12);border-radius:12px!important;background:var(--fl2);color:#fff;font-size:14px}
 .f:focus{outline:none;border-color:#fff}
-.leer{padding:18px 4px;color:#8d8d8d;font-size:13.5px}
-.fehler{color:#ff8b98;font-size:13.5px;min-height:1.3em;margin:0}
+.leer{padding:14px 2px;color:var(--txt2);font-size:13px}
+.fehler{color:var(--rot);font-size:13px;min-height:1.3em;margin:0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:50;transform:translate(-50%,20px);opacity:0;padding:10px 16px;border-radius:999px!important;background:#fff;color:#09090a;font-weight:600;font-size:14px;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes rein{from{opacity:0;transform:translateY(12px)}}
 
 /* ----- Schlüssel ----- */
 .tor{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
-.tor-box{width:min(440px,100%);padding:30px 26px 26px;display:grid;gap:16px;animation:rein .5s cubic-bezier(.2,.8,.2,1) both}
-.tor-box img{height:34px;width:auto}
-.tor-box h1{margin:0;font-family:var(--korn);font-size:30px;line-height:1.05}
-.tor-box p{margin:0;color:#bdbdbd;font-size:14px}
+.tor-box{width:min(420px,100%);padding:26px 22px 22px;display:grid;gap:14px;border-radius:16px!important;background:var(--fl);box-shadow:var(--schatten);animation:rein .5s cubic-bezier(.2,.8,.2,1) both}
+.tor-box img{height:30px;width:auto}
+.tor-box h1{margin:0;font-family:var(--korn);font-size:28px;line-height:1.05}
+.tor-box p{margin:0;color:var(--txt2);font-size:14px}
 .tor-box form{display:grid;gap:10px}
-.tor-box details{font-size:13px;color:#a8a8a8}
-.tor-box summary{cursor:pointer;color:#d8d8d8}
+.tor-box details{font-size:13px;color:var(--txt2)}
+.tor-box summary{cursor:pointer;color:#ddd}
 .tor-box ol{margin:10px 0 0;padding-left:18px;display:grid;gap:4px}
-.tor-box a{color:#fff}
+.tor-box a:not(.knopf){color:#fff}
 
-/* ----- Dashboard: links die Veränderungen, unten Blog und Statistik, oben die Karte frei ----- */
-.dash{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr) minmax(0,1fr) minmax(280px,310px);grid-template-rows:auto minmax(80px,1fr) minmax(0,min(54vh,520px));gap:14px;
-  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:1500px;margin:0 auto}
+/* ----- Raster: links die Veränderungen, rechts die Lage, unten Blog und Statistik, in der Mitte bleibt die Karte frei ----- */
+.dash{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(290px,330px) minmax(0,1fr) minmax(0,1fr) minmax(270px,300px);grid-template-rows:auto minmax(80px,1fr) minmax(0,min(54vh,520px));gap:12px;
+  padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));max-width:1500px;margin:0 auto}
 .dash[hidden]{display:none}
-/* leere Flächen des Rasters lassen Klicks zur Karte durch */
-.dash{pointer-events:none}.dash > *{pointer-events:auto}.dash > .mitte{pointer-events:none}
-.karte-tipp{position:fixed;left:0;top:0;z-index:30;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px!important;background:rgba(255,255,255,.82);color:#151515;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #fff,0 10px 30px -10px rgba(0,0,0,.6);opacity:0;transform:translate(var(--x,0),var(--y,0)) scale(.9);transition:opacity .18s,transform .08s linear}
-.karte-tipp.an{opacity:1;transform:translate(var(--x,0),var(--y,0)) scale(1)}
-.karte-tipp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.kopf-d{grid-column:1/-1;position:relative;z-index:20;display:flex;align-items:center;gap:10px}
-.plus{width:min(340px,100%);min-width:300px;height:52px;justify-content:flex-start;gap:12px;padding:0 8px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.82);color:#fff;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 18px 40px -20px rgba(0,0,0,.9)}
-.plus:hover{background:#000;border-color:rgba(255,255,255,.3)}
-.plus i{width:36px;height:36px;display:grid;place-items:center;border-radius:999px!important;background:#fff;color:#000;flex:none}
-.plus i svg{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.plus[aria-expanded=true] i svg{transform:rotate(45deg)}
-@media (prefers-reduced-motion:reduce){.neu-menue,.neu-menue .zeile,.plus i{transition:none!important}}
-.plus b{font-size:15px;white-space:nowrap}
+.dash{pointer-events:none}.dash > *{pointer-events:auto}.dash > .mitte{pointer-events:none}   /* leere Flächen lassen Klicks zur Karte durch */
+.kachel{padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;border-radius:16px!important;background:var(--fl);box-shadow:var(--schatten);animation:rein .5s cubic-bezier(.2,.8,.2,1) both}
+.kachel-k{display:flex;align-items:center;gap:8px}
+.kachel-k h2{flex:1;margin:0;font-family:var(--korn);font-size:19px;line-height:1}
+
+/* Kopf: „Neu erstellen“ links, Schlüssel und Website rechts */
+.kopf-d{grid-column:1/-1;position:relative;z-index:20;display:flex;align-items:center;gap:8px}
 .kopf-d .luft{flex:1}
-.punktknopf{width:52px;height:52px;padding:0;flex:none;border-color:transparent;background:var(--glas-fl);-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter);box-shadow:var(--glas-licht),var(--glas-schatten)}
-.punktknopf:hover{background:rgba(255,255,255,.2)}
-.plus{position:relative;z-index:2}
-.neu-menue{position:absolute;left:0;top:0;z-index:1;width:min(360px,calc(100vw - 32px));padding:62px 8px 8px;display:grid;gap:4px;
-  clip-path:inset(0 calc(100% - var(--pw,340px)) calc(100% - 52px) 0 round 26px);opacity:0;visibility:hidden;
-  transition:clip-path .5s cubic-bezier(.65,0,.25,1),opacity .2s .3s,visibility 0s .5s}
-.neu-menue.auf{clip-path:inset(0 round calc(22px * var(--ecke,1)));opacity:1;visibility:visible;transition:clip-path .55s cubic-bezier(.2,.9,.2,1),opacity .1s,visibility 0s}
-.neu-menue .zeile{opacity:0;transform:translateY(-10px) scale(.97);filter:blur(6px);transition:opacity .2s,transform .2s,filter .2s}
-.neu-menue.auf .zeile{opacity:1;transform:none;filter:none;transition:opacity .35s calc(.14s + var(--i) * .07s),transform .5s calc(.14s + var(--i) * .07s) cubic-bezier(.2,.9,.2,1),filter .35s calc(.14s + var(--i) * .07s)}
-.plus i{transition:transform .5s cubic-bezier(.2,.9,.2,1)}
-.plus[aria-expanded=true] i{transform:rotate(180deg) scale(1.05)}
-.zeile{display:flex;align-items:center;gap:14px;padding:12px;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;color:#fff;text-decoration:none;transition:background .15s}
-.zeile:hover{background:rgba(255,255,255,.08)}
-.zeile i{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:calc(13px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(255,255,255,.08)}
-.zeile b{display:block;font-size:15px}
-.zeile small{display:block;color:#9a9a9a;font-size:12.5px}
+.plus{position:relative;z-index:2;width:min(330px,100%);min-width:290px;height:48px;justify-content:flex-start;gap:12px;padding:0 6px;background:var(--fl);box-shadow:var(--schatten)}
+.plus:hover{background:var(--fl)}
+.plus i{width:36px;height:36px;display:grid;place-items:center;border-radius:50%!important;background:#fff;color:#09090a;flex:none;transition:transform .45s cubic-bezier(.2,.9,.2,1)}
+.plus[aria-expanded=true] i{transform:rotate(135deg)}
+.plus i svg{width:18px;height:18px;stroke-width:2.4}
+.plus b{font-size:14.5px;white-space:nowrap}
+.neu-menue{position:absolute;left:0;top:0;z-index:1;width:min(330px,calc(100vw - 28px));padding:56px 6px 6px;display:grid;gap:2px;border-radius:24px!important;background:var(--fl);box-shadow:var(--schatten);
+  clip-path:inset(0 calc(100% - var(--pw,330px)) calc(100% - 48px) 0 round 24px);opacity:0;visibility:hidden;transition:clip-path .45s cubic-bezier(.65,0,.25,1),opacity .2s .25s,visibility 0s .45s}
+.neu-menue.auf{clip-path:inset(0 round 24px);opacity:1;visibility:visible;transition:clip-path .5s cubic-bezier(.2,.9,.2,1),opacity .1s,visibility 0s}
+.neu-menue .zeile{opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s}
+.neu-menue.auf .zeile{opacity:1;transform:none;transition:opacity .3s calc(.12s + var(--i) * .06s),transform .45s calc(.12s + var(--i) * .06s) cubic-bezier(.2,.9,.2,1)}
+.zeile{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px!important;color:#fff;text-decoration:none;transition:background .15s}
+.zeile:hover{background:var(--fl2)}
+.zeile i{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:50%!important;background:var(--fl2)}
+.zeile:hover i{background:#fff;color:#09090a}
+.zeile i svg{width:18px;height:18px}
+.zeile b{display:block;font-size:14px}
+.zeile small{display:block;color:var(--txt2);font-size:12px}
+@media (prefers-reduced-motion:reduce){.neu-menue,.neu-menue .zeile,.plus i,.kachel,.tor-box{transition:none!important;animation:none!important}}
+
+/* Veränderungen: nach Tagen gruppiert, jede Zeile öffnet die Änderung im Karten-Editor */
 .k-chg{grid-column:1;grid-row:2/4;min-height:0}
+.chg-liste{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:0 6px;display:grid;align-content:start;gap:14px;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.up{display:grid;gap:4px}
+.up-k{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 4px 4px}
+.up-k b{font-size:13px}
+.up-sum{display:flex;gap:8px;font:600 11px/1 var(--mono)}
+.up-sum .ru{color:#ff6b6e}.up-sum .ua{color:#6aa8ff}.up-sum .grau{color:#bbb}
+.gw{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:12px!important;background:var(--fl2);color:#fff;text-align:left;text-decoration:none;cursor:pointer;transition:background .15s}
+.gw:hover{background:var(--fl3)}
+.gw > i{width:10px;height:10px;border-radius:50%!important;flex:none;background:#999}
+.gw > i.ru{background:var(--ru)}.gw > i.ua{background:var(--ua)}
+.gw span{flex:1;min-width:0}
+.gw b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gw small{display:block;font-size:11.5px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gw em{font:600 12px/1 var(--mono);font-style:normal;white-space:nowrap}
+
+/* Blog und Statistik: eingefahren schaut nur der Kopf heraus, ein Tipp fährt die Kachel hoch */
 .k-blog{grid-column:2;grid-row:3;min-height:0}
 .k-stat{grid-column:3;grid-row:3;min-height:0}
+.klapp{align-self:end;height:var(--zu-h,64px);overflow:hidden;transition:height .45s cubic-bezier(.2,.8,.2,1)}
+.klapp.offen{height:100%}
+.klapp > .kachel-k{cursor:pointer;min-height:32px}
+.klapp > :not(.kachel-k){opacity:0;transition:opacity .2s}
+.klapp.offen > :not(.kachel-k){opacity:1;transition:opacity .3s .15s}
+.klapp-pfeil{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%!important;background:var(--fl2)}
+.klapp-pfeil svg{width:15px;height:15px;stroke-width:2.2;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.klapp.offen .klapp-pfeil svg{transform:rotate(180deg)}
+.k-stat.offen{overflow-y:auto;overscroll-behavior:contain}
+.reiter{align-self:flex-start;display:inline-flex;padding:3px;border-radius:999px!important;background:var(--fl2)}
+.reiter button{padding:6px 11px;border:0;border-radius:999px!important;background:none;color:var(--txt2);font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;cursor:pointer}
+.reiter button.on{background:#fff;color:#09090a}
+.liste{display:grid;gap:6px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;margin-right:-6px;padding-right:6px}
+.eintrag{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px!important;background:var(--fl2);min-width:0}
+.eintrag .bild{width:52px;height:38px;flex:none;border-radius:8px!important;background:#2a2a2e center/cover}
+.eintrag .txt{flex:1;min-width:0}
+.eintrag .txt b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eintrag .txt small{display:block;font-size:11.5px;color:var(--txt2)}
+.eintrag .acts{display:flex;gap:4px;flex:none}
+.eintrag .knopf{width:30px;padding:0;background:var(--fl3)}
+.eintrag .knopf:hover{background:#fff;color:#09090a}
+.st-kopf{flex-wrap:wrap}
+.st-zahlen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.st-zahlen div{padding:10px 12px;border-radius:12px!important;background:var(--fl2)}
+.st-zahlen b{display:block;font-family:var(--korn);font-size:21px;line-height:1.1}
+.st-zahlen span{font-size:11px;color:var(--txt2)}
+.diagramm{width:100%;height:150px;display:block;flex:none}
+.diagramm text{fill:var(--txt2);stroke:none;font:10px var(--mono)}
+.diagramm rect{stroke:none}
+.diagramm .a{fill:rgba(255,255,255,.16)}
+.diagramm .b{fill:#fff}
+.legende{display:flex;gap:14px;font-size:11.5px;color:var(--txt2)}
+.legende i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%!important;vertical-align:0}
+.eintragen{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:end}
+.eintragen label{display:grid;gap:4px;font-size:11px;color:var(--txt2)}
+.eintragen .f{min-height:38px;padding:0 10px;font-size:13.5px}
+.st-hinweis{margin:0;color:var(--txt2);font-size:12px}
+.st-hinweis a{color:#fff}
+
+/* Lage: Kennzahlen aus der Karte */
 .k-lage{grid-column:4;grid-row:2/4;min-height:0;overflow-y:auto;scrollbar-width:none}
 .k-lage::-webkit-scrollbar{display:none}
-.lg-gross{display:grid;gap:4px}
-.lg-gross span{font-size:12px;color:rgba(255,255,255,.72)}
-.lg-gross b{font-family:var(--korn);font-size:clamp(26px,2.2vw,34px);line-height:1;white-space:nowrap}
+.lg-gross{display:grid;gap:5px}
+.lg-gross span{font-size:12px;color:var(--txt2)}
+.lg-gross b{font-family:var(--korn);font-size:clamp(25px,2.1vw,32px);line-height:1;white-space:nowrap}
 .lg-gross small{font-size:.5em}
-.lg-delta{justify-self:start;padding:4px 8px;border-radius:6px!important;background:#e5323f;color:#fff;font:600 10.5px/1 var(--mono);font-style:normal;letter-spacing:.04em}
-.lg-delta.ua{background:#2f7fe0}
+.lg-delta{justify-self:start;padding:4px 9px;border-radius:999px!important;background:var(--ru);color:#fff;font:600 10.5px/1 var(--mono);font-style:normal}
+.lg-delta.ua{background:var(--ua)}
 .lg-delta:empty{display:none}
-#lgZahlen b{font-size:18px}
+#lgZahlen b{font-size:17px}
 .lg-teil{display:grid;gap:8px}
-.lg-kurve{width:100%;height:110px;display:block}
-.lg-farben{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;font-size:12px;color:#cfcfcf}
-.lg-farben i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px!important;vertical-align:-1px}
+.lg-kurve{width:100%;height:100px;display:block}
+.lg-farben{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:11.5px;color:#cfcfcf}
+.lg-farben i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%!important;vertical-align:0}
 .lg-zeit{display:grid;gap:10px}
 .lg-zeit b{color:#fff}
 .lg-zeit input{width:100%;accent-color:#fff}
 .lb-stadt{font:600 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.9);white-space:nowrap;pointer-events:none}
-/* Blog und Statistik: eingefahren schaut nur der Kopf unten heraus, ein Tipp fährt die Kachel hoch */
-.klapp{align-self:end;height:var(--zu-h,76px);overflow:hidden;transition:height .5s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
-.klapp.offen{height:100%}
-.klapp > .kachel-k{cursor:pointer;min-height:40px}
-.klapp > :not(.kachel-k){opacity:0;transition:opacity .2s}
-.klapp.offen > :not(.kachel-k){opacity:1;transition:opacity .3s .15s}
-.klapp-pfeil{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:999px!important;background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
-.klapp-pfeil svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-.klapp.offen .klapp-pfeil svg{transform:rotate(180deg)}
-.klapp:not(.offen):hover{box-shadow:var(--glas-licht),0 0 0 1px rgba(255,255,255,.3),var(--glas-schatten)}
-/* Plyus mittig im sichtbaren Teil der Karte (rechts neben den Veränderungen) */
-.mitte{grid-column:2/4;grid-row:2/4;display:grid;place-items:center;padding-bottom:68px;pointer-events:none;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
-.mitte-logo{width:min(460px,70%);display:flex;flex-direction:column;align-items:stretch;gap:clamp(10px,1.4vw,16px)}
-/* PLYUS aus Milchglas: eine weichgezeichnete Fläche in Form der Buchstaben (Maske aus dem SVG), darüber nur die feine Kante */
-.mitte-wort{position:relative;animation:rein .8s .2s cubic-bezier(.2,.8,.2,1) both}
-.mitte-glas{position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.42),rgba(255,255,255,.1) 55%,rgba(255,255,255,.26));
-  -webkit-backdrop-filter:blur(12px) saturate(1.9) brightness(1.25);backdrop-filter:blur(12px) saturate(1.9) brightness(1.25);
-  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-.mitte-szug{position:relative;display:block;width:100%;height:auto;color:#fff;filter:drop-shadow(0 10px 30px rgba(0,0,0,.55))}
-.mitte-glas.an + .mitte-szug{color:transparent;stroke:rgba(255,255,255,.8);stroke-width:1.3px;filter:drop-shadow(0 0 1px rgba(255,255,255,.6))}
-.mitte-szug path{vector-effect:non-scaling-stroke}
-/* „Editor“ unter dem Schriftzug: gleiche Schräge wie das Logo, weit gesperrt und mittig */
-.mitte-sub{display:flex;align-items:center;justify-content:center;transform:skewX(-13.7deg);font:700 clamp(13px,1.5vw,19px)/1 var(--korn);letter-spacing:.62em;text-transform:uppercase;color:rgba(255,255,255,.88);text-shadow:0 4px 18px rgba(0,0,0,.6);animation:rein .8s .45s cubic-bezier(.2,.8,.2,1) both}
+
+/* PLYUS mittig im freien Teil der Karte */
+.mitte{grid-column:2/4;grid-row:2/4;display:grid;place-items:center;padding-bottom:64px;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.mitte-logo{width:min(420px,66%);display:flex;flex-direction:column;align-items:stretch;gap:clamp(10px,1.3vw,14px);animation:rein .8s .2s cubic-bezier(.2,.8,.2,1) both}
+.mitte-szug{display:block;width:100%;height:auto;fill:#fff;stroke:none;filter:drop-shadow(0 8px 26px rgba(0,0,0,.7))}
+.mitte-sub{display:flex;justify-content:center;transform:skewX(-13.7deg);font:700 clamp(12px,1.4vw,17px)/1 var(--korn);letter-spacing:.62em;text-transform:uppercase;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.7)}
 .mitte-sub span{margin-right:-.62em}
-.dash:has(.klapp.offen) .mitte{opacity:0;transform:translateY(-14px) scale(.97)}
-.k-blog .liste{flex:1;max-height:none;min-height:0;align-content:start}
-.chg-bogen{flex:1;min-height:0;margin:0 -10px;display:flex;flex-direction:column}
-.k-chg .kachel-k h2{font-size:20px}
-.k-chg .augen{white-space:nowrap}
-.k-stat.offen{overflow-y:auto;overscroll-behavior:contain}
-/* Monate in der Liste der Veränderungen */
-@media (max-width:1100px){.dash{height:auto;min-height:100dvh;grid-template-columns:minmax(280px,320px) minmax(0,1fr);grid-template-rows:auto minmax(120px,1fr) auto auto auto}.k-lage{grid-column:1/-1;grid-row:5;overflow:visible}
+.dash:has(.klapp.offen) .mitte{opacity:0;transform:translateY(-12px) scale(.97)}
+
+@media (max-width:1100px){.dash{height:auto;min-height:100dvh;grid-template-columns:minmax(270px,310px) minmax(0,1fr);grid-template-rows:auto minmax(120px,1fr) auto auto auto}.k-lage{grid-column:1/-1;grid-row:5;overflow:visible}
   .k-chg{grid-row:2/5}.k-blog{grid-column:2;grid-row:3}.k-stat{grid-column:2;grid-row:4}.mitte{grid-column:2;grid-row:2;padding:0}
   .klapp.offen{height:min(62vh,560px)}}
-@media (max-width:760px){.dash{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 16vh auto auto auto}.mitte{grid-column:1;grid-row:2}.mitte-logo{width:min(300px,72%)}
-  .plus{min-width:0;flex:1}.kopf-d .luft{display:none}.k-chg{grid-column:1;grid-row:3}.chg-bogen{flex:none;height:620px}.k-blog{grid-column:1;grid-row:4}.k-stat{grid-column:1;grid-row:5}.k-lage{grid-column:1;grid-row:6}}
-.kachel{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;animation:rein .5s cubic-bezier(.2,.8,.2,1) both}
-.kachel:nth-child(2){animation-delay:.05s}.kachel:nth-child(3){animation-delay:.1s}.kachel:nth-child(4){animation-delay:.15s}
-.kachel-k{display:flex;align-items:center;gap:10px}
-.kachel-k h2{flex:1;margin:0;font-family:var(--korn);font-size:22px;line-height:1}
-.st-kopf{flex-wrap:wrap}
-.st-zahlen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.st-zahlen div{padding:12px 14px;border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06)}
-.st-zahlen b{display:block;font-family:var(--korn);font-size:24px;line-height:1.1}
-.st-zahlen span{font-size:11.5px;color:#9a9a9a}
-.diagramm{width:100%;height:150px;display:block;flex:none}
-.diagramm text{fill:#8d8d8d;font:10px var(--mono)}
-.diagramm .a{fill:rgba(255,255,255,.16)}
-.diagramm .b{fill:#fff}
-.legende{display:flex;gap:16px;font-size:12px;color:#a8a8a8}
-.legende i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px!important;vertical-align:-1px}
-.eintragen{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:end}
-.eintragen label{display:grid;gap:4px;font-size:11.5px;color:#9a9a9a}
-.eintragen .f{min-height:40px;padding:0 12px;font-size:14px}
-.st-hinweis{margin:0;color:#9a9a9a;font-size:12.5px}
-.reiter{align-self:flex-start;display:inline-flex;padding:3px;border:1px solid var(--rand);border-radius:999px!important;background:rgba(0,0,0,.18);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
-.reiter button{padding:7px 13px;border-radius:999px!important;font-size:12.5px;font-weight:600;color:#a8a8a8}
-.reiter button.on{background:#fff;color:#000}
-.liste{display:grid;gap:6px;max-height:420px;overflow-y:auto;overscroll-behavior:contain;margin-right:-6px;padding-right:6px}
-.eintrag{display:flex;align-items:center;gap:12px;padding:10px;border-radius:calc(16px * var(--ecke,1))!important;corner-shape:squircle;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06);min-width:0;transition:background .15s}
-a.eintrag:hover{background:rgba(255,255,255,.13)}
-.eintrag .bild{width:56px;height:42px;flex:none;border-radius:calc(10px * var(--ecke,1))!important;corner-shape:squircle;background:#222 center/cover}
-.eintrag .txt{flex:1;min-width:0}
-.eintrag .txt b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eintrag .txt small{display:block;font-size:12px;color:#9a9a9a}
-.eintrag .acts{display:flex;gap:6px;flex:none}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:50;transform:translate(-50%,20px);opacity:0;background:#fff;color:#000;font-weight:600;font-size:14px;transition:.25s;pointer-events:none}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-@keyframes rein{from{opacity:0;transform:translateY(14px)}}
-/* ---------- Liquid Glass (verwaltung.css): etwas dunkler getönt, damit die Schrift über der hellen Karte lesbar bleibt ---------- */
-:root{--glas-tint:rgba(10,12,16,.22)}
-/* Knöpfe wie im Liquid-Glass-Kit: Glaspillen, Hauptknöpfe farbig (Plyus-Rot), runde Knöpfe als milchige Glaskugeln */
-.knopf{border:1px solid transparent;background:var(--glanz) padding-box,var(--knopf-fl);box-shadow:var(--knopf-licht);transition:transform .25s cubic-bezier(.3,1.5,.5,1),filter .2s}
-.knopf:hover{filter:brightness(1.18);transform:translateY(-1px)}
-/* Konto und Website: zwei Knöpfe in einer gemeinsamen Glaskapsel (wie eine Gruppe in Apples Glas-Werkzeugleiste) */
-.glas-gruppe{display:flex;gap:2px;padding:4px;border:1px solid transparent;border-radius:999px!important;background:var(--glanz) padding-box,var(--glas-fl);-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter);box-shadow:var(--glas-licht),var(--glas-schatten)}
-.glas-gruppe .punktknopf{width:44px;height:44px;color:#fff;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .3s cubic-bezier(.3,1.6,.5,1),background .2s,color .2s}
-.glas-gruppe .punktknopf:hover,.glas-gruppe .punktknopf:focus-visible{color:#15161a;filter:none;background:radial-gradient(120% 120% at 30% 20%,#fff,rgba(232,235,242,.85) 65%) padding-box,var(--glas-kante) border-box;box-shadow:inset 0 -3px 6px -2px rgba(120,130,160,.35),0 8px 14px -8px rgba(0,0,0,.6)}
-.knopf.hell,.knopf.hell:hover{color:#fff;background:linear-gradient(180deg,rgba(255,96,116,.95),rgba(214,34,62,.88)) padding-box,var(--glas-kante) border-box;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -3px 6px -2px rgba(120,0,20,.35),0 14px 26px -12px rgba(255,59,85,.65)}
-.knopf.rot{color:#ffb3bd}
-.punktknopf,.punktknopf:hover{color:#15161a;background:radial-gradient(120% 120% at 30% 20%,rgba(255,255,255,.95),rgba(235,238,245,.78) 60%,rgba(210,215,228,.7)) padding-box,var(--glas-kante) border-box;
-  box-shadow:inset 0 2px 2px rgba(255,255,255,.9),inset 0 -4px 8px -2px rgba(120,130,160,.35),0 16px 26px -14px rgba(0,0,0,.7)}
-.plus{border:1px solid transparent;background:linear-gradient(180deg,rgba(30,32,38,.55),rgba(10,10,12,.62)) padding-box,var(--glas-kante) border-box;box-shadow:var(--knopf-licht)}
-.plus:hover{border-color:transparent;background:linear-gradient(180deg,rgba(40,42,50,.6),rgba(10,10,12,.7)) padding-box,var(--glas-kante) border-box}
-.plus i{background:radial-gradient(120% 120% at 30% 20%,#fff,#e6e9f0 70%);box-shadow:inset 0 -3px 6px -2px rgba(120,130,160,.4),0 6px 12px -6px rgba(0,0,0,.6)}
-.reiter button.on{color:#15161a;background:linear-gradient(180deg,#fff,#e8ebf1);box-shadow:inset 0 1px 1px #fff,inset 0 -2px 4px -1px rgba(120,130,160,.35),0 8px 16px -8px rgba(0,0,0,.6)}
-.klapp-pfeil{background:var(--knopf-fl);border:1px solid transparent;box-shadow:var(--knopf-licht)}
-.zeile i{background:var(--knopf-fl);border:1px solid transparent;box-shadow:var(--knopf-licht)}
-.eintrag,.st-zahlen div{border:1px solid transparent;background:var(--knopf-fl);box-shadow:var(--knopf-licht)}
-a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
-.plus{background:rgba(10,10,12,.62);-webkit-backdrop-filter:var(--glas-filter);backdrop-filter:var(--glas-filter)}
-@media (max-width:520px){.kachel{padding:14px}.eintrag .acts .knopf span{display:none}}
-@media (prefers-reduced-motion:reduce){.tor-box,.kachel{animation:none}}
+@media (max-width:760px){.dash{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 16vh auto auto auto}.mitte{grid-column:1;grid-row:2}.mitte-logo{width:min(280px,70%)}
+  .plus{min-width:0;flex:1}.kopf-d .luft{display:none}.k-chg{grid-column:1;grid-row:3}.chg-liste{max-height:60vh}.k-blog{grid-column:1;grid-row:4}.k-stat{grid-column:1;grid-row:5}.k-lage{grid-column:1;grid-row:6}
+  .kachel{padding:14px}}
 </style>
 </head>
 <body>
@@ -209,7 +196,7 @@ a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
 <div class="karte-tipp" id="karteTipp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Karte bearbeiten</div>
 
 <main class="tor" id="tor" hidden>
-  <div class="tor-box glas">
+  <div class="tor-box">
     <img src="bild/logo.svg?v=3" alt="Plyus">
     <h1>Bearbeiten</h1>
     <p>Gib deinen GitHub-Schlüssel ein. Er bleibt nur in diesem Browser gespeichert.</p>
@@ -236,31 +223,29 @@ a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
   <header class="kopf-d">
     <button class="knopf plus" id="plus" aria-expanded="false" aria-controls="neuMenue" title="Neu erstellen"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><b>Neu erstellen</b></button>
     <span class="luft"></span>
-    <div class="glas-gruppe" role="group" aria-label="Konto und Website">
-    <button class="knopf rund punktknopf" id="abmelden" title="Schlüssel entfernen" aria-label="Schlüssel entfernen"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></button>
-    <a class="knopf rund punktknopf" href="./" title="Zur Website" aria-label="Zur Website"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a>
-    </div>
-    <nav class="neu-menue glas" id="neuMenue" aria-hidden="true">
+    <button class="knopf rund" id="abmelden" title="Schlüssel entfernen" aria-label="Schlüssel entfernen"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></button>
+    <a class="knopf rund" href="./" title="Zur Website" aria-label="Zur Website"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a>
+    <nav class="neu-menue" id="neuMenue" aria-hidden="true">
       <a class="zeile" style="--i:0" tabindex="-1" href="blog-editor.html#neu"><i><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8.5 12h7M8.5 16h5"/></svg></i><span><b>Neuer Blog-Eintrag</b><small>Leer anfangen</small></span></a>
       <a class="zeile" style="--i:1" tabindex="-1" href="editor.html#visuals"><i><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg></i><span><b>Neue Visuals</b><small>Bild oder Wochenvideo der Karte</small></span></a>
       <a class="zeile" style="--i:2" tabindex="-1" href="editor.html#front"><i><svg viewBox="0 0 24 24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></i><span><b>Karte ändern</b><small>Front, Symbole, Pfeile, Veränderungen</small></span></a>
     </nav>
   </header>
 
-  <section class="kachel glas k-chg">
+  <section class="kachel k-chg">
     <div class="kachel-k"><h2>Veränderungen</h2><span class="augen" id="chgSumme"></span></div>
-    <div class="chg-bogen" id="chgListe"><div class="leer">Lädt …</div></div>
+    <div class="chg-liste" id="chgListe"><div class="leer">Lädt …</div></div>
   </section>
 
-  <div class="mitte" aria-hidden="true"><div class="mitte-logo"><div class="mitte-wort"><div class="mitte-glas" id="mitteGlas"></div><svg class="mitte-szug" viewBox="0 0 527.1 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L410.0 0.0Q412.0 0.0 412.0 2.0L412.0 26.7Q412.0 28.7 410.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L408.9 35.7Q412.0 35.7 412.0 38.7L412.0 96.1Q412.0 100.0 408.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L379.5 71.3Q380.0 71.3 380.0 70.8L380.0 64.8Q380.0 64.3 379.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z"/></g></svg></div><div class="mitte-sub"><span>Editor</span></div></div></div>
+  <div class="mitte" aria-hidden="true"><div class="mitte-logo"><svg class="mitte-szug" viewBox="0 0 527.1 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L410.0 0.0Q412.0 0.0 412.0 2.0L412.0 26.7Q412.0 28.7 410.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L408.9 35.7Q412.0 35.7 412.0 38.7L412.0 96.1Q412.0 100.0 408.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L379.5 71.3Q380.0 71.3 380.0 70.8L380.0 64.8Q380.0 64.3 379.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z"/></g></svg><div class="mitte-sub"><span>Editor</span></div></div></div>
 
-  <section class="kachel glas k-blog klapp">
+  <section class="kachel k-blog klapp">
     <div class="kachel-k" data-klapp role="button" tabindex="0" aria-expanded="false"><h2>Blog</h2><a class="knopf klein" href="blog-editor.html#neu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neu</a><i class="klapp-pfeil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i></div>
     <div class="reiter" id="blogReiter" role="tablist"><button data-r="pub" class="on" role="tab" aria-selected="true">Veröffentlicht <span id="nPub"></span></button><button data-r="ent" role="tab" aria-selected="false">Entwürfe <span id="nEnt"></span></button></div>
     <div class="liste" id="blogListe"><div class="leer">Lädt …</div></div>
   </section>
 
-  <section class="kachel glas k-stat klapp">
+  <section class="kachel k-stat klapp">
     <div class="kachel-k st-kopf" data-klapp role="button" tabindex="0" aria-expanded="false"><h2>Statistik</h2>
       <div class="reiter" id="stReiter" role="tablist"><button data-s="web" class="on" role="tab" aria-selected="true">Website</button><button data-s="x" role="tab" aria-selected="false">X</button><button data-s="tg" role="tab" aria-selected="false">Telegram</button></div><i class="klapp-pfeil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i></div>
     <div class="st-zahlen" id="stZahlen"></div>
@@ -270,7 +255,7 @@ a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
     <p class="st-hinweis" id="stHinweis"></p>
   </section>
 
-  <section class="kachel glas k-lage" aria-label="Lage">
+  <section class="kachel k-lage" aria-label="Lage">
     <div class="kachel-k"><h2>Lage</h2><span class="augen">aus der Karte</span></div>
     <div class="lg-gross"><span>Russisch kontrolliert</span><b id="lgRu">–</b><i class="lg-delta" id="lgDelta"></i></div>
     <div class="st-zahlen" id="lgZahlen"></div>
@@ -284,9 +269,8 @@ a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="glas.js?v=202612221141"></script>
-<script src="lagebild.js?v=202612221141"></script>
-<script src="bogen.js?v=202612221141"></script>
+<script src="lagebild.js?v=202612221155"></script>
+<script src="bogen.js?v=202612221155"></script>
 <script>
 /* Dashboard: erst der GitHub-Schlüssel, dann alles auf einen Blick – Veränderungen nach Monaten, Blog und Statistik über der Karte.
    Über „+“ geht es zu einem neuen Blog-Eintrag, neuen Visuals oder in den Karten-Editor. */
@@ -373,7 +357,7 @@ a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
       return `<div class="eintrag"><i class="bild"${bild ? ` style="background-image:url('${esc(bild)}')"` : ""}></i>
         <span class="txt"><b>${esc(b.titel || "Ohne Titel")}</b><small>${datum(b.datum)}${reiter === "ent" ? " · Entwurf" : ""}</small></span>
         <span class="acts">${reiter === "pub" ? `<a class="knopf klein" href="blog.html#${encodeURIComponent(b.id)}" target="_blank" rel="noopener" title="Ansehen" aria-label="Ansehen"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></a>` : ""}
-          <a class="knopf klein" href="blog-editor.html#b=${encodeURIComponent(b.id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Bearbeiten</span></a>
+          <a class="knopf klein" href="blog-editor.html#b=${encodeURIComponent(b.id)}" title="Bearbeiten" aria-label="Bearbeiten"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></a>
           <button class="knopf klein rot" data-weg="${esc(b.id)}" title="Löschen" aria-label="Löschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></span></div>`; }).join("");
   }
   $("blogReiter").onclick = e=>{ const b = e.target.closest("[data-r]"); if(!b) return; reiter = b.dataset.r;
@@ -415,14 +399,16 @@ a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
     }catch(e){}
   }
 
-  /* ---------- Veränderungen: die Gewinne als Kartenbogen (bogen.js) ---------- */
+  /* ---------- Veränderungen: Gewinne nach Tagen, jede Zeile öffnet die Änderung im Karten-Editor ---------- */
   async function karteLaden(){
     const [lage, eigen] = await Promise.all([Bogen.laden(), fetch("karte.json", {cache:"no-cache"}).then(r=>r.json()).catch(()=>({}))]);
     const stand = lage.meta.bearbeitet || eigen.aktualisiert || "";
     $("chgSumme").textContent = stand ? "Stand " + datum(stand) : "";
     Lagebild.rechnen(lage).then(km=>lageZeigen(km, lage.liste)).catch(e=>console.warn("Lagebild:", e));
     if(!lage.liste.length){ $("chgListe").innerHTML = '<div class="leer">Noch keine Veränderungen eingetragen.</div>'; return; }
-    Bogen.bauen($("chgListe"), Bogen.updates(lage.liste));
+    const km = v=>Bogen.nf.format(v) + " km²";
+    $("chgListe").innerHTML = Bogen.updates(lage.liste).map(u=>`<div class="up"><div class="up-k"><b>${datum(u.d)}</b><span class="up-sum">${["ru","ua","grau"].filter(r=>u.n[r]).map(r=>`<span class="${r}">+${km(u.km[r])}</span>`).join("")}</span></div>`
+      + u.gewinne.map(x=>`<a class="gw" href="editor.html#chg=${encodeURIComponent(x.cid)}" title="Im Karten-Editor bearbeiten"><i class="${x.r}"></i><span><b>${esc(x.name)}</b><small>${esc(x.dir || datum(x.d))}</small></span><em>${km(x.km2)}</em></a>`).join("") + `</div>`).join("");
   }
 
   /* ---------- Lage-Kachel: Kennzahlen aus der Karte, Verlauf der Gewinne, Zeitraum für die leuchtenden Säulen ---------- */
@@ -442,9 +428,6 @@ a.eintrag:hover,.zeile:hover{background:rgba(255,255,255,.18)}
       + [[U, "#4aa3ff", "lgU"], [R, "#ff5a5f", "lgR"]].map(([a, c, g])=>`<path d="${pfad(a)}L${w} ${h}L0 ${h}Z" fill="url(#${g})"/><path d="${pfad(a)}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join("");
   }
   $("lgTage").oninput = e=>{ $("lgTageTxt").textContent = e.target.value; if(grundKarte) Lagebild.zeitraum(grundKarte, +e.target.value); };
-  /* Maske für das Milchglas-PLYUS aus der Wortmarke erzeugen */
-  { const g = $("mitteGlas"), m = 'url("data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(document.querySelector(".mitte-szug"))) + '")';
-    g.style.webkitMaskImage = m; g.style.maskImage = m; g.classList.add("an"); }
 
   /* ---------- Statistik: Website live aus dem Zähler, X und Telegram aus daten/statistik.json ---------- */
   const ZAEHLER = "https://abacus.jasoncameron.dev/get/plyus-weltkarte/";
