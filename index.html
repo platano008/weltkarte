@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612221155">
+<link rel="stylesheet" href="style.css?v=202612221208">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -54,8 +54,6 @@ a{color:inherit}
 #viz{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 /* Radar: dreht sich um den Schwerpunkt der Front (nur transform, läuft auf der Grafikkarte) */
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.scan{position:absolute;top:0;bottom:0;left:0;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.045),transparent);animation:scan 11s linear infinite;will-change:transform}
-@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(560%)}}
 .brk{position:absolute;width:22px;height:22px;border:solid var(--line-2);border-width:0}
 .brk.a{left:max(16px,2vw);top:84px;border-left-width:1px;border-top-width:1px}
 .brk.b{right:max(16px,2vw);bottom:24px;border-right-width:1px;border-bottom-width:1px}
@@ -81,7 +79,7 @@ a{color:inherit}
 /* Sparmodus: schaltet sich selbst ein, wenn das Gerät die Effekte nicht flüssig schafft */
 .lite #vizbox{perspective:none}
 .lite .tilt{transform:none!important;will-change:auto;transition:none;animation:none!important;opacity:1}
-.lite .scan,.hero .brk{display:none}
+.hero .brk{display:none}
 /* nach dem Intro: Einmal-Animationen ablegen, damit nichts mehr mitgerechnet wird */
 .settled .v-ua,.settled .v-front,.settled .v-uafront,.settled .v-uaglow,.settled .v-gz,.settled .v-ru,.settled .v-glow,.settled .v-unit,.settled .v-chg{animation:none}
 .settled .v-ua,.settled .v-front,.settled .v-uafront{stroke-dasharray:none}
@@ -176,10 +174,6 @@ section.blk{padding-top:56px}}
 .hero h1,.f h3{font-family:var(--korn)}
 .hero h1{font-family:var(--korn)}
 /* Laufband */
-.tick{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line-2);padding:16px 0 14px}
-.tick div{display:inline-flex;align-items:center;gap:34px;padding-right:34px;font-family:var(--korn);font-size:clamp(22px,3vw,36px);line-height:1;animation:tick 46s linear infinite;will-change:transform}
-.tick img{height:.7em;width:auto;opacity:.8}
-@keyframes tick{to{transform:translateX(-50%)}}
 /* Aufklärung: Globus mit Satellit */
 @keyframes orbit{to{transform:rotate(360deg)}}
 /* ===== Grosse Blöcke: Karte, Drohnenkarte, Blog ===== */
@@ -253,7 +247,7 @@ a.gate:hover{border:0}
 .hero h1{margin:0}
 .szug{width:clamp(290px,64vw,960px);filter:drop-shadow(0 10px 34px rgba(0,0,0,.9))}
 .mark{width:auto;height:30px}
-.runter{position:absolute;z-index:2;left:50%;bottom:max(22px,env(safe-area-inset-bottom));width:44px;height:44px;margin-left:-22px;display:grid;place-items:center;color:var(--muted);animation:runter 2.2s ease-in-out infinite}
+.runter{position:absolute;z-index:2;left:50%;bottom:max(22px,env(safe-area-inset-bottom));width:44px;height:44px;margin-left:-22px;display:grid;place-items:center;color:var(--muted);animation:runter 2.2s ease-in-out 4}
 .runter svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;fill:none}
 @keyframes runter{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(8px);opacity:1}}
 @media (max-width:640px){#vizbox{width:230%;top:46%}
@@ -287,7 +281,6 @@ a.gate:hover{border:0}
 .schild small{bottom:28px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a0a0a0}
 /* Lichtwand */
 .lite #vizbox{perspective:2600px}
-.scan{display:none}
 @media (max-width:640px){#vizbox{width:250%;left:50%;top:50%;perspective:2200px}
 .orbit{transform:rotateX(56deg) scale(1.95)}}
 /* ===== iPad und mittlere Breiten: Titelbild mittig, Schriftzug kleiner, die drei Blöcke nebeneinander ===== */
@@ -471,8 +464,6 @@ html.lite .gx-funken,html.lite .gx-feuer{display:none}
 /* sparsamer Modus (Tablets, Handys, schwache Rechner) */
 html.lite .nb{-webkit-mask-image:none;mask-image:none}
 html.lite .szug{filter:none}
-html.lite .scan{display:none}
-html.lite .tick div{animation-duration:70s}
 /* Kartenblöcke enger zusammen und weiter oben; kräftigere Farben in der Dronemap */
 .gates,.gates.gates{gap:clamp(8px,1.5vw,22px)!important;margin-top:clamp(20px,3vw,44px)!important}
 .gate.breit .gd-ua{fill:rgba(30,110,255,.16);stroke:#4aa3ff;stroke-width:2.4}
@@ -592,7 +583,7 @@ html.lite .tick div{animation-duration:70s}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612221155" defer></script>
+<script src="lang.js?v=202612221208" defer></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -624,7 +615,7 @@ html.lite .tick div{animation-duration:70s}
   <div class="menu-logo"><a class="menu-heim" href="./" aria-label="Plyus – Startseite"><svg class="szug-k" viewBox="0 0 527.1 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L410.0 0.0Q412.0 0.0 412.0 2.0L412.0 26.7Q412.0 28.7 410.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L408.9 35.7Q412.0 35.7 412.0 38.7L412.0 96.1Q412.0 100.0 408.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L379.5 71.3Q380.0 71.3 380.0 70.8L380.0 64.8Q380.0 64.3 379.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z"/></g></svg></a><p class="menu-klein"><a href="mitwirkende.html">Mitwirkende</a><a href="kontakt.html">Kontakt</a><a href="impressum.html">Impressum</a></p></div>
 </div>
 <section class="hero">
-  <div id="hero" aria-hidden="true"><div id="vizbox"><div class="tilt" id="tilt"><div class="orbit" id="orbit"><div class="dreh" id="dreh"><svg id="viz"></svg><div class="ov" id="ov"></div></div></div></div></div><div class="scan"></div><span class="brk a"></span><span class="brk b"></span></div>
+  <div id="hero" aria-hidden="true"><div id="vizbox"><div class="tilt" id="tilt"><div class="orbit" id="orbit"><div class="dreh" id="dreh"><svg id="viz"></svg><div class="ov" id="ov"></div></div></div></div></div><span class="brk a"></span><span class="brk b"></span></div>
   <div class="hero-mid">
     <h1 aria-label="Plyus"><svg class="szug" viewBox="0 0 527.1 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z" style="--i:0"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z" style="--i:1"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z" style="--i:2"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z" style="--i:3"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L410.0 0.0Q412.0 0.0 412.0 2.0L412.0 26.7Q412.0 28.7 410.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L408.9 35.7Q412.0 35.7 412.0 38.7L412.0 96.1Q412.0 100.0 408.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L379.5 71.3Q380.0 71.3 380.0 70.8L380.0 64.8Q380.0 64.3 379.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z" style="--i:4"/></g></svg></h1>
   </div>
@@ -792,7 +783,7 @@ function drawViz(imp, recent){
     /* Kamera: Die Drehung um die Front läuft vom ersten Bild an gleichmässig. Kippen und Heranfahren kommen weich dazu,
        danach senkt und hebt sich die Kamera langsam. So gibt es zwischen Anflug und Kreisen keinen Ruck. */
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches && "animate" in Element.prototype){
-      const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5, A = [], TH = -15, RUNDE = 70000, AN = 5000;
+      const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5, A = [], TH = -15, AN = 5000, AUS = 26000, WINKEL = 110;
       const k = (rx, sc, rz = 0)=>({transform:`rotateX(${rx}deg) scale(${sc}) rotateZ(${rz}deg)`});
       /* Anflug: aus großer Höhe senkrecht von oben, mit einer halben Drehung im Sturzflug tief über die Front, dann fängt sich die Kamera */
       /* Sturzflug wie im Gewinn-Video: aus großer Höhe senkrecht von oben, die Höhe nimmt gleichmäßig (logarithmisch) ab,
@@ -803,9 +794,10 @@ function drawViz(imp, recent){
       for(let i = 0; i <= 40; i++){ const x = i/40, h = glatt(sturz(x)), kipp = glatt(Math.min(1, Math.max(0, (x - 0.38)/0.62)));
         bahn.push({...k(54*kipp, Math.exp(z0 + (z1 - z0)*h), -150*(1 - glatt(x))), offset:x}); }
       A.push($("orbit").animate(bahn, {duration:AN, fill:"both"}));
-      A.push($("orbit").animate([k(54, S), k(62, S*1.1)], {duration:23000, delay:AN, iterations:Infinity, direction:"alternate", easing:"ease-in-out"}));
-      A.push($("dreh").animate([{transform:`rotateZ(${TH}deg)`}, {transform:`rotateZ(${TH + 360}deg)`}], {duration:RUNDE, iterations:Infinity, easing:"linear"}));
-      ov.querySelectorAll(".mast").forEach(n=>A.push(n.animate([{transform:`rotateZ(${-TH}deg)`}, {transform:`rotateZ(${-TH - 360}deg)`}], {duration:RUNDE, iterations:Infinity, easing:"linear"})));
+      /* nach dem Sturzflug dreht die Bühne nach rechts weiter und läuft dann sanft aus: danach steht alles still und kostet keine Rechenzeit mehr */
+      const aus = {duration:AN + AUS, fill:"forwards", easing:"cubic-bezier(.3,.55,.35,1)"};
+      A.push($("dreh").animate([{transform:`rotateZ(${TH}deg)`}, {transform:`rotateZ(${TH + WINKEL}deg)`}], aus));
+      ov.querySelectorAll(".mast").forEach(n=>A.push(n.animate([{transform:`rotateZ(${-TH}deg)`}, {transform:`rotateZ(${-TH - WINKEL}deg)`}], aus)));
       /* erst senkrecht von oben stehen lassen und den Anflug starten, wenn die Seite fertig aufgebaut und gezeichnet ist;
          sonst läuft der Anfang ungesehen ab, während der Browser noch rechnet */
       A.forEach(a=>a.pause());
@@ -982,7 +974,16 @@ function drawViz(imp, recent){
     });
   }
   ausschnitt(); addEventListener("resize", ausschnitt);
-  const TOUCH_G = matchMedia("(hover:none),(pointer:coarse)").matches || document.documentElement.classList.contains("lite"); let frontSicht = false, frontIv = 0;   /* Tablet: Frontbild nur 20× pro Sekunde neu zeichnen */
+  /* Takt für die bewegten Karten (Frontline, Dronemap): Bewegung nur, solange sie zu sehen sind, und 25-mal pro Sekunde statt 60.
+     Das spart den größten Teil der Rechenzeit der Startseite; für Pfeile, Drohnen und Explosionen reicht das völlig. */
+  const takt = new Map(); let taktIv = 0, taktL = 0;
+  function taktSchritt(){ const n = performance.now(), d = Math.min(0.2, (n - taktL)/1000); taktL = n; if(document.hidden) return;
+    takt.forEach(g=>{ g.t += d; g.svs.forEach(v=>{ try{ v.setCurrentTime(g.t); }catch(_){} }); g.anims.forEach(a=>{ try{ a.currentTime = g.t*1000; }catch(_){} }); }); }
+  function taktSetzen(gate, an){
+    if(an){ const svs = [...gate.querySelectorAll("svg.eb")], anims = gate.getAnimations({subtree:true}); svs.forEach(v=>v.pauseAnimations && v.pauseAnimations()); anims.forEach(a=>a.pause());
+      const alt = takt.get(gate); takt.set(gate, {svs, anims, t: alt ? alt.t : 0}); if(!taktIv){ taktL = performance.now(); taktIv = setInterval(taktSchritt, 40); } }
+    else { takt.delete(gate); if(!takt.size && taktIv){ clearInterval(taktIv); taktIv = 0; } }
+  }
   ["g1","g2"].forEach(gid=>{
     const gate = $(gid); if(!gate) return; const bs = gate.querySelectorAll(".g3d");
     gate.addEventListener("pointermove", e=>{ if(e.pointerType !== "mouse") return; const r = gate.getBoundingClientRect(), mx = (e.clientX - r.left)/r.width*2 - 1, my = (e.clientY - r.top)/r.height*2 - 1;
@@ -990,24 +991,15 @@ function drawViz(imp, recent){
     gate.addEventListener("pointerleave", ()=>bs.forEach(b=>{ b.style.removeProperty("--rx"); b.style.removeProperty("--rz"); b.style.removeProperty("--tx"); b.classList.remove("maus"); }));
   });
   if("IntersectionObserver" in window){
-    new IntersectionObserver(es=>es.forEach(e=>{
-      e.target.classList.toggle("ruht", !e.isIntersecting); const istFront = e.target.id === "g1"; if(istFront) frontSicht = e.isIntersecting;
-      e.target.querySelectorAll("svg.eb").forEach(gf=>{ if(!gf.pauseAnimations) return; if(e.isIntersecting && (!TOUCH_G || !istFront)) gf.unpauseAnimations(); else gf.pauseAnimations(); });
-      if(TOUCH_G && istFront && e.isIntersecting && !frontIv){ let t = 0, l = performance.now(); const svs = [...e.target.querySelectorAll("svg.eb")];
-        frontIv = setInterval(()=>{ if(!frontSicht || document.hidden){ clearInterval(frontIv); frontIv = 0; return; } const n = performance.now(); t += Math.min(0.2, (n - l)/1000); l = n; svs.forEach(v=>{ try{ v.setCurrentTime(t); }catch(_){} }); }, 50); }
-      const sv = e.target.querySelector("svg[id]");
-      if(e.target.id === "g2" && e.isIntersecting) drohnen();
-      
-    }), {rootMargin:"200px 0px"}).observe($("g1")), 0;
-    const io2 = new IntersectionObserver(es=>es.forEach(e=>{
-      e.target.classList.toggle("ruht", !e.isIntersecting);
-      if(e.target.id === "g2" && e.isIntersecting) drohnen();
+    const io = new IntersectionObserver(es=>es.forEach(e=>{
+      if(e.target.id === "g2" && e.isIntersecting) drohnen();          // Drohnen erst bauen, wenn man hinschaut
+      e.target.classList.toggle("ruht", !e.isIntersecting); taktSetzen(e.target, e.isIntersecting);
     }), {rootMargin:"200px 0px"});
-    io2.observe($("g2"));
-  } else drohnen();
+    io.observe($("g1")); io.observe($("g2"));
+  } else { drohnen(); ["g1","g2"].forEach(id=>taktSetzen($(id), true)); }
 })();
 if("IntersectionObserver" in window){
-  new IntersectionObserver(es=>es.forEach(e=>{ $("hero").classList.toggle("paused", !e.isIntersecting); document.querySelector("section.hero").classList.toggle("paused", !e.isIntersecting); (window.__kreis || []).forEach(a=>{ try{ e.isIntersecting ? a.play() : a.pause(); }catch(_){} }); })).observe($("hero"));
+  new IntersectionObserver(es=>es.forEach(e=>{ $("hero").classList.toggle("paused", !e.isIntersecting); document.querySelector("section.hero").classList.toggle("paused", !e.isIntersecting); (window.__kreis || []).forEach(a=>{ try{ if(a.playState === "finished") return; e.isIntersecting ? a.play() : a.pause(); }catch(_){} }); if(window.kopfStart) kopfStart(); })).observe($("hero"));
   const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {rootMargin:"0px 0px -8% 0px"});
   document.querySelectorAll(".rv").forEach(n=>io.observe(n));
 } else document.querySelectorAll(".rv").forEach(n=>n.classList.add("in"));
@@ -1082,24 +1074,24 @@ function berg(seiten){
     b.onclick = ()=>{ if(b.dataset.s === seite) return; seite = b.dataset.s; ziele = alle[seite]; folge = [UEBER, ...ziele];
       wahl.querySelectorAll("button").forEach(q=>q.setAttribute("aria-pressed", q === b)); gebiete();
       if(RUHIG){ setzen(ziele[0]); zeigen(ziele[0]); schild(); return; }
-      box.classList.remove("zeigt"); von = {...jetzt}; i = 0; t0 = 0; }; });
+      box.classList.remove("zeigt"); von = {...jetzt}; i = 0; t0 = 0; steht = false; }; });
   if(RUHIG){ setzen(ziele[0]); zeigen(ziele[0]); box.classList.add("zeigt"); requestAnimationFrame(schild); addEventListener("resize", ()=>{ groesse(); schild(); }); return; }
   /* Ablauf: Überblick, dann Gewinn für Gewinn anfliegen (unterwegs kurz hochziehen), dort halten; am Ende zurück zum Überblick */
   const FLUG = 2600, HALT = 4200;
   const ease = t=>t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
-  let laeuft = false, sicht = false, letzt = 0, pause = 0;
+  let laeuft = false, sicht = false, letzt = 0, pause = 0, steht = false;
   function schritt(t){
     if(!sicht){ laeuft = false; pause = t; return; }
     requestAnimationFrame(schritt);
     if(pause){ t0 += t - pause; pause = 0; }
-    if(LITE && t - letzt < 32) return; letzt = t;
+    if(t - letzt < (LITE ? 48 : 32)) return; letzt = t;   // Kamerafahrt mit 30 Bildern pro Sekunde (schwache Geräte 20) reicht und halbiert die Last
     if(!t0) t0 = t;
     const nach = folge[(i + 1) % folge.length], dt = t - t0;
     if(dt < FLUG){ const e = ease(dt/FLUG), weit = Math.hypot(nach.cx - von.cx, nach.cy - von.cy), hub = Math.sin(Math.PI*e)*Math.min(W*.5, weit*1.3);
       setzen({cx:von.cx + (nach.cx - von.cx)*e, cy:von.cy + (nach.cy - von.cy)*e, v:von.v + (nach.v - von.v)*e + hub, a:von.a + (nach.a - von.a)*e - Math.sin(Math.PI*e)*10, r:von.r + (nach.r - von.r)*e});
       if(box.classList.contains("zeigt")) box.classList.remove("zeigt"); }
-    else { setzen({...nach, r:nach.r + (dt - FLUG)/900}); if(nach !== UEBER){ if(!box.classList.contains("zeigt")){ zeigen(nach); schild(); box.classList.add("zeigt"); } } }
-    if(dt > FLUG + (nach === UEBER ? 1200 : HALT)){ von = {...nach, r:nach.r + (dt - FLUG)/900}; i = (i + 1) % folge.length; t0 = t; }
+    else if(!steht){ steht = true; setzen(nach); if(nach !== UEBER && !box.classList.contains("zeigt")){ zeigen(nach); schild(); box.classList.add("zeigt"); } }   // am Ziel still halten: kein Neuzeichnen, bis der nächste Flug beginnt
+    if(dt > FLUG + (nach === UEBER ? 1200 : HALT)){ von = {...nach}; i = (i + 1) % folge.length; t0 = t; steht = false; }
   }
   setzen(UEBER); addEventListener("resize", ()=>{ groesse(); schild(); });
   new IntersectionObserver(es=>{ sicht = es.some(e=>e.isIntersecting); if(sicht && !laeuft){ laeuft = true; requestAnimationFrame(schritt); } }, {threshold:.2}).observe(box);
@@ -1111,9 +1103,13 @@ function berg(seiten){
 (function(){
   const hero = $("hero"), sec = $("koepfe").parentElement; let k = [], b = [];
   const LITE = document.documentElement.classList.contains("lite"); let jeder = 0;
+  let rf = 0;
+  const bewegt = ()=>(window.__kreis || []).some(a=>a.playState === "running" || a.playState === "paused" && a.startTime === null);
   function lauf(){
-    requestAnimationFrame(lauf);
-    if(hero.classList.contains("paused")) return;
+    rf = 0;
+    if(hero.classList.contains("paused")) return;                                   // unsichtbar: Schleife ruht, kopfStart() weckt sie
+    const weiter = !window.__kreis || bewegt(); if(weiter) rf = requestAnimationFrame(lauf); else jeder = 0;   // nach dem Auslaufen ein letztes Mal setzen
+
     if((jeder++ & 1) || (LITE && (jeder & 2))) return;                 // sparsam: Köpfe nur jedes 2. Bild nachführen (schwache Geräte jedes 4.)
     if(k.length !== b.length || !k.length){ k = [...document.querySelectorAll("#koepfe .kopf")]; b = [...document.querySelectorAll(".mast .st b")]; if(!k.length) return; }
     const h = sec.getBoundingClientRect(), s = Math.max(0.62, Math.min(1.15, $("vizbox").clientWidth/1500));
@@ -1121,7 +1117,9 @@ function berg(seiten){
     for(let i=0;i<k.length;i++){ const r = rs[i]; if(!r) continue; const x = r.left - h.left, y = r.top - h.top + 1;
       k[i].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`; }   // … dann schreiben
   }
-  requestAnimationFrame(lauf);
+  window.kopfStart = ()=>{ if(!rf) rf = requestAnimationFrame(lauf); };
+  addEventListener("resize", kopfStart);
+  kopfStart();
 })();
 /* ===== Kanten der weißen Fläche: ruhige Frontlinie, die sich beim Hinscrollen an drei Stellen in weichen Bögen vorschiebt
    (oben nach oben ins Schwarze, unten nach unten) ===== */
@@ -1203,6 +1201,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612221155" defer></script>
+<script src="zaehler.js?v=202612221208" defer></script>
 </body>
 </html>
