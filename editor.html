@@ -15,12 +15,12 @@
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=202612211417">
-<link rel="stylesheet" href="verwaltung.css?v=202612211417">
+<link rel="stylesheet" href="style.css?v=202612221141">
+<link rel="stylesheet" href="verwaltung.css?v=202612221141">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.0.0/dist/milsymbol.js"></script>
-<script defer src="glas.js?v=202612211417"></script>
-<script src="karte.js?v=202612211417"></script>
+<script defer src="glas.js?v=202612221141"></script>
+<script src="karte.js?v=202612221141"></script>
 <style>
 /* Karten-Editor: über dem hellen Satellitenbild bleibt das Glas dunkel, damit die Schrift lesbar ist */
 :root{--glas-tint:rgba(14,15,18,.34);--rand:rgba(255,255,255,.2)}   /* Liquid Glass aus verwaltung.css, dunkler getönt für Schrift über der Karte */
@@ -64,13 +64,6 @@ textarea.f{min-height:64px;resize:vertical}
 .vtxt{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
 #shotVid{max-width:100%;max-height:70vh;display:block;background:#000}
 #shotVid[hidden]{display:none}
-.chgbar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 8px}
-.grp.gedit{display:flex;align-items:center;gap:8px;padding:12px 18px 6px;font-family:var(--mono);font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
-.grp.gedit input{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px dashed var(--line-2);color:var(--fg);font:600 11px var(--mono);letter-spacing:.1em;letter-spacing:inherit;text-transform:uppercase;padding:2px 0}
-.grp.gedit input:focus{outline:none;border-bottom-color:var(--fg)}
-.grp.gedit button{color:var(--muted);font-size:12px;padding:2px 4px}
-.grp.gedit button:hover{color:#ff6b7c}
-.chged{display:flex;flex-direction:column;gap:8px;padding:10px 18px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
 .sides{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line-2)}
 .sides button{padding:7px 2px;font-size:12px;font-weight:600;border-right:1px solid var(--line-2);color:var(--muted)}
 .sides button:last-child{border-right:0}
@@ -89,8 +82,6 @@ textarea.f{min-height:64px;resize:vertical}
 .check input{accent-color:var(--volt);width:16px;height:16px}
 .preview{display:flex;align-items:center;justify-content:center;min-height:70px;background:var(--surface-2);border:1px solid var(--line)}
 .hint{font-size:13px;color:var(--muted)}
-.stand{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
-.stand .hint{font-size:12px}
 .hint b{color:var(--fg);font-weight:600}
 .confirm{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--danger)}
 details.gh{border-top:1px solid var(--line-2)}
@@ -451,10 +442,9 @@ let vx = null, listeAuf = false, gummi = null;
 /* Frontlinie */
 let front = null, impSha = null, impDirty = false, undoStack = [], frontEbene = "russian-terr";
 let frontDatum = new Date().toISOString().slice(0,10);
-/* Angaben für die nächste Änderung: Name, Richtung, Gruppe (Richtung und Gruppe bleiben für die nächste stehen) */
-let frontMeta = {name:"", direktion:"", gruppe:""}, frontMode = "vor";
+/* Angaben für die nächste Änderung: Name und Richtung (die Richtung bleibt für die nächste stehen) */
+let frontMeta = {name:"", direktion:""}, frontMode = "vor";
 let chgE = null;   /* im Auswahl-Werkzeug angeklickte Änderung */
-let chgOpen = null, chgDel = null;
 const IMP_PATH = "import/lage.geojson";
 let draft = null; /* {typ, pts:[], replaceId} */
 let prefs = Object.assign({farbe:"#e5383b", stil:"durchgezogen", seite:"H", einheit:"inf", groesse:"F", hq:false, geplant:false}, JSON.parse(store.get(LS.prefs)||"{}"));
@@ -548,7 +538,7 @@ function impOpts(o){
   const uid = p.uid, holen = ()=>{ const f = K.importData().features.find(x=>x.properties.uid === uid); return f ? f.properties : p; };
   wireMedien(holen, ()=>impChange(), uid);
   $("iText").oninput = e=>{ const q = holen(), v = e.target.value.trim(); if(v) q.text = v; else delete q.text; impChange(true); };
-  $("iName").oninput = e=>{ p.name = e.target.value.trim() || undefined; if(!p.name) delete p.name; impChange(true); };
+  $("iName").oninput = e=>{ const q = holen(), v = e.target.value.trim(); if(v) q.name = v; else delete q.name; impChange(true); };
   $("iDel").onclick = ()=>{ const d = K.importData(); d.features.splice(d.features.indexOf(impSel), 1); impSel = null; impChange(); menuZu(); renderOpts(); toast("Truppenzeichen gelöscht"); };
 }
 let hitAt = 0;
@@ -596,8 +586,9 @@ async function ghGetPath(token, path){
   if(r.status===404) return {sha:null, text:null};
   if(!r.ok) throw {status:r.status};
   const j = await r.json();
-  /* große Dateien (über 1 MB) liefert die API ohne Inhalt */
-  const text = j.content ? b64ToText(j.content) : await (await fetch(j.download_url, {cache:"no-store"})).text();
+  /* große Dateien (über 1 MB) liefert die API ohne Inhalt: dann roh über die API holen, nicht über die Download-Kopie (die hängt bis zu 5 Minuten hinterher) */
+  let text = j.content ? b64ToText(j.content) : null;
+  if(text === null){ const rr = await fetch(apiOf(path)+"?ref="+GH.branch, {headers:{Authorization:"Bearer "+token, Accept:"application/vnd.github.raw"}, cache:"no-store"}); if(!rr.ok) throw {status:rr.status}; text = await rr.text(); }
   return {sha:j.sha, text};
 }
 async function ghPutPath(token, path, text, sha, msg){
@@ -612,6 +603,7 @@ async function ghGet(token){
   if(r.status===404) return {sha:null, data:K.emptyData()};
   if(!r.ok) throw {status:r.status};
   const j = await r.json();
+  if(!j.content){ const g = await ghGetPath(token, GH.path); return {sha:g.sha, data:JSON.parse(g.text)}; }
   return {sha:j.sha, data:JSON.parse(b64ToText(j.content))};
 }
 async function ghPut(token, data, sha){
@@ -631,7 +623,7 @@ async function ghDelPath(token, path, sha, msg){
 }
 /* ---------- Entwurf: liegt als eigene Datei im Projekt, die Karte auf der Website bleibt unverändert ---------- */
 const DRAFT_PATH = "entwurf/karte.json";
-let hasDraft = false, pendingLage = null;
+let hasDraft = false, pendingLage = null, neuerStand = false;
 async function saveDraft(){
   const t = token(); if(!t){ toast("Erst den GitHub-Schlüssel eintragen"); $("ghBox").open = true; return; }
   $("draftSave").disabled = true; setStatus("Speichert Entwurf …");
@@ -649,12 +641,19 @@ let hist = [], hi = -1, impText = null, impNeu = true;
 function lageText(){ if(impNeu){ const d = K.importData(); impText = d ? JSON.stringify(d) : null; impNeu = false; } return impText; }
 const zustand = ()=>({d:JSON.stringify(DATA), i:lageText()});
 function histBtns(){ $("undo").disabled = !(hi > 0); $("redo").disabled = !(hi < hist.length-1); }
-function histInit(){ impNeu = true; hist = [zustand()]; hi = 0; histBtns(); }
+/* zuletzt geladener bzw. veröffentlichter Stand: Rückgängig bis dorthin heißt „nichts zu speichern“ */
+let stamD = null, stamI = null;
+function histInit(){ impNeu = true; hist = [zustand()]; hi = 0; if(!dirty) stamD = hist[0].d; if(!impDirty) stamI = hist[0].i; histBtns(); }
 function histPush(){ if(hi < 0) return; const z = zustand(), a = hist[hi]; if(z.d === a.d && z.i === a.i) return; hist = hist.slice(0, hi+1); hist.push(z); if(hist.length > 80) hist.shift(); hi = hist.length-1; histBtns(); }
 function histGo(){ const z = hist[hi];
-  if(z.i !== lageText() && z.i){ K.setImportData(map, JSON.parse(z.i)); impText = z.i; impNeu = false; impSel = null; chgE = null; undoStack = []; front = {start:null, pts:[]};
-    impDirty = true; try{ store.set(LS.imp, z.i); }catch(e){} renderImp(K.importData()); chgMarkieren(); ensureFrontEdge(); updateDraft(); }
-  const id = sel && sel.id; DATA = JSON.parse(z.d); sel = id ? DATA.elemente.find(e=>e.id===id) || null : null; if(vx && vx.kind === "el"){ if(sel){ vx.el = sel; vx.i = null; vx.add = null; } else vx = null; } setTimeout(vxDraw, 0); dirty = true; store.set(LS.draft, JSON.stringify({data:DATA, at:Date.now()})); render(); renderOpts(); refreshStatus(); histBtns(); }
+  if(z.i !== lageText() && z.i){
+    const fi = vx && vx.kind === "front" ? K.importData().features.indexOf(vx.f) : -1;
+    K.setImportData(map, JSON.parse(z.i)); impText = z.i; impNeu = false; impSel = null; chgE = null; undoStack = []; front = front ? {start:null, pts:[]} : null;
+    /* angezeigte Frontpunkte gehören jetzt zur neu geladenen Fläche, sonst liefen weitere Änderungen ins Leere */
+    if(fi >= 0){ const nf = K.importData().features[fi]; if(nf && nf.geometry && nf.properties.ebene === vx.f.properties.ebene){ vx.f = nf; vx.add = null; if(vx.i != null && vx.i >= vxN()) vx.i = null; } else vx = null; }
+    impDirty = z.i !== stamI; if(impDirty) lagMerken(z.i); else store.del(LS.imp); renderImp(K.importData()); chgMarkieren(); ensureFrontEdge(); updateDraft(); }
+  const id = sel && sel.id; DATA = JSON.parse(z.d); sel = id ? DATA.elemente.find(e=>e.id===id) || null : null; if(vx && vx.kind === "el"){ if(sel){ vx.el = sel; vx.i = null; vx.add = null; } else vx = null; } setTimeout(vxDraw, 0);
+  dirty = z.d !== stamD; if(dirty) datMerken(); else store.del(LS.draft); render(); renderOpts(); refreshStatus(); histBtns(); }
 function undo(){ clearTimeout(qt); histPush(); if(hi > 0){ hi--; histGo(); } }
 function redo(){ clearTimeout(qt); if(hi < hist.length-1){ hi++; histGo(); } }
 /* ---------- Bilder und Videos an einem Element ---------- */
@@ -689,7 +688,7 @@ function refreshStatus(){
   setStatus(any ? "Ungespeicherte Änderungen" + (impDirty ? " (Frontlinie)" : "") : "Alles gespeichert", any ? "dirty" : "");
 }
 async function load(){
-  const t = token();
+  const t = token(); setStatus("Lädt …");   /* alte Meldung (z. B. „kein Schlüssel“) zurücksetzen, sonst bliebe sie nach dem Laden stehen */
   try{
     if(t){ const r = await ghGet(t); DATA = r.data; sha = r.sha; }
     else { const r = await fetch("karte.json",{cache:"no-cache"}); DATA = r.ok ? await r.json() : K.emptyData(); }
@@ -698,14 +697,19 @@ async function load(){
     try{ const r = await fetch("karte.json",{cache:"no-cache"}); if(r.ok) DATA = await r.json(); }catch(_){}
   }
   if(!DATA.elemente) DATA = K.emptyData();
+  stamD = JSON.stringify(DATA);
   let d = JSON.parse(store.get(LS.draft)||"null");
   /* lokale Entwürfe von vor dem offiziellen Neustart (ukv3.71) nicht mehr laden, nur als Sicherung behalten */
   if(d && !(d.at >= NEUSTART)){ store.set(LS.draft + "-alt", JSON.stringify(d)); store.del(LS.draft); d = null; }
+  /* inzwischen wurde (z. B. auf einem anderen Gerät) veröffentlicht: der neue Stand gilt, der lokale bleibt als Sicherung */
+  if(d && d.basis && sha && d.basis !== sha){ store.set(LS.draft + "-alt", JSON.stringify(d)); store.del(LS.draft); d = null; neuerStand = true; }
   let fern = null;
   if(t){ try{ const r = await ghGetPath(t, DRAFT_PATH); if(r.text){ fern = JSON.parse(r.text); hasDraft = true; } }catch(e){} }
   if(fern && fern.data && fern.data.elemente && !(d && d.at > new Date(fern.at).getTime())){ DATA = fern.data; dirty = true; pendingLage = fern.lage || null; if(fern.name) $("standNote").value = fern.name; toast("Gespeicherter Entwurf geladen"); }
   else if(d && d.data && d.data.elemente){ DATA = d.data; dirty = true; toast("Ungespeicherter Entwurf wiederhergestellt"); }
   await loadImp(t); histInit();
+  if(neuerStand) toast("Inzwischen wurde neu veröffentlicht. Dieser Stand ist geladen, deine nicht gespeicherten Änderungen von hier liegen als Sicherung im Browser.");
+  neuerStand = false;
   render(); if(!$("status").classList.contains("err")) refreshStatus(); else $("save").disabled = !token() || !(dirty || impDirty);
 }
 const GRENZE_STAND = 5;   /* wie in tools/lage_bereinigen.py */
@@ -719,32 +723,35 @@ async function loadImp(t){
   try{ const dr = JSON.parse(store.get(LS.imp)||"null");
     /* lokal gemerkter Stand mit der alten Grenze: nicht mehr laden (bleibt als Sicherung im Browser), sonst kämen die alten Grenzen zurück */
     if(dr && dr.features && (dr.meta && dr.meta.grenze || 0) < GRENZE_STAND){ store.set(LS.imp + "-alt", JSON.stringify(dr)); store.del(LS.imp); toast("Neue Grenzen geladen. Der alte, nicht gespeicherte Stand ist als Sicherung im Browser."); }
+    else if(dr && dr.features && impSha && (store.get(LS.imp + "-basis") || impSha) !== impSha){ store.set(LS.imp + "-alt", JSON.stringify(dr)); store.del(LS.imp); neuerStand = true; }
     else if(dr && dr.features){ d = dr; impDirty = true; lokal = true; toast("Ungespeicherte Frontlinien-Änderungen wiederhergestellt"); } }catch(e){}
   if(!lokal && pendingLage && pendingLage.features){ d = pendingLage; impDirty = true; } pendingLage = null;
   if(!d) return;
-  K.setImportData(map, d); renderImp(d); ensureFrontEdge();
+  K.setImportData(map, d); impSel = null; chgE = null; if(vx && vx.kind === "front") vx = null; renderImp(d); ensureFrontEdge(); chgMarkieren();
 }
 /* Lagedaten geändert: merken, neu zeichnen, in den Verlauf (beim Tippen erst nach einer kurzen Pause) */
+/* nicht gespeicherte Änderungen im Browser merken, zusammen mit dem veröffentlichten Stand, auf dem sie beruhen */
+function lagMerken(text){ try{ store.set(LS.imp, text); store.set(LS.imp + "-basis", impSha || ""); }catch(e){} }
+function datMerken(){ store.set(LS.draft, JSON.stringify({data:DATA, at:Date.now(), basis:sha || ""})); }
 function impChange(tippen){
   impDirty = true; impNeu = true;
-  try{ store.set(LS.imp, lageText()); }catch(e){}
+  lagMerken(lageText());
   K.refreshImport(map); renderImp(K.importData()); refreshStatus();
   clearTimeout(qt); if(tippen) qt = setTimeout(histPush, 400); else histPush();
 }
 function change(){
-  dirty = true; store.set(LS.draft, JSON.stringify({data:DATA, at:Date.now()}));
+  dirty = true; datMerken();
   histPush(); render(); refreshStatus();
 }
 $("save").onclick = async ()=>{
   const t = token(); if(!t) return;
-  if($("standNew").checked && !$("standNote").value.trim()){ toast("Gib dem Update erst einen Namen."); $("standNote").focus(); return; }
   $("save").disabled = true; setStatus("Speichert …");
   try{
     if(dirty){
       DATA.aktualisiert = new Date().toISOString();
       try{ sha = await ghPut(t, DATA, sha); }
       catch(e){ if(e.status===409 || e.status===422){ const r = await ghGet(t); sha = await ghPut(t, DATA, r.sha); } else throw e; }
-      dirty = false; store.del(LS.draft);
+      dirty = false; store.del(LS.draft); stamD = JSON.stringify(DATA);
     }
     if(impDirty){
       const d = K.importData(); d.meta = d.meta || {}; d.meta.bearbeitet = new Date().toISOString();
@@ -755,8 +762,10 @@ $("save").onclick = async ()=>{
           let neuer = false; try{ const srv = JSON.parse(r.text); neuer = (srv.meta && srv.meta.grenze || 0) > ((K.importData().meta || {}).grenze || 0); }catch(_){}
           if(neuer){ const f = new Error("Die Karte wurde inzwischen neu aufbereitet. Bitte die Seite neu laden und die Änderung noch einmal machen."); f.status = 409; throw f; }
           impSha = await ghPutPath(t, IMP_PATH, text, r.sha, "Frontlinie aktualisiert"); } else throw e; }
-      impDirty = false; store.del(LS.imp); undoStack = [];
+      impDirty = false; store.del(LS.imp); undoStack = []; impNeu = true; stamI = lageText();
     }
+    /* der veröffentlichte Stand (mit neuem Zeitstempel) ersetzt den aktuellen Schritt im Verlauf: Rückgängig führt genau dorthin zurück */
+    if(hi >= 0){ clearTimeout(qt); hist[hi] = zustand(); }
     let standOk = true;
     try{ await saveStand(t); }catch(e){ standOk = false; console.warn("Verlauf:", e); }
     if(hasDraft){ try{ const r = await ghGetPath(t, DRAFT_PATH); if(r.sha) await ghDelPath(t, DRAFT_PATH, r.sha, "Entwurf veröffentlicht"); hasDraft = false; }catch(e){} }
@@ -773,7 +782,9 @@ $("save").onclick = async ()=>{
 const STAND_IDX = "archiv/index.json";
 let lastStand = null, staende = [];
 function standDefault(){
-  fetch(STAND_IDX, {cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null).then(ix=>{
+  /* mit Schlüssel direkt aus dem Projekt lesen: die Website hängt nach dem Veröffentlichen etwa eine Minute hinterher */
+  const t = token(), holen = t ? ghGetPath(t, STAND_IDX).then(r=>r.text ? JSON.parse(r.text) : null) : fetch(STAND_IDX, {cache:"no-cache"}).then(r=>r.ok?r.json():null);
+  holen.catch(()=>null).then(ix=>{
     staende = (ix && ix.staende) || []; if(!$("popLog").hidden) logRender();
     const l = staende[staende.length-1]; lastStand = l || null;
     const old = !l || Date.now() - new Date(l.datum).getTime() > 3*3600e3;
@@ -803,8 +814,9 @@ async function saveStand(t){
   const cids = K.gewinne(lage).map(f=>f.properties.cid).filter(c=>!frueher.has(c));
   const note = eigen;   /* Updates heißen nach ihrem Datum; ein eingetragener Name erscheint als Zusatz */
   if(neu){
-    const id = now.slice(0,16).replace(/:/g,""), datei = "archiv/" + id + ".json";
-    await ghPutPath(t, datei, snap, null, "Verlauf: neuer Stand");
+    const id = now.slice(0,19).replace(/:/g,""), datei = "archiv/" + id + ".json";
+    const da = await ghGetPath(t, datei);   /* gleiche Sekunde schon vergeben: diesen Stand überschreiben statt abzubrechen */
+    await ghPutPath(t, datei, snap, da.sha, "Verlauf: neuer Stand");
     list.push({id, datum: now, titel: note, datei, sum, cids});
   } else {
     const last = list[list.length-1], r = await ghGetPath(t, last.datei);
@@ -846,57 +858,7 @@ function icon(el){
   if(el.typ==="symbol") return `<span class="ic">${K.symbolSVG(el,18).svg}</span>`;
   return `<span class="ic"><i class="sw${el.typ==="flaeche"?" area":""}" style="background:${esc(K.farbe(el.farbe))}"></i></span>`;
 }
-function newGroup(){
-  const d = K.importData(); const g = {id: "g" + Date.now().toString(36), name: "Neue Gruppe"};
-  K.gruppen(d).push(g); impChange(); return g;
-}
-function renderChgList(){
-  const d = K.importData();
-  if(!d){ $("list").innerHTML = `<div class="empty">Lagedaten werden geladen …</div>`; return; }
-  if(K.ensureCids(d)) K.refreshImport(map);
-  const grp = K.gruppen(d), all = K.changes(d).slice().sort((a,b)=>(b.properties.datum||"").localeCompare(a.properties.datum||""));
-  const dirs = [...new Set(all.map(f=>f.properties.direktion).filter(Boolean))];
-  const nf = new Intl.NumberFormat("de-DE",{maximumFractionDigits:1}), COL = {ru:"#d8344a", ua:"#2f7fe0", grau:"#c9c9c9", frei:"#5a5a5f"};
-  const row = f=>{ const p = f.properties, open = chgOpen===p.cid;
-    let h = `<button class="item chgi${open?" sel":""}" data-cid="${esc(p.cid)}"><span class="ic"><i class="sw area" style="background:${COL[p.richtung]||COL.grau};opacity:1;width:14px;height:14px"></i></span><span><b>${esc(p.name || K.SEITE[p.richtung] || "Änderung")}</b><span class="c">${esc([p.direktion, p.datum].filter(Boolean).join(" · "))}</span></span><span class="km">${nf.format(K.changeArea(f))} km²</span></button>`;
-    if(open) h += `<div class="chged" data-cid="${esc(p.cid)}">
-      <div><label class="lbl">Name</label><input class="f" data-k="name" maxlength="60" placeholder="z. B. Vorstoß bei Myrnohrad" value="${esc(p.name||"")}"></div>
-      <div class="grid2"><div><label class="lbl">Richtung</label><input class="f" data-k="direktion" list="dirList2" maxlength="40" placeholder="z. B. Pokrowsk" value="${esc(p.direktion||"")}"></div>
-        <div><label class="lbl">Gruppe</label><select class="f" data-k="gruppe"><option value="">Keine</option>${grp.map(g=>`<option value="${esc(g.id)}" ${g.id===p.gruppe?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div></div>
-      <div class="grid2"><div><label class="lbl">Datum</label><input class="f" type="date" data-k="datum" value="${esc(p.datum||"")}"></div>
-        <div><label class="lbl">Art</label><div class="sides" style="grid-template-columns:repeat(3,1fr)">${[["ru","RU"],["ua","UA"],["frei","Zurück"]].map(([k,v])=>`<button data-side="${k}" class="${p.richtung===k?"on":""}" style="${p.richtung===k?`background:${COL[k]}`:""}">${v}</button>`).join("")}</div></div></div>
-      <div class="row"><button class="btn sm" data-a="zoom">Hinzoomen</button><button class="btn sm" data-a="alt">${p.alt ? "Wieder hervorheben" : "Veraltet"}</button><button class="btn sm danger" data-a="del">${chgDel===p.cid?"Wirklich löschen?":"Markierung löschen"}</button></div>
-    </div>`;
-    return h; };
-  let html = `<div class="chgbar"><span class="eyebrow"><span>Änderungen</span></span><button class="btn sm" id="grNew">+ Gruppe</button></div><datalist id="dirList2">${dirs.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`;
-  grp.forEach(g=>{ const its = all.filter(f=>f.properties.gruppe===g.id && f.properties.richtung !== "frei");
-    html += `<div class="grp gedit"><input data-gname="${esc(g.id)}" value="${esc(g.name)}" maxlength="50" aria-label="Name der Gruppe"><span>${its.length}</span><button data-gdel="${esc(g.id)}" title="Gruppe löschen (Änderungen bleiben)">✕</button></div>` + (its.map(row).join("") || `<div class="empty" style="padding:10px 18px">Noch leer. Wähle beim Eintragen diese Gruppe oder ordne unten eine Änderung zu.</div>`); });
-  /* zurückgenommene Fronten: kein Gewinn, stehen sonst nirgends, hier aber verwaltbar */
-  const zurueck = all.filter(f=>f.properties.richtung === "frei"), rest = all.filter(f=>f.properties.richtung !== "frei" && !grp.some(g=>g.id===f.properties.gruppe));
-  if(rest.length || !grp.length) html += `<div class="grp"><span>${grp.length ? "Ohne Gruppe" : "Alle Änderungen"}</span><span>${rest.length}</span></div>` + (rest.map(row).join("") || `<div class="empty">Noch keine Änderungen. Zeichne oben die neue Frontlinie ein.</div>`);
-  if(zurueck.length) html += `<div class="grp"><span>Zurückgenommen (nur gestrichelt)</span><span>${zurueck.length}</span></div>` + zurueck.map(row).join("");
-  $("list").innerHTML = html;
-  const L = $("list");
-  $("grNew").onclick = ()=>{ const g = newGroup(); renderList(); renderOpts(); const i = L.querySelector(`[data-gname="${g.id}"]`); if(i){ i.focus(); i.select(); } };
-  L.querySelectorAll("[data-gname]").forEach(i=>i.onchange=()=>{ const g = grp.find(x=>x.id===i.dataset.gname); if(g){ g.name = i.value.trim() || "Gruppe"; impChange(); renderOpts(); renderList(); } });
-  L.querySelectorAll("[data-gdel]").forEach(b=>b.onclick=()=>{ const id = b.dataset.gdel, k = grp.findIndex(x=>x.id===id); if(k<0) return;
-    grp.splice(k,1); all.forEach(f=>{ if(f.properties.gruppe===id) delete f.properties.gruppe; }); impChange(); renderOpts(); renderList(); toast("Gruppe gelöscht, die Änderungen sind noch da"); });
-  L.querySelectorAll(".item[data-cid]").forEach(b=>b.onclick=()=>{ chgOpen = chgOpen===b.dataset.cid ? null : b.dataset.cid; chgDel = null; renderList();
-    const f = all.find(x=>x.properties.cid===b.dataset.cid); if(f && chgOpen) try{ map.fitBounds(K.changeBounds(f), {padding:60, maxZoom:11.5, duration:700}); }catch(e){} });
-  L.querySelectorAll(".chged").forEach(box=>{
-    const f = all.find(x=>x.properties.cid===box.dataset.cid); if(!f) return; const p = f.properties;
-    const set = (k,v)=>{ v = (v||"").trim(); if(v) p[k] = v; else delete p[k]; impChange(true); };
-    box.querySelectorAll("[data-k]").forEach(i=>i.onchange=()=>{ set(i.dataset.k, i.value); renderList(); renderOpts(); });
-    box.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{ p.richtung = b.dataset.side; impChange(); renderList(); });
-    box.querySelector('[data-a=alt]').onclick = ()=>{ if(p.alt) delete p.alt; else p.alt = true; impChange(); renderList(); };
-    box.querySelector('[data-a=zoom]').onclick = ()=>{ try{ map.fitBounds(K.changeBounds(f), {padding:60, maxZoom:11.5, duration:700}); }catch(e){} };
-    box.querySelector('[data-a=del]').onclick = ()=>{
-      if(chgDel!==p.cid){ chgDel = p.cid; renderList(); return; }
-      const i = d.features.indexOf(f); if(i>=0) d.features.splice(i,1); chgOpen = chgDel = null; impChange(); renderList(); toast("Markierung gelöscht. Die Frontlinie selbst bleibt, wie sie ist."); };
-  });
-}
 function renderList(){
-  if(tool==="front"){ renderChgList(); return; }
   $("list").innerHTML = `<div class="eyebrow"><span>Eigene Elemente</span><span>${DATA.elemente.length}</span></div>` + (DATA.elemente.slice().reverse().map(el=>`<button class="item${sel&&sel.id===el.id?" sel":""}" data-id="${esc(el.id)}">${icon(el)}<span><b>${esc(el.name||K.describe(el))}</b>${el.name?`<span class="c">${esc(K.describe(el))}</span>`:""}</span><span class="km">${measure(el)}</span></button>`).join("")
     || `<div class="empty">Noch nichts auf der Karte. Wähle links ein Werkzeug.</div>`);
   $("list").querySelectorAll(".item[data-id]").forEach(b=>b.onclick=()=>{ setTool("select"); select(DATA.elemente.find(x=>x.id===b.dataset.id), true); });
@@ -1218,7 +1180,7 @@ function finishFront(){
   let end = K.nearestEdge(map, frontEbene, pts[pts.length-1], front.start.f);
   if(end && Math.min(end.d, end.seg ? end.seg.d : 1e9) <= SNAP){ pts.pop(); end = K.snapInsert(end); if(end.inserted && end.i <= front.start.i) front.start.i++; }
   if(!end || end.i === front.start.i){ toast("Anfang und Ende liegen auf demselben Punkt. Setz das Ende weiter weg."); return; }
-  const u = K.applyFrontEdit(front.start.f, front.start.i, end.i, pts, {datum:frontDatum, name:frontMeta.name.trim(), direktion:frontMeta.direktion.trim(), gruppe:K.gruppen(K.importData()).some(g=>g.id===frontMeta.gruppe) ? frontMeta.gruppe : ""});
+  const u = K.applyFrontEdit(front.start.f, front.start.i, end.i, pts, {datum:frontDatum, name:frontMeta.name.trim(), direktion:frontMeta.direktion.trim()});
   if(!u){ toast("Das hat nicht geklappt. Bitte nochmal versuchen."); return; }
   /* ohne eigenen Namen: automatisch nach Art und nächstem Ort, z. B. „Russischer Gewinn bei Pokrowsk“ */
   if(!u.change.properties.name){ u.change.properties.name = gewinnName(u.change); u.change.properties.nameAuto = true; }
@@ -1227,7 +1189,7 @@ function finishFront(){
   frontMeta.name = "";
   impChange(); updateDraft(); renderOpts(); renderList();
   const gewollt = frontMode === "vor" ? "groesser" : "kleiner", wurde = u.change.properties.richtung === ({ "russian-terr":"ru", "ukraine-terr":"ua", "gray-zone":"grau" })[front && frontEbene] ? "groesser" : "kleiner";
-  if(gewollt !== wurde) toast("Achtung: Die Fläche ist " + (wurde === "groesser" ? "größer" : "kleiner") + " geworden. Eingetragen als " + RICHTUNG[u.change.properties.richtung] + ". Falls falsch: im Menü unten löschen.");
+  if(gewollt !== wurde) toast("Achtung: Die Fläche ist " + (wurde === "groesser" ? "größer" : "kleiner") + " geworden. Eingetragen als " + RICHTUNG[u.change.properties.richtung] + ". Falls falsch: im Menü umkehren oder mit dem Mülleimer zurücknehmen.");
   else toast("Änderung eingetragen: " + RICHTUNG[u.change.properties.richtung]);
 }
 function frontOpts(o){
@@ -1258,7 +1220,7 @@ function frontOpts(o){
   }
 }
 
-function panelZustand(){ document.body.classList.toggle("ed-auf", tool !== "select" || !!sel || !!vx || !!chgE); document.body.classList.toggle("ed-liste", tool === "select" && listeAuf);
+function panelZustand(){ document.body.classList.toggle("ed-auf", tool !== "select" || !!sel || !!vx || !!chgE || !!impSel); document.body.classList.toggle("ed-liste", tool === "select" && listeAuf);
   /* Kopf des Menüs zeigt, worum es gerade geht: Werkzeug, Auswahl oder Ebenen */
   const akt = document.querySelector("#tools [data-t].on"), ed = document.body.classList.contains("ed-auf") && !document.body.classList.contains("ed-liste");
   $("pIco").innerHTML = (akt ? akt : ed ? document.querySelector('#spalte [data-t="select"]') : $("ebenenBtn")).querySelector("svg").outerHTML; }
@@ -1327,7 +1289,7 @@ function renderOpts(){
 /* text edits: save without rebuilding the form (keeps focus) */
 let qt;
 function changeQuiet(redrawMarkers){
-  dirty = true; store.set(LS.draft, JSON.stringify({data:DATA, at:Date.now()})); refreshStatus();
+  dirty = true; datMerken(); refreshStatus();
   clearTimeout(qt); qt = setTimeout(()=>{ histPush(); if(redrawMarkers) render(); else renderList(); }, 400);
 }
 
@@ -1474,21 +1436,28 @@ function chgMarkieren(){
 }
 const RICHT_TXT = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grauzone", frei:"Front zurückgenommen"};
 function chgOpts(o){
-  const p = chgE.properties, grp = K.gruppen(K.importData()), g = grp.find(x=>x.id === p.gruppe);
-  o.innerHTML = `<div class="eyebrow"><span>Änderung · ${esc((p.datum||"").split("-").reverse().join("."))}</span></div>
-    <div class="hint"><b>${esc(p.name || RICHT_TXT[p.richtung] || "Änderung")}</b><br>${esc(RICHT_TXT[p.richtung]||"")} · ${K.changeArea(chgE).toFixed(1).replace(".",",")} km²${p.direktion ? " · " + esc(p.direktion) : ""}${g ? " · Gruppe: " + esc(g.name) : ""}</div>
-    <div><label class="lbl" for="cNm">Name</label><input class="f" id="cNm" maxlength="60" value="${esc(p.name||"")}" placeholder="z. B. Vorstoß bei Myrnohrad"></div>
-    <button class="btn volt" id="cErw">Mit Front erweitern</button>
-    <div class="hint">Zeichnet mit dem Front-Werkzeug weiter. Das Ergebnis wird eine <b>neue Änderung</b> mit gleichem Namen, gleicher Richtung und Gruppe.</div>
-    <button class="btn" id="cAlt">Änderung veralten</button>
-    <div class="hint">Danach wird sie nicht mehr kräftig rot bzw. blau gezeigt, sondern wie das übrige Gebiet. Rückgängig: im Log (linke Spalte) das Auge antippen.</div>
-    <div class="row"><button class="btn sm" id="cFront">Frontlinie hier bearbeiten</button><button class="btn sm" id="cZu">Schließen</button></div>`;
-  $("cNm").oninput = e=>{ const v = e.target.value.trim(); if(v) p.name = v; else delete p.name; impChange(true); };
-  $("cErw").onclick = ()=>{ frontMeta = {name:p.name||"", direktion:p.direktion||"", gruppe:p.gruppe||""}; frontMode = p.richtung === "ua" ? "zurueck" : "vor"; chgE = null; chgMarkieren(); setTool("front"); toast("Front-Werkzeug: an die Kante tippen und weiterzeichnen. Wird als neue Änderung gespeichert."); };
-  $("cAlt").onclick = ()=>{ p.alt = true; chgE = null; chgMarkieren(); impChange(); renderOpts(); toast("Änderung veraltet – sie passt sich jetzt dem übrigen Gebiet an"); };
-  $("cFront").onclick = ()=>{ const r = chgRing(chgE), c = r.reduce((a,q)=>[a[0]+q[0]/r.length, a[1]+q[1]/r.length], [0,0]); chgE = null; chgMarkieren();
+  const f = chgE, p = f.properties, d = K.importData(), dirs = [...new Set(K.changes(d).map(x=>x.properties.direktion).filter(Boolean))];
+  o.innerHTML = `<div class="eyebrow"><span>Änderung · ${K.changeArea(f).toFixed(1).replace(".",",")} km²</span></div>
+    <input class="f" id="cNm" maxlength="60" value="${esc(p.name||"")}" placeholder="Name, z. B. Vorstoß bei Myrnohrad" aria-label="Name">
+    <div class="sides" style="grid-template-columns:repeat(3,1fr)">${[["ru","RU-Gewinn"],["ua","UA-Gewinn"],["frei","Zurück"]].map(([k,v])=>`<button data-side="${k}" title="${RICHT_TXT[k]}" style="${p.richtung===k?`background:${CHG_FARBE[k]};color:#fff`:""}">${v}</button>`).join("")}</div>
+    <div class="grid2"><input class="f" id="cDt" type="date" aria-label="Datum" value="${esc(p.datum||"")}"><input class="f" id="cDir" list="cDirL" maxlength="40" placeholder="Richtung" aria-label="Richtung, z. B. Pokrowsk" value="${esc(p.direktion||"")}"></div>
+    <datalist id="cDirL">${dirs.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+    <div class="row"><button class="btn sm" id="cErw">Mit Front erweitern</button><button class="btn sm" id="cFront">Frontlinie bearbeiten</button></div>
+    <div class="row"><button class="btn sm" id="cAlt">${p.alt ? "Wieder hervorheben" : "Veralten"}</button><button class="btn sm danger" id="cDel">Markierung löschen</button></div>
+    <div id="cDelBox"></div>`;
+  const neu = (tippen)=>{ impChange(tippen); if(!tippen) renderOpts(); };
+  $("cNm").oninput = e=>{ const v = e.target.value.trim(); if(v) p.name = v; else delete p.name; delete p.nameAuto; neu(true); };   /* eigener Name: wird auf der Karte gezeigt */
+  o.querySelectorAll("[data-side]").forEach(b=>b.onclick = ()=>{ p.richtung = b.dataset.side; neu(); });
+  $("cDt").onchange = e=>{ if(e.target.value){ p.datum = e.target.value; neu(); } };
+  $("cDir").oninput = e=>{ const v = e.target.value.trim(); if(v) p.direktion = v; else delete p.direktion; neu(true); };
+  $("cErw").onclick = ()=>{ frontMeta = {name:p.name||"", direktion:p.direktion||""}; frontMode = p.richtung === "ua" ? "zurueck" : "vor"; chgE = null; chgMarkieren(); setTool("front"); toast("Front-Werkzeug: an die Kante tippen und weiterzeichnen. Wird als neue Änderung gespeichert."); };
+  $("cAlt").onclick = ()=>{ if(p.alt) delete p.alt; else p.alt = true; neu(); toast(p.alt ? "Veraltet: wird jetzt wie das übrige Gebiet gezeigt" : "Wieder hervorgehoben"); };
+  $("cFront").onclick = ()=>{ const r = chgRing(f), c = r.reduce((a,q)=>[a[0]+q[0]/r.length, a[1]+q[1]/r.length], [0,0]); chgE = null; chgMarkieren();
     if(!frontWaehlen({lngLat:{lng:c[0], lat:c[1]}})){ renderOpts(); toast("Keine Frontfläche gefunden"); } };
-  $("cZu").onclick = ()=>{ chgE = null; chgMarkieren(); renderOpts(); };
+  $("cDel").onclick = ()=>{
+    $("cDelBox").innerHTML = `<div class="confirm"><div>Markierung „${esc(p.name || RICHT_TXT[p.richtung] || "Änderung")}“ löschen? Die Frontlinie selbst bleibt, wie sie ist.</div><div class="row"><button class="btn sm" id="cNo">Abbrechen</button><button class="btn sm danger" id="cYes">Löschen</button></div></div>`;
+    $("cNo").onclick = ()=>$("cDelBox").innerHTML = "";
+    $("cYes").onclick = ()=>{ const i = d.features.indexOf(f); if(i >= 0) d.features.splice(i, 1); chgE = null; chgMarkieren(); impChange(); renderOpts(); toast("Markierung gelöscht"); }; };
 }
 /* Frontfläche zum Bearbeiten wählen: die kleinste Fläche unter dem Finger */
 function frontWaehlen(e){
@@ -1563,13 +1532,15 @@ function logRender(){
     `<details class="log-up${gr.entwurf ? " entwurf" : ""}" ${i < 2 ? "open" : ""}><summary>${updKopf(gr)}
         <button class="log-dl" data-dl="${i}" title="Kartenstand dieses Updates als MilX-Datei speichern" aria-label="Kartenstand speichern"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Speichern</button></summary>
       ${gr.fs.map(f=>{ const p = f.properties;
-        return `<div class="log-row${p.alt ? " alt" : ""}" style="--c:${FARBE_R[p.richtung] || FARBE_R.grau}"><button class="log-n" data-flieg="${esc(p.cid)}" title="Auf der Karte zeigen">${aendTitel(p)}${aendZeile(f)}</button>
+        return `<div class="log-row${p.alt ? " alt" : ""}" style="--c:${FARBE_R[p.richtung] || FARBE_R.grau}"><button class="log-n" data-flieg="${esc(p.cid)}" title="Zeigen und bearbeiten">${aendTitel(p)}${aendZeile(f)}</button>
           ${ic(p.alt ? "augeZu" : "auge", p.alt ? "Veraltet – wieder hervorheben" : "Hervorgehoben – veralten", `data-alt="${esc(p.cid)}"`)}</div>`; }).join("")}</details>`).join("")}</div>`;
   b.querySelectorAll("[data-dl]").forEach(x=>x.onclick = e=>{ e.preventDefault(); e.stopPropagation(); milxSpeichern(gruppen[+x.dataset.dl], x); });
   b.querySelectorAll("[data-alt]").forEach(x=>x.onclick = ()=>{ const f = nachCid.get(x.dataset.alt); if(!f) return;
     if(f.properties.alt) delete f.properties.alt; else f.properties.alt = true; impChange(); logRender(); });
   b.querySelectorAll("[data-flieg]").forEach(x=>x.onclick = ()=>{ const f = nachCid.get(x.dataset.flieg); if(!f) return;
-    const r = chgRing(f), bb = r.reduce((q, p)=>q.extend(p), new maplibregl.LngLatBounds(r[0], r[0])); map.fitBounds(bb, {padding:80, maxZoom:12, duration:800}); });
+    const r = chgRing(f), bb = r.reduce((q, p)=>q.extend(p), new maplibregl.LngLatBounds(r[0], r[0])); map.fitBounds(bb, {padding:80, maxZoom:12, duration:800});
+    /* gleich zum Bearbeiten öffnen (auch veraltete Änderungen, die man auf der Karte nicht mehr antippen kann) */
+    popsZu(); sel = null; vx = null; vxDraw(); highlight(); chgE = f; chgMarkieren(); menuAuf(); renderOpts(); renderList(); });
 }
 /* ================= Kartenstand als MilX-Datei (Format der Quelle, zum Einfügen in die andere Kartenseite) =================
    Eine ZIP mit „Layer.milxly“ wie die Originaldatei: Ebenen Ukraine Terr, Russian Terr, Base, Units, Units lower.

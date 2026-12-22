@@ -792,7 +792,6 @@ function applyFrontEdit(f, iA, iB, pts, meta){
     cid: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2,6)};
   if(meta.name) props.name = meta.name;
   if(meta.direktion) props.direktion = meta.direktion;
-  if(meta.gruppe) props.gruppe = meta.gruppe;
   const change = {type:"Feature", properties: props,
     geometry:{type:"Polygon", coordinates:[close(r.change)]}};
   importData.features.push(change);
@@ -811,7 +810,6 @@ const SEITE = {ru:"Russischer Gewinn", ua:"Ukrainischer Gewinn", grau:"Neue Grau
 function changes(d){ d = d || importData; return d && d.features ? d.features.filter(f=>f.properties && f.properties.art==="aenderung" && f.geometry) : []; }
 /* Gewinne: alle Änderungen außer zurückgenommenen Fronten (die bleiben nur als gestrichelte Linie und im Editor verwaltbar) */
 function gewinne(d){ return changes(d).filter(f=>f.properties.richtung !== "frei"); }
-function gruppen(d){ d = d || importData; if(!d) return []; d.meta = d.meta || {}; return d.meta.gruppen || (d.meta.gruppen = []); }
 /* ältere Änderungen ohne Kennung bekommen eine feste, aus dem Inhalt abgeleitete Kennung */
 function ensureCids(d){ let n = 0; changes(d).forEach(f=>{ if(f.properties.cid) return;
   const r = f.geometry.type==="Polygon" ? f.geometry.coordinates[0] : f.geometry.coordinates[0][0];
@@ -2182,6 +2180,6 @@ async function exportImage(map, o){
 function emptyData(){ return {version:1, aktualisiert:null, elemente:[]}; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-window.Karte = {impTeil, istNeu, changeCutoff, snapInsert, introRings, markerScale, SYM_GROESSE, BILDER, medienHTML, exportWeekVideo, exportGainVideo, weekChanges, videoMime, canVideo, setRefDate, standSummary, SEITE, changes, gewinne, gruppen, ensureCids, changeArea, changeBounds, STYLES, START, SIDES, UNITS, ECHELONS, sidcOf, symbolSVG, describe, lineKm, areaKm2, toFeatures,
+window.Karte = {impTeil, istNeu, changeCutoff, snapInsert, introRings, markerScale, SYM_GROESSE, BILDER, medienHTML, exportWeekVideo, exportGainVideo, weekChanges, videoMime, canVideo, setRefDate, standSummary, SEITE, changes, gewinne, ensureCids, changeArea, changeBounds, STYLES, START, SIDES, UNITS, ECHELONS, sidcOf, symbolSVG, describe, lineKm, areaKm2, toFeatures,
   addDataLayers, DATA_LAYERS, createMap, symbolMarker, emptyData, esc, applyTheme, exportImage, exportLayout, farbe, loadImport, replaceFront, nearestEdge, applyFrontEdit, undoFrontEdit, setImportData, refreshImport, importData: ()=>importData, importMeta: ()=>importData && importData.meta};
 })();
