@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="bild/plyus-16.png">
 <link rel="icon" type="image/png" sizes="64x64" href="bild/plyus-64.png">
 <link rel="apple-touch-icon" href="bild/plyus-180.png">
-<link rel="stylesheet" href="style.css?v=202612241427">
+<link rel="stylesheet" href="style.css?v=202612241434">
 <style>
 /* Blog in Weiß wie die Berichte auf der Startseite: Farben umgedreht */
 :root{--fg:#0a0a0a;--muted:#6b6b6b;--faint:#9a9a9a;--line:#e6e6e6;--line-2:#d4d4d4;--volt:#0a0a0a;--ink:#fff;color-scheme:light}
@@ -33,16 +33,21 @@ html,body{height:auto;overflow:auto;overflow-x:hidden;background:#fff;color:var(
 main{width:min(1100px,100%);margin:0 auto;padding:clamp(40px,8vw,90px) 16px 120px}
 .gross{font-family:var(--korn);font-size:clamp(54px,12vw,150px);line-height:.9;margin:0 0 clamp(30px,6vw,70px)}
 .eyebrow{display:block;margin-bottom:12px}
-.posts{display:grid;gap:clamp(34px,6vw,70px)}
-.post{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(16px,3vw,40px);align-items:center;color:inherit;text-decoration:none;padding:clamp(16px,2.4vw,28px);border:1px solid rgba(0,0,0,.08);border-radius:calc(22px * var(--ecke,1))!important;corner-shape:squircle;background:#fff;box-shadow:0 22px 44px -28px rgba(0,0,0,.35),0 2px 6px -3px rgba(0,0,0,.12);transition:border-color .35s,transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
-.post:hover{border-color:rgba(0,0,0,.2);transform:translateY(-3px);box-shadow:0 30px 54px -28px rgba(0,0,0,.4),0 2px 6px -3px rgba(0,0,0,.12)}
-.post .b{border-radius:calc(14px * var(--ecke,1))!important;corner-shape:squircle}
-.posts{gap:clamp(16px,2.4vw,26px)!important}
-.post.ohne{grid-template-columns:1fr}
-.post .b{aspect-ratio:16/10;background:#eee center/cover no-repeat}
-.post h2{font-family:var(--korn);font-size:clamp(26px,4.2vw,52px);line-height:1;margin:0 0 14px}
-.post p{margin:0;color:#4a4a4a;font-size:16px;max-width:34em}
-.post:hover h2{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+/* Beitragsliste: dieselben Karten wie „Berichte“ auf der Startseite, nur untereinander statt im Kreis */
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:clamp(56px,7vw,84px) clamp(62px,6vw,80px);padding:0 26px}
+.be-karte{display:flex;flex-direction:column;color:#0a0a0a;text-decoration:none;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.be-karte:hover{transform:translateY(-4px)}
+.be-bildr{position:relative;aspect-ratio:1;z-index:1}
+.be-bildr::after{content:"";position:absolute;inset:0 0 -24px;border:1.5px solid rgba(255,255,255,.95);border-bottom:0;border-radius:calc(22px * var(--ecke,1)) calc(22px * var(--ecke,1)) 0 0!important;corner-shape:squircle;pointer-events:none;z-index:2}
+.be-bild{position:absolute;inset:-26px;overflow:hidden;display:grid;place-items:center;border-radius:calc(46px * var(--ecke,1))!important;corner-shape:squircle}
+.be-bild > i{position:absolute;inset:0;background:#1a1a1a center/cover no-repeat}
+.be-bild.leer{background:radial-gradient(circle at 50% 40%,#2a2a2a,#0d0d0d)}
+.be-bild.leer img{width:34%;opacity:.5}
+.be-txt{position:relative;z-index:3;margin-top:-24px;padding:16px 16px 18px;background:#fff;border-radius:calc(22px * var(--ecke,1))!important;corner-shape:squircle;box-shadow:0 -6px 18px -10px rgba(0,0,0,.18),0 18px 34px -16px rgba(0,0,0,.3);transition:box-shadow .35s}
+.be-karte:hover .be-txt{box-shadow:0 -6px 18px -10px rgba(0,0,0,.2),0 28px 46px -18px rgba(0,0,0,.4)}
+.be-txt .eyebrow{font-size:10px;margin-bottom:6px}
+.be-txt h3{margin:0 0 6px;font-family:var(--display);font-weight:700;font-size:clamp(15px,1.3vw,17px);line-height:1.08;text-transform:uppercase;overflow-wrap:anywhere}
+.be-txt p{margin:0;color:#222;font-size:13px;line-height:1.45;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .leer{color:var(--muted);font-size:17px}
 article{width:min(760px,100%);margin:0 auto}
 article h1{font-family:var(--korn);font-size:clamp(36px,7vw,84px);line-height:.96;margin:0 0 clamp(26px,5vw,50px)}
@@ -76,7 +81,6 @@ article.b-blatt{position:relative;z-index:1;width:auto;margin:calc(-1 * clamp(12
 @media (max-width:600px){.b-logo svg{display:none}.b-held{height:62vh}article.b-blatt{margin-top:-90px}}
 .zur{display:inline-block;margin-bottom:34px;color:var(--muted);text-decoration:none;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
 .zur:hover{color:var(--fg)}
-@media (max-width:640px){.post{grid-template-columns:1fr}}
 .wellen{position:relative;margin:calc(-1*clamp(40px,8vw,90px) - 64px) calc(50% - 50vw) clamp(60px,8vw,110px);height:clamp(380px,66vh,660px);overflow:hidden;display:grid;place-items:center;-webkit-mask:linear-gradient(transparent,#000 12%,#000 84%,transparent);mask:linear-gradient(transparent,#000 12%,#000 84%,transparent)}   /* Wellen aus Zeichen, laufen oben und unten weich aus */
 .wellen canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 .wellen .ttl{position:relative;z-index:2;text-align:center;pointer-events:none}
@@ -132,10 +136,8 @@ article p a,article h2 a{color:#0a0a0a;text-decoration:underline;text-decoration
 article p a:hover{color:#ff3b55}
 article figure.cover{margin:0 calc(50% - min(50vw,470px)) clamp(26px,5vw,50px)}
 article figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corner-shape:squircle;aspect-ratio:16/9;object-fit:cover}
-.post p.flimmer{overflow-wrap:normal}
-.flimmer .fz{display:inline-block;text-align:center;overflow:hidden;vertical-align:bottom;white-space:pre}
 </style>
-<script src="lang.js?v=202612241427" defer></script>
+<script src="lang.js?v=202612241434" defer></script>
 </head>
 <body>
 <script>(function(){ try{ const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; if(c <= 4 || m <= 4 || matchMedia("(hover:none),(pointer:coarse)").matches) document.documentElement.classList.add("lite"); }catch(e){} })();</script>
@@ -172,10 +174,9 @@ const youtube = u => { const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/
 const hole = async p => { const r = await fetch(p, {cache:"no-cache"}); if(!r.ok) throw 0; return r.json(); };
 
 
-/* ASCII-Feld oben in der Blog-Übersicht: fließende Wolke aus Tastaturzeichen, reagiert auf Maus/Finger */
 /* Kopf der Blogseite: Zeichenfeld wie im früheren Drohnen-Spiel, aber ohne Drohnen und nur schwarz.
-   Über einem ganz leichten, fließenden Grund gehen immer wieder Druckwellen auf und laufen als Ringe aus Zeichen nach außen;
-   ein Klick oder Tipp löst selbst eine aus. In der Mitte bleibt es hell für „Blog“. Höchstens 30 Bilder pro Sekunde, nur sichtbar. */
+   Aus „Blog“ heraus laufen in ruhigem Takt Druckwellen als Ringe aus Zeichen nach außen und links und rechts aus dem Bild;
+   darunter liegt nur ein feines Punkteraster. Ein Klick oder Tipp löst selbst eine Welle aus. In der Mitte bleibt es hell für „Blog“. Höchstens 30 Bilder pro Sekunde, nur sichtbar. */
 let wellenStop = null;
 function wellenStart(){
   if(wellenStop){ wellenStop(); wellenStop = null; }
@@ -185,7 +186,7 @@ function wellenStart(){
   let W, H, dpr, cw, ch, cols, rows, atlas, aw, ah, raf = 0, sicht = true, letzt = 0, start = performance.now();
   function groesse(){
     dpr = Math.min(devicePixelRatio || 1, 2); W = box.clientWidth; H = box.clientHeight;
-    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); mx = W/2; my = H*0.54; weit = Math.hypot(W/2, H/2);
     ch = W < 640 ? 11 : 15; cw = ch*0.72; cols = Math.ceil(W/cw); rows = Math.ceil(H/ch);
     aw = Math.ceil(cw*dpr); ah = Math.ceil(ch*dpr);                                   // alle Zeichen einmal vorzeichnen, dann nur noch kopieren
     atlas = document.createElement("canvas"); atlas.width = aw*RAMPE.length; atlas.height = ah;
@@ -193,23 +194,21 @@ function wellenStart(){
     a.font = `${Math.round(ch*0.78*dpr)}px "Plyus Sans", Arial, sans-serif`;
     for(let k = 0; k < RAMPE.length; k++) a.fillText(RAMPE[k], aw*k + aw/2, ah/2);
   }
-  /* leichter Grund: sanft fließendes Muster, nur angedeutet */
-  function feld(x, y, t){
-    const u = x*0.055, v = y*0.09;
-    const f = Math.sin(u + Math.sin(v*0.9 + t*0.8)*2.2 + t*0.6) + Math.sin(v*1.3 - t*0.7 + Math.sin(u*0.7 - t*0.5)*2.0) + 0.6*Math.sin((u + v)*0.8 + t*0.45 + Math.sin(u*0.35 + t*0.3)*2.6);
-    return f/2.6*0.5 + 0.5;
-  }
-  /* Druckwellen: ein heller Ring mit nachlaufenden kleinen Wellen, der sich ausbreitet und verblasst */
-  const ringe = []; let naechster = 0.3;
+  /* Grund: feines Punkteraster, das kaum merklich atmet */
+  const grund = (x, y, t)=>0.085 + 0.07*Math.pow(0.5 + 0.5*Math.sin(x*0.011 + Math.sin(y*0.017 + t*0.5)*1.6 - t*0.7), 3);
+  /* Druckwellen: starten in der Mitte hinter „Blog“, ein klarer Ring mit einem leisen Nachläufer, laufen bis über den Rand */
+  const ringe = []; let naechster = 0.2, mx = 0, my = 0, weit = 1;
   function ringeBewegen(t){
-    if(t > naechster){ ringe.push({x: W*(.08 + Math.random()*.84), y: H*(.12 + Math.random()*.76), t0: t, st: .75 + Math.random()*.45}); naechster = t + 1.1 + Math.random()*1.5; }
-    while(ringe.length && t - ringe[0].t0 > 4.5) ringe.shift();
+    if(t > naechster){ ringe.push({x: mx, y: my, t0: t, st: 1}); naechster = t + 1.6 + Math.random()*0.5; }
+    while(ringe.length && (t - ringe[0].t0)*tempo() > weit + 120) ringe.shift();
   }
+  const tempo = ()=>Math.max(W, 600)*0.16;
   function ringWert(px, py, t){
     let w = 0;
     for(const r of ringe){
-      const a = t - r.t0, rad = a*Math.max(W, 600)*0.16, d = Math.hypot(px - r.x, py - r.y), x = (d - rad)/44, aus = Math.max(0, 1 - a/4.5);
-      if(x > -4 && x < 3) w += Math.exp(-x*x)*r.st*aus + (x < 0 ? Math.exp(-x*x*0.3)*0.16*aus*Math.sin(d*0.09 - a*9) : 0);
+      const rad = (t - r.t0)*tempo(), d = Math.hypot(px - r.x, py - r.y) - rad; if(d < -110 || d > 70) continue;
+      const aus = r.st*(1 - 0.45*Math.min(1, rad/weit)), x = d/26, y = (d + 62)/22;
+      w += (Math.exp(-x*x) + 0.4*Math.exp(-y*y))*aus;
     }
     return w;
   }
@@ -222,9 +221,8 @@ function wellenStart(){
       for(let i = 0; i < cols; i++){
         const nx = (i + .5)/cols;
         if(hash(i, j) > ein) continue;                                                   // beim Laden tauchen die Zeichen nach und nach auf
-        let b = Math.pow(feld(i*cw/10.8, j*ch/9.4, t), 2.4)*0.42 + ringWert(i*cw, j*ch, t);
-        b *= Math.min(1, nx*7, (1 - nx)*7);                                              // weich zu den Seiten
-        b *= 1 - 0.88*Math.exp(-Math.pow((nx - .5)/.2, 2) - Math.pow((ny - .54)/.17, 2));  // Platz für „Blog“
+        let b = grund(i*cw, j*ch, t) + ringWert(i*cw, j*ch, t);
+        b *= 1 - 0.9*Math.exp(-Math.pow((nx - .5)/.21, 2) - Math.pow((ny - .52)/.2, 2));  // Platz für „Blog“
         const k = Math.min(RAMPE.length - 1, Math.floor(b*RAMPE.length)); if(k <= 0) continue;
         cx.globalAlpha = 0.22 + Math.min(1, b)*0.78;
         cx.drawImage(atlas, k*aw, 0, aw, ah, Math.round(i*cw*dpr), Math.round(j*ch*dpr), aw, ah);
@@ -250,38 +248,14 @@ function fmt(t){
   return h.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, txt, url)=>'<a href="' + url + '" target="_blank" rel="noopener">' + txt + '</a>');
 }
 function ohneMarkup(t){ return String(t).replace(/\{\/?(rot|blau|grau|gelb|b|i|u)\}/g, "").replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1"); }
-/* Vorschautext hört nicht hart auf: zum Ende hin flimmern die Buchstaben immer stärker, am Schluss nur noch Zeichensalat */
-let flimmerIv = 0;
-function flimmern(){
-  clearInterval(flimmerIv);
-  /* jedes flimmernde Zeichen hat eine feste Breite – dadurch springt nichts und keine Zeile bricht neu um */
-  const ZS = "ABCDEFGHKLMNOPRSTUVXYZ0123456789#%&$@*+=<>?/", zuf = ()=>ZS[Math.floor(Math.random()*ZS.length)];
-  const spans = [];
-  document.querySelectorAll(".flimmer").forEach(p=>{
-    const t = (p.dataset.t || "").trim(), L = Math.min(70, Math.max(12, Math.floor(t.length*0.45)));
-    const cut = Math.max(0, t.lastIndexOf(" ", t.length - L) + 1); p.textContent = t.slice(0, cut); const ende = t.slice(cut) + "\u0000".repeat(14); let wort = null;
-    const mess = document.createElement("span"); mess.style.cssText = "position:absolute;visibility:hidden;white-space:pre"; p.appendChild(mess);
-    const zeichen = [...ende].map(ch=>{
-      if(ch === " "){ p.appendChild(document.createTextNode(" ")); wort = null; return null; }
-      if(!wort){ wort = document.createElement("span"); wort.style.whiteSpace = "nowrap"; p.appendChild(wort); }      /* Wörter nie mitten drin umbrechen */
-      const sp = document.createElement("span"); sp.className = "fz"; sp.dataset.o = ch === "\u0000" ? "" : ch; wort.appendChild(sp); return sp;
-    }).filter(Boolean);
-    const n = zeichen.length;
-    zeichen.forEach((sp, k)=>{ const f = k/(n - 1); mess.textContent = sp.dataset.o || "M"; sp.style.width = Math.max(mess.getBoundingClientRect().width, 6).toFixed(1) + "px";
-      sp.dataset.f = f; sp.textContent = sp.dataset.o || zuf(); sp.style.opacity = (1 - f*0.8).toFixed(2); spans.push(sp); });
-    mess.remove();
-  });
-  if(!spans.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  flimmerIv = setInterval(()=>{ if(document.hidden) return; for(const sp of spans){ const f = +sp.dataset.f, o = sp.dataset.o; sp.textContent = (!o || Math.random() < f*f*0.95) ? zuf() : o; } }, 110);
-}
 async function liste(){
   document.title = "Blog · Plyus";
   try{
     const d = await hole("blog/index.json"), L = d.beitraege || [];
     main.innerHTML = '<div class="wellen" id="wellen"><canvas></canvas><div class="ttl"><span class="eyebrow">Berichte</span>' + BLOG_SZUG + '</div></div>' + (L.length ? '<div class="posts">' + L.map(b=>{ const bild = sicher(b.cover || b.bild);
-      return '<a class="post' + (bild ? "" : " ohne") + '" href="#' + encodeURIComponent(b.id) + '">' + (bild ? '<div class="b" style="background-image:url(&quot;' + esc(bild) + '&quot;)"></div>' : "") + '<div><span class="eyebrow">' + esc(datum(b.datum)) + '</span><h2>' + esc(b.titel) + '</h2><p class="flimmer" data-t="' + esc(ohneMarkup(b.kurz || "")) + '"></p></div></a>'; }).join("") + '</div>' : '<p class="leer">Noch keine Beiträge.</p>');
+      return '<a class="be-karte" href="#' + encodeURIComponent(b.id) + '"><div class="be-bildr">' + (bild ? '<div class="be-bild"><i style="background-image:url(&quot;' + esc(bild) + '&quot;)"></i></div>' : '<div class="be-bild leer"><img src="bild/logo.svg?v=3" alt=""></div>') + '</div><div class="be-txt"><span class="eyebrow">' + esc(datum(b.datum)) + '</span><h3>' + esc(b.titel) + '</h3><p>' + esc(ohneMarkup(b.kurz || "")) + '</p></div></a>'; }).join("") + '</div>' : '<p class="leer">Noch keine Beiträge.</p>');
   }catch(e){ main.innerHTML = '<div class="wellen" id="wellen"><canvas></canvas><div class="ttl">' + BLOG_SZUG + '</div></div><p class="leer">Die Beiträge konnten nicht geladen werden.</p>'; }
-  wellenStart(); flimmern();
+  wellenStart();
 }
 async function beitrag(id){
   if(!/^[\w-]+$/.test(id)) return liste();
@@ -313,7 +287,7 @@ function farbenAusBild(im){
     s.style.setProperty("--c1", mittel(0, 8, 6, 16)); s.style.setProperty("--c3", mittel(8, 16, 4, 16)); s.style.setProperty("--c2", mittel(16, 24, 6, 16));
   }catch(e){}
 }
-function route(){ document.body.classList.remove("artikel"); clearInterval(flimmerIv); if(wellenStop){ wellenStop(); wellenStop = null; } const id = decodeURIComponent(location.hash.slice(1)); id ? beitrag(id) : liste(); }
+function route(){ document.body.classList.remove("artikel"); if(wellenStop){ wellenStop(); wellenStop = null; } const id = decodeURIComponent(location.hash.slice(1)); id ? beitrag(id) : liste(); }
 addEventListener("hashchange", route); route();
 /* Menü */
 (function(){ const m = document.getElementById("menu"), bt = document.getElementById("burger");
@@ -325,6 +299,6 @@ addEventListener("hashchange", route); route();
 })();
 
 </script>
-<script src="zaehler.js?v=202612241427" defer></script>
+<script src="zaehler.js?v=202612241434" defer></script>
 </body>
 </html>
