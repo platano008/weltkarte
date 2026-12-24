@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612241759">
+<link rel="stylesheet" href="style.css?v=202612241808">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -275,9 +275,6 @@ a.gate:hover{border:0}
 @keyframes hoch{from{transform:rotateX(-90deg) scaleY(0)}}
 .mast .st{transform-style:preserve-3d}
 .mast b{position:absolute;left:50%;bottom:100%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(var(--kipp,48deg))}
-.mast i{position:absolute;left:0;bottom:0;width:22px;height:15px;margin-left:-11px;border:1.5px solid #000;background:#cfcfcf}
-.mast.ua i{background:linear-gradient(to top right,transparent 46%,#000 47%,#000 53%,transparent 54%),linear-gradient(to top left,transparent 46%,#000 47%,#000 53%,transparent 54%),#8fd0ff}
-.mast.ru i{width:17px;height:17px;margin-left:-8.5px;transform:rotate(45deg);transform-origin:50% 50%;bottom:3px;background:linear-gradient(#000,#000) 50% 50%/100% 1.5px no-repeat,linear-gradient(#000,#000) 50% 50%/1.5px 100% no-repeat,#ff8f9a}
 /* schwebendes Schild */
 .schild{width:0;height:0;transform:translateZ(205px) rotateZ(5deg) rotateX(-90deg);animation:fadeIn .8s 5.6s both}
 .schild span,.schild small{position:absolute;left:14px;white-space:nowrap;font-family:var(--mono);color:#fff}
@@ -583,7 +580,7 @@ html.lite .gx-funken,html.lite .gx-feuer{display:none}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612241759" defer></script>
+<script src="lang.js?v=202612241808" defer></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1238,6 +1235,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612241759" defer></script>
+<script src="zaehler.js?v=202612241808" defer></script>
 </body>
 </html>
