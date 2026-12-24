@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612241442">
+<link rel="stylesheet" href="style.css?v=202612241445">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -410,6 +410,7 @@ a.gate.breit:hover .gt-sub::after{transform:translateX(5px)}
 .grahmen,.gate.breit .gt{inset:12% 3%}}
 .menu:not([hidden]){display:flex;flex-direction:column}
 .menu-logo{padding:clamp(22px,4.5vh,56px) 16px calc(30px + env(safe-area-inset-bottom))!important}
+.menu-logo{flex:1 0 auto}.menu-heim{margin:auto 0}   /* Schriftzug mittig im freien Platz, die drei Links ganz unten */
 /* Menü als Boxen nebeneinander, jede mit Symbol */
 .menu nav{width:min(1200px,100%);margin:0 auto;padding:max(86px,12vh) max(16px,env(safe-area-inset-left)) 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .menu nav > *{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-height:clamp(118px,15vh,150px);padding:18px 20px;border:1px solid rgba(255,255,255,.28);border-radius:calc(22px * var(--ecke,1))!important;corner-shape:squircle;color:var(--fg);text-decoration:none;transition:border-color .25s,background .25s,transform .25s;animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
@@ -521,8 +522,7 @@ html.lite .szug{filter:none}
   mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent) intersect,linear-gradient(180deg,transparent,#000 18px,#000 calc(100% - 34px),transparent)}
 .be-karte h3{margin-left:16px!important;margin-right:16px!important}
 .be-karte p{margin:0 16px!important;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.be-bild.leer{background:radial-gradient(circle at 50% 40%,#2a2a2a,#0d0d0d)}
-.be-bild.leer img{width:34%;opacity:.5}
+.be-karte.ohne::before{content:"";aspect-ratio:1;margin-bottom:-24px}   /* ohne Bild: kein Bild, Text auf gleicher Höhe wie bei den anderen */
 .be-karte h3{margin:16px 4px 6px;font-family:var(--display);font-weight:700;font-size:clamp(15px,1.3vw,17px);line-height:1.08;text-transform:uppercase}
 .be-karte p{margin:0 4px;color:#222;font-size:13px;line-height:1.45}
 /* kleinere Karten, erste mittig, Punkte darunter, Pfeil am Titel */
@@ -547,7 +547,6 @@ html.lite .szug{filter:none}
 /* weiches Ausblenden: außen waagrecht, innen senkrecht (zwei Ebenen statt Masken-Verknüpfung) */
 .be-bild{background:none!important;-webkit-mask:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)!important;mask:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)!important}
 .be-bild > i{position:absolute;inset:0;background:#1a1a1a center/cover no-repeat;-webkit-mask:linear-gradient(180deg,transparent,#000 34px,#000 calc(100% - 40px),transparent);mask:linear-gradient(180deg,transparent,#000 34px,#000 calc(100% - 40px),transparent)}
-.be-bild.leer{background:radial-gradient(circle at 50% 40%,#2a2a2a,#0d0d0d)!important}
 .be-karte{top:60px!important}
 /* Rahmen läuft gerade in die Textbox, Bild blendet stärker aus */
 .be-bildr::after{inset:0 0 -24px 0!important;border-bottom:0!important;border-radius:calc(22px * var(--ecke,1)) calc(22px * var(--ecke,1)) 0 0!important;corner-shape:squircle}
@@ -583,7 +582,7 @@ html.lite .szug{filter:none}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612241442" defer></script>
+<script src="lang.js?v=202612241445" defer></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -1156,7 +1155,7 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
     /* Karussell im Kreis: mittlere Karte groß, links ältere, rechts neuere Berichte; endlos */
     box.className = "be-kreis";
     const karteHTML = b=>{ const bild = sicher(b.cover || b.bild);
-      return `<a class="be-karte" href="blog.html#${encodeURIComponent(b.id)}" draggable="false"><div class="be-bildr">${bild ? `<div class="be-bild"><i style="background-image:url('${esc2(bild)}')"></i></div>` : '<div class="be-bild leer"><img src="bild/logo.svg?v=3" alt=""></div>'}</div><div class="be-txt"><h3>${esc2(b.titel)}</h3><p>${esc2(String(b.kurz || "").replace(/\{\/?(rot|blau|grau|gelb|b|i|u)\}/g, "").replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1"))}</p></div></a>`; };
+      return `<a class="be-karte${bild ? "" : " ohne"}" href="blog.html#${encodeURIComponent(b.id)}" draggable="false">${bild ? `<div class="be-bildr"><div class="be-bild"><i style="background-image:url('${esc2(bild)}')"></i></div></div>` : ""}<div class="be-txt"><h3>${esc2(b.titel)}</h3><p>${esc2(String(b.kurz || "").replace(/\{\/?(rot|blau|grau|gelb|b|i|u)\}/g, "").replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1"))}</p></div></a>`; };
     const n = L.length, wdh = Math.max(1, Math.ceil(5/n)), M = n*wdh;            // wenige Berichte: so oft wiederholen, dass der Kreis voll ist
     box.innerHTML = '<div class="be-spur">' + Array.from({length:M}, (_, k)=>karteHTML(L[k % n])).join("") + '</div>';
     const karten = [...box.querySelectorAll(".be-karte")];
@@ -1201,6 +1200,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612241442" defer></script>
+<script src="zaehler.js?v=202612241445" defer></script>
 </body>
 </html>

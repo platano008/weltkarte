@@ -29,6 +29,7 @@ html,body{height:auto;overflow:auto;overflow-x:hidden;background:#000}
 .menu-logo .szug-k{height:clamp(22px,3vw,32px);width:auto}
 .menu:not([hidden]){display:flex;flex-direction:column}
 .menu-logo{padding:clamp(22px,4.5vh,56px) 16px calc(30px + env(safe-area-inset-bottom))!important}
+.menu-logo{flex:1 0 auto}.menu-heim{margin:auto 0}   /* Schriftzug mittig im freien Platz, die drei Links ganz unten */
 /* Menü als Boxen nebeneinander, jede mit Symbol */
 .menu nav{width:min(1200px,100%);margin:0 auto;padding:max(86px,12vh) max(16px,env(safe-area-inset-left)) 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .menu nav > *{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-height:clamp(118px,15vh,150px);padding:18px 20px;border:1px solid rgba(255,255,255,.28);border-radius:calc(22px * var(--ecke,1))!important;corner-shape:squircle;color:var(--fg);text-decoration:none;transition:border-color .25s,background .25s,transform .25s;animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
