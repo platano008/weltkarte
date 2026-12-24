@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="bild/plyus-16.png">
 <link rel="icon" type="image/png" sizes="64x64" href="bild/plyus-64.png">
 <link rel="apple-touch-icon" href="bild/plyus-180.png">
-<link rel="stylesheet" href="style.css?v=202612241434">
+<link rel="stylesheet" href="style.css?v=202612241438">
 <style>
 /* Blog in Weiß wie die Berichte auf der Startseite: Farben umgedreht */
 :root{--fg:#0a0a0a;--muted:#6b6b6b;--faint:#9a9a9a;--line:#e6e6e6;--line-2:#d4d4d4;--volt:#0a0a0a;--ink:#fff;color-scheme:light}
@@ -84,7 +84,6 @@ article.b-blatt{position:relative;z-index:1;width:auto;margin:calc(-1 * clamp(12
 .wellen{position:relative;margin:calc(-1*clamp(40px,8vw,90px) - 64px) calc(50% - 50vw) clamp(60px,8vw,110px);height:clamp(380px,66vh,660px);overflow:hidden;display:grid;place-items:center;-webkit-mask:linear-gradient(transparent,#000 12%,#000 84%,transparent);mask:linear-gradient(transparent,#000 12%,#000 84%,transparent)}   /* Wellen aus Zeichen, laufen oben und unten weich aus */
 .wellen canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 .wellen .ttl{position:relative;z-index:2;text-align:center;pointer-events:none}
-.wellen .ttl .eyebrow{margin-bottom:6px}
 .wellen .gross{margin:0;font-size:clamp(76px,17vw,220px);line-height:.86}
 .blog-szug{display:block;height:.62em;width:auto;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 24px rgba(255,255,255,.9))}
 .kopf{position:relative;z-index:5}
@@ -137,7 +136,7 @@ article p a:hover{color:#ff3b55}
 article figure.cover{margin:0 calc(50% - min(50vw,470px)) clamp(26px,5vw,50px)}
 article figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corner-shape:squircle;aspect-ratio:16/9;object-fit:cover}
 </style>
-<script src="lang.js?v=202612241434" defer></script>
+<script src="lang.js?v=202612241438" defer></script>
 </head>
 <body>
 <script>(function(){ try{ const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; if(c <= 4 || m <= 4 || matchMedia("(hover:none),(pointer:coarse)").matches) document.documentElement.classList.add("lite"); }catch(e){} })();</script>
@@ -175,7 +174,7 @@ const hole = async p => { const r = await fetch(p, {cache:"no-cache"}); if(!r.ok
 
 
 /* Kopf der Blogseite: Zeichenfeld wie im früheren Drohnen-Spiel, aber ohne Drohnen und nur schwarz.
-   Aus „Blog“ heraus laufen in ruhigem Takt Druckwellen als Ringe aus Zeichen nach außen und links und rechts aus dem Bild;
+   Aus „Blog“ und von anderen Stellen laufen in ruhigem Takt Druckwellen als Ringe aus Zeichen nach außen und links und rechts aus dem Bild;
    darunter liegt nur ein feines Punkteraster. Ein Klick oder Tipp löst selbst eine Welle aus. In der Mitte bleibt es hell für „Blog“. Höchstens 30 Bilder pro Sekunde, nur sichtbar. */
 let wellenStop = null;
 function wellenStart(){
@@ -196,10 +195,14 @@ function wellenStart(){
   }
   /* Grund: feines Punkteraster, das kaum merklich atmet */
   const grund = (x, y, t)=>0.085 + 0.07*Math.pow(0.5 + 0.5*Math.sin(x*0.011 + Math.sin(y*0.017 + t*0.5)*1.6 - t*0.7), 3);
-  /* Druckwellen: starten in der Mitte hinter „Blog“, ein klarer Ring mit einem leisen Nachläufer, laufen bis über den Rand */
+  /* Druckwellen: starten hinter „Blog“ oder irgendwo im Bild, ein klarer Ring mit einem leisen Nachläufer, laufen bis über den Rand */
   const ringe = []; let naechster = 0.2, mx = 0, my = 0, weit = 1;
   function ringeBewegen(t){
-    if(t > naechster){ ringe.push({x: mx, y: my, t0: t, st: 1}); naechster = t + 1.6 + Math.random()*0.5; }
+    if(t > naechster){                                                                   // abwechselnd aus „Blog“ und von irgendwo im Bild, auch knapp außerhalb
+      const mitte = ringe.length % 2 === 0 && Math.random() < .6;
+      ringe.push(mitte ? {x: mx, y: my, t0: t, st: 1} : {x: W*(-.05 + Math.random()*1.1), y: H*(.1 + Math.random()*.8), t0: t, st: .85});
+      naechster = t + 1.1 + Math.random()*0.6;
+    }
     while(ringe.length && (t - ringe[0].t0)*tempo() > weit + 120) ringe.shift();
   }
   const tempo = ()=>Math.max(W, 600)*0.16;
@@ -207,7 +210,7 @@ function wellenStart(){
     let w = 0;
     for(const r of ringe){
       const rad = (t - r.t0)*tempo(), d = Math.hypot(px - r.x, py - r.y) - rad; if(d < -110 || d > 70) continue;
-      const aus = r.st*(1 - 0.45*Math.min(1, rad/weit)), x = d/26, y = (d + 62)/22;
+      const aus = r.st*Math.min(1, rad/90)*(1 - 0.45*Math.min(1, rad/weit)), x = d/26, y = (d + 62)/22;   // wächst weich aus einem Punkt
       w += (Math.exp(-x*x) + 0.4*Math.exp(-y*y))*aus;
     }
     return w;
@@ -252,7 +255,7 @@ async function liste(){
   document.title = "Blog · Plyus";
   try{
     const d = await hole("blog/index.json"), L = d.beitraege || [];
-    main.innerHTML = '<div class="wellen" id="wellen"><canvas></canvas><div class="ttl"><span class="eyebrow">Berichte</span>' + BLOG_SZUG + '</div></div>' + (L.length ? '<div class="posts">' + L.map(b=>{ const bild = sicher(b.cover || b.bild);
+    main.innerHTML = '<div class="wellen" id="wellen"><canvas></canvas><div class="ttl">' + BLOG_SZUG + '</div></div>' + (L.length ? '<div class="posts">' + L.map(b=>{ const bild = sicher(b.cover || b.bild);
       return '<a class="be-karte" href="#' + encodeURIComponent(b.id) + '"><div class="be-bildr">' + (bild ? '<div class="be-bild"><i style="background-image:url(&quot;' + esc(bild) + '&quot;)"></i></div>' : '<div class="be-bild leer"><img src="bild/logo.svg?v=3" alt=""></div>') + '</div><div class="be-txt"><span class="eyebrow">' + esc(datum(b.datum)) + '</span><h3>' + esc(b.titel) + '</h3><p>' + esc(ohneMarkup(b.kurz || "")) + '</p></div></a>'; }).join("") + '</div>' : '<p class="leer">Noch keine Beiträge.</p>');
   }catch(e){ main.innerHTML = '<div class="wellen" id="wellen"><canvas></canvas><div class="ttl">' + BLOG_SZUG + '</div></div><p class="leer">Die Beiträge konnten nicht geladen werden.</p>'; }
   wellenStart();
@@ -299,6 +302,6 @@ addEventListener("hashchange", route); route();
 })();
 
 </script>
-<script src="zaehler.js?v=202612241434" defer></script>
+<script src="zaehler.js?v=202612241438" defer></script>
 </body>
 </html>
