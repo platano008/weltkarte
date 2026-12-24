@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612241451">
+<link rel="stylesheet" href="style.css?v=202612241720">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -582,7 +582,7 @@ html.lite .szug{filter:none}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612241451" defer></script>
+<script src="lang.js?v=202612241720" defer></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -778,11 +778,11 @@ function drawViz(imp, recent){
         ? '<svg width="26" height="26" viewBox="-2 -2 32 32"><path d="M14 0L28 14L14 28L0 14Z" fill="#ff8080" stroke="#000" stroke-width="2"/><path d="M7 7L21 21M21 7L7 21" stroke="#000" stroke-width="1.8"/></svg>'
         : k === "ua" ? '<svg width="30" height="21" viewBox="-1.5 -1.5 33 23"><rect x="0" y="0" width="30" height="20" fill="#80e0ff" stroke="#000" stroke-width="2"/><path d="M0 0L30 20M30 0L0 20" stroke="#000" stroke-width="1.8"/></svg>'
         : '<svg width="22" height="22" viewBox="-2 -2 26 26"><rect width="22" height="22" fill="#ffff80" stroke="#000" stroke-width="2"/></svg>';
-      $("koepfe").appendChild(n); setTimeout(()=>n.classList.add("an"), ab*1000); }
+      $("koepfe").appendChild(n); setTimeout(()=>{ n.classList.add("an"); if(window.kopfStart) kopfStart(); }, ab*1000); }
     /* Kamera: Die Drehung um die Front läuft vom ersten Bild an gleichmässig. Kippen und Heranfahren kommen weich dazu,
        danach senkt und hebt sich die Kamera langsam. So gibt es zwischen Anflug und Kreisen keinen Ruck. */
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches && "animate" in Element.prototype){
-      const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5, A = [], TH = -15, AN = 5000, AUS = 26000, WINKEL = 110;
+      const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5, A = [], TH = -15, AN = 4000, AUS = 26000, WINKEL = 110;
       const k = (rx, sc, rz = 0)=>({transform:`rotateX(${rx}deg) scale(${sc}) rotateZ(${rz}deg)`});
       /* Anflug: aus großer Höhe senkrecht von oben, mit einer halben Drehung im Sturzflug tief über die Front, dann fängt sich die Kamera */
       /* Sturzflug wie im Gewinn-Video: aus großer Höhe senkrecht von oben, die Höhe nimmt gleichmäßig (logarithmisch) ab,
@@ -793,16 +793,35 @@ function drawViz(imp, recent){
       for(let i = 0; i <= 40; i++){ const x = i/40, h = glatt(sturz(x)), kipp = glatt(Math.min(1, Math.max(0, (x - 0.38)/0.62)));
         bahn.push({...k(54*kipp, Math.exp(z0 + (z1 - z0)*h), -150*(1 - glatt(x))), offset:x}); }
       A.push($("orbit").animate(bahn, {duration:AN, fill:"both"}));
-      /* nach dem Sturzflug dreht die Bühne nach rechts weiter und läuft dann sanft aus: danach steht alles still und kostet keine Rechenzeit mehr */
-      const aus = {duration:AN + AUS, fill:"forwards", easing:"cubic-bezier(.3,.55,.35,1)"};
-      A.push($("dreh").animate([{transform:`rotateZ(${TH}deg)`}, {transform:`rotateZ(${TH + WINKEL}deg)`}], aus));
-      ov.querySelectorAll(".mast").forEach(n=>A.push(n.animate([{transform:`rotateZ(${-TH}deg)`}, {transform:`rotateZ(${-TH - WINKEL}deg)`}], aus)));
+      /* Nach dem Sturzflug dreht die Bühne nach rechts weiter und läuft sanft aus; danach steht alles still. */
+      const ENDE = AN + AUS;
+      A.push($("dreh").animate([{transform:`rotateZ(${TH}deg)`}, {transform:`rotateZ(${TH + WINKEL}deg)`}], {duration:ENDE, fill:"forwards", easing:"cubic-bezier(.3,.55,.35,1)"}));
+      ov.querySelectorAll(".mast").forEach(n=>A.push(n.animate([{transform:`rotateZ(${-TH}deg)`}, {transform:`rotateZ(${-TH - WINKEL}deg)`}], A[1].effect.getTiming())));
+      /* Sparsame Uhr: Die Animationen stehen, die Uhr stellt sie. Solange es schnell geht (Sturzflug, Stäbe wachsen), in jedem Bild.
+         Danach nur noch, wenn sich die Bühne am Bildrand um gut einen Bildpunkt weitergedreht hat, höchstens 30-mal pro Sekunde;
+         dazwischen schläft die Seite ganz. Weil die Drehung ausläuft, werden die Schritte immer seltener. Köpfe der Stäbe und Bühne
+         werden im selben Schritt gesetzt, so muss der Browser pro Schritt nur ein Bild zeichnen. */
+      const VOLL = Math.max(AN, 5100), R = Math.hypot(innerWidth, innerHeight)*0.5*S/1.5;
+      const kurve = (x1, y1, x2, y2)=>p=>{ let lo = 0, hi = 1, u = p; for(let n = 0; n < 22; n++){ u = (lo + hi)/2; const x = 3*(1-u)*(1-u)*u*x1 + 3*(1-u)*u*u*x2 + u*u*u; if(x < p) lo = u; else hi = u; } return 3*(1-u)*(1-u)*u*y1 + 3*(1-u)*u*u*y2 + u*u*u; };
+      const winkel = kurve(.3, .55, .35, 1), stufen = [];
+      for(let t = VOLL, w0 = -1e9, t0 = -1e9; t < ENDE; t += 5){ const w = WINKEL*winkel(t/ENDE); if(t - t0 >= 33 && Math.abs(w - w0)*Math.PI/180*R >= 1.2){ stufen.push(t); w0 = w; t0 = t; } }
+      stufen.push(ENDE);
+      A.forEach(a=>a.pause());
+      let lauf = 0, basis = 0, rf = 0, tm = 0, n = 0, bereit = false, sicht = true;
+      const setzen = (t, sparsam)=>{ A.forEach(a=>{ a.currentTime = t; }); if(window.kopfSetzen) kopfSetzen(sparsam); };
+      function takt(now){
+        rf = 0; lauf = now - basis;
+        if(lauf < VOLL){ setzen(lauf, true); rf = requestAnimationFrame(takt); return; }
+        if(lauf < stufen[n] - 17){ rf = requestAnimationFrame(takt); return; }            // Wecker kam etwas zu früh: auf das nächste Bild warten
+        while(n < stufen.length - 1 && stufen[n + 1] <= lauf) n++;
+        setzen(stufen[n++], false);
+        if(n < stufen.length && sicht) tm = setTimeout(()=>{ tm = 0; rf = requestAnimationFrame(takt); }, Math.max(0, stufen[n] - lauf - 20));
+      }
+      const an = ()=>{ if(bereit && sicht && !rf && !tm && n < stufen.length){ basis = performance.now() - lauf; rf = requestAnimationFrame(takt); } };
+      window.__intro = {sicht(v){ sicht = v; if(v) an(); else { cancelAnimationFrame(rf); clearTimeout(tm); rf = tm = 0; } }};
       /* erst senkrecht von oben stehen lassen und den Anflug starten, wenn die Seite fertig aufgebaut und gezeichnet ist;
          sonst läuft der Anfang ungesehen ab, während der Browser noch rechnet */
-      A.forEach(a=>a.pause());
-      const los = ()=>{ const t0 = document.timeline.currentTime; A.forEach(a=>{ a.startTime = t0; }); };
-      requestAnimationFrame(()=>requestAnimationFrame(()=>"requestIdleCallback" in window ? requestIdleCallback(los, {timeout:700}) : setTimeout(los, 150)));
-      window.__kreis = A;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{ const los = ()=>{ bereit = true; an(); }; "requestIdleCallback" in window ? requestIdleCallback(los, {timeout:700}) : setTimeout(los, 150); }));
     }
   })();
   requestAnimationFrame(()=>requestAnimationFrame(()=>$("viz").classList.add("an")));
@@ -998,7 +1017,7 @@ function drawViz(imp, recent){
   } else { drohnen(); ["g1","g2"].forEach(id=>taktSetzen($(id), true)); }
 })();
 if("IntersectionObserver" in window){
-  new IntersectionObserver(es=>es.forEach(e=>{ $("hero").classList.toggle("paused", !e.isIntersecting); document.querySelector("section.hero").classList.toggle("paused", !e.isIntersecting); (window.__kreis || []).forEach(a=>{ try{ if(a.playState === "finished") return; e.isIntersecting ? a.play() : a.pause(); }catch(_){} }); if(window.kopfStart) kopfStart(); })).observe($("hero"));
+  new IntersectionObserver(es=>es.forEach(e=>{ $("hero").classList.toggle("paused", !e.isIntersecting); document.querySelector("section.hero").classList.toggle("paused", !e.isIntersecting); if(window.__intro) __intro.sicht(e.isIntersecting); })).observe($("hero"));
   const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {rootMargin:"0px 0px -8% 0px"});
   document.querySelectorAll(".rv").forEach(n=>io.observe(n));
 } else document.querySelectorAll(".rv").forEach(n=>n.classList.add("in"));
@@ -1100,25 +1119,19 @@ function berg(seiten){
 { const $ = id=>document.getElementById(id);
 /* ===== Köpfe der Stäbe: jedes Bild folgt der Spitze seines Stabs ===== */
 (function(){
-  const hero = $("hero"), sec = $("koepfe").parentElement; let k = [], b = [];
-  const LITE = document.documentElement.classList.contains("lite"); let jeder = 0;
-  let rf = 0;
-  const bewegt = ()=>(window.__kreis || []).some(a=>a.playState === "running" || a.playState === "paused" && a.startTime === null);
-  function lauf(){
-    rf = 0;
-    if(hero.classList.contains("paused")) return;                                   // unsichtbar: Schleife ruht, kopfStart() weckt sie
-    const weiter = !window.__kreis || bewegt(); if(weiter) rf = requestAnimationFrame(lauf); else jeder = 0;   // nach dem Auslaufen ein letztes Mal setzen
-
-    if((jeder++ & 1) || (LITE && (jeder & 2))) return;                 // sparsam: Köpfe nur jedes 2. Bild nachführen (schwache Geräte jedes 4.)
+  const sec = $("koepfe").parentElement; let k = [], b = [], jeder = 0, rf = 0;
+  function setzen(){
     if(k.length !== b.length || !k.length){ k = [...document.querySelectorAll("#koepfe .kopf")]; b = [...document.querySelectorAll(".mast .st b")]; if(!k.length) return; }
     const h = sec.getBoundingClientRect(), s = Math.max(0.62, Math.min(1.15, $("vizbox").clientWidth/1500));
     const rs = k.map((n,i)=>n.classList.contains("an") ? b[i].getBoundingClientRect() : null);            // erst alles messen …
     for(let i=0;i<k.length;i++){ const r = rs[i]; if(!r) continue; const x = r.left - h.left, y = r.top - h.top + 1;
       k[i].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`; }   // … dann schreiben
   }
-  window.kopfStart = ()=>{ if(!rf) rf = requestAnimationFrame(lauf); };
+  /* die Uhr des Anflugs ruft das bei jedem Schritt auf; im schnellen Teil reicht jedes zweite Bild */
+  window.kopfSetzen = sparsam=>{ if(sparsam && (jeder++ & 1)) return; setzen(); };
+  /* sonst (Größe geändert, Kopf eingeblendet, ohne Bewegung) einmal setzen */
+  window.kopfStart = ()=>{ if(!rf) rf = requestAnimationFrame(()=>{ rf = 0; setzen(); }); };
   addEventListener("resize", kopfStart);
-  kopfStart();
 })();
 /* ===== Kanten der weißen Fläche: ruhige Frontlinie, die sich beim Hinscrollen an drei Stellen in weichen Bögen vorschiebt
    (oben nach oben ins Schwarze, unten nach unten) ===== */
@@ -1200,6 +1213,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612241451" defer></script>
+<script src="zaehler.js?v=202612241720" defer></script>
 </body>
 </html>
