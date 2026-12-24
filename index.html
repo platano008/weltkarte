@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612241720">
+<link rel="stylesheet" href="style.css?v=202612241748">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -245,7 +245,7 @@ a.gate:hover{border:0}
 .hero::after{background:radial-gradient(ellipse 60% 42% at 50% 52%,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 100%),linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 74%,#000 100%)}
 .hero-mid{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 16px;text-align:center}
 .hero h1{margin:0}
-.szug{width:clamp(290px,64vw,960px);filter:drop-shadow(0 10px 34px rgba(0,0,0,.9))}
+.szug{width:clamp(290px,64vw,960px)}
 .mark{width:auto;height:30px}
 .runter{position:absolute;z-index:2;left:50%;bottom:max(22px,env(safe-area-inset-bottom));width:44px;height:44px;margin-left:-22px;display:grid;place-items:center;color:var(--muted);animation:runter 2.2s ease-in-out 4}
 .runter svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;fill:none}
@@ -258,7 +258,8 @@ a.gate:hover{border:0}
 .tilt,.tilt.on,.tilt.done{opacity:1;animation:none}
 .orbit{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(56deg) scale(1.5);will-change:transform}
 .dreh{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateZ(-15deg);will-change:transform}
-.dreh::before{content:"";position:absolute;inset:-70%;background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/4% 4%,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/4% 4%;-webkit-mask:radial-gradient(closest-side,#000 30%,transparent 100%);mask:radial-gradient(closest-side,#000 30%,transparent 100%)}
+/* Gitternetz unter der Karte: einmal in ein Bild gezeichnet, das zum Rand hin ausläuft (keine Maske, die in jedem Bild neu verrechnet würde) */
+.gitter{position:absolute;left:-70%;top:-70%;width:240%;height:240%;max-width:none;pointer-events:none}
 .ov{transform-style:preserve-3d}
 .ov > *{position:absolute}
 .lay{overflow:visible;pointer-events:none;animation:fadeIn 1.2s 2.2s both}
@@ -318,8 +319,7 @@ a.akte:hover{border-color:#fff;transform:translateX(6px)}
 @media (max-width:640px){.akte{padding:18px 16px 20px}
 .stempel{right:14px;font-size:10px}}
 /* ===== Titelbild: Nachbarländer und scharfe Zeichen ===== */
-.nb{position:absolute;left:-60%;top:-60%;width:220%;height:220%;overflow:visible;pointer-events:none;opacity:0;transition:opacity 2.4s ease .2s;
-  -webkit-mask-image:radial-gradient(ellipse 42% 42% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 42% 42% at 50% 50%,#000 55%,transparent 100%)}
+.nb{position:absolute;left:-60%;top:-60%;width:220%;height:220%;overflow:visible;pointer-events:none;opacity:0;transition:opacity 2.4s ease .2s}
 .nb.an{opacity:1}
 .nb-l{fill:none;stroke:rgba(255,255,255,.34);stroke-width:1.4;stroke-linejoin:round}
 .nb-p{fill:none;stroke:#4a4a4a;stroke-width:1;stroke-linejoin:round}
@@ -463,8 +463,6 @@ a.gate.breit:hover .gt-sub::after{transform:translateX(5px)}
 html.lite .gate.breit .g3d{animation:none}
 html.lite .gx-funken,html.lite .gx-feuer{display:none}
 /* sparsamer Modus (Tablets, Handys, schwache Rechner) */
-html.lite .nb{-webkit-mask-image:none;mask-image:none}
-html.lite .szug{filter:none}
 /* Kartenblöcke enger zusammen und weiter oben; kräftigere Farben in der Dronemap */
 .gates,.gates.gates{gap:clamp(8px,1.5vw,22px)!important;margin-top:clamp(20px,3vw,44px)!important}
 .gate.breit .gd-ua{fill:rgba(30,110,255,.16);stroke:#4aa3ff;stroke-width:2.4}
@@ -582,7 +580,7 @@ html.lite .szug{filter:none}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612241720" defer></script>
+<script src="lang.js?v=202612241748" defer></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -614,7 +612,7 @@ html.lite .szug{filter:none}
   <div class="menu-logo"><a class="menu-heim" href="./" aria-label="Plyus – Startseite"><svg class="szug-k" viewBox="0 0 527.1 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L410.0 0.0Q412.0 0.0 412.0 2.0L412.0 26.7Q412.0 28.7 410.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L408.9 35.7Q412.0 35.7 412.0 38.7L412.0 96.1Q412.0 100.0 408.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L379.5 71.3Q380.0 71.3 380.0 70.8L380.0 64.8Q380.0 64.3 379.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z"/></g></svg></a><p class="menu-klein"><a href="mitwirkende.html">Mitwirkende</a><a href="kontakt.html">Kontakt</a><a href="impressum.html">Impressum</a></p></div>
 </div>
 <section class="hero">
-  <div id="hero" aria-hidden="true"><div id="vizbox"><div class="tilt" id="tilt"><div class="orbit" id="orbit"><div class="dreh" id="dreh"><svg id="viz"></svg><div class="ov" id="ov"></div></div></div></div></div><span class="brk a"></span><span class="brk b"></span></div>
+  <div id="hero" aria-hidden="true"><div id="vizbox"><div class="tilt" id="tilt"><div class="orbit" id="orbit"><div class="dreh" id="dreh"><img class="gitter" id="gitter" alt=""><svg id="viz"></svg><div class="ov" id="ov"></div></div></div></div></div><span class="brk a"></span><span class="brk b"></span></div>
   <div class="hero-mid">
     <h1 aria-label="Plyus"><svg class="szug" viewBox="0 0 527.1 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z" style="--i:0"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z" style="--i:1"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z" style="--i:2"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z" style="--i:3"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L410.0 0.0Q412.0 0.0 412.0 2.0L412.0 26.7Q412.0 28.7 410.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L408.9 35.7Q412.0 35.7 412.0 38.7L412.0 96.1Q412.0 100.0 408.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L379.5 71.3Q380.0 71.3 380.0 70.8L380.0 64.8Q380.0 64.3 379.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z" style="--i:4"/></g></svg></h1>
   </div>
@@ -712,11 +710,14 @@ function drawViz(imp, recent){
   { const NS2 = "http://www.w3.org/2000/svg", nb = document.createElementNS(NS2, "svg"); nb.setAttribute("class", "nb");
     nb.setAttribute("viewBox", `${(-W*0.6).toFixed(0)} ${(-H*0.6).toFixed(0)} ${(W*2.2).toFixed(0)} ${(H*2.2).toFixed(0)}`); nb.setAttribute("preserveAspectRatio", "xMidYMid meet");
     const alt = $("dreh").querySelector(".nb"); if(alt) alt.remove(); $("dreh").insertBefore(nb, $("viz"));
+    /* zum Rand hin ausblenden: als Maske in der Grafik selbst, sie wird einmal mitgezeichnet und kostet danach nichts */
+    nb.innerHTML = '<defs><radialGradient id="nbV" cx=".5" cy=".5" r=".42"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="nbM" maskContentUnits="userSpaceOnUse"><rect x="' + (-W*0.6).toFixed(0) + '" y="' + (-H*0.6).toFixed(0) + '" width="' + (W*2.2).toFixed(0) + '" height="' + (H*2.2).toFixed(0) + '" fill="url(#nbV)"/></mask></defs>';
+    const nbG = el("g", {mask:"url(#nbM)"}, nb);
     const zug = l=>{ let dd = ""; for(let k=0;k<l.length;k+=2){ const q = P([l[k], l[k+1]]); dd += (k ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); } return dd; };
     nachbarn().then(j=>{
-      if(j.provinzen) el("path", {d:j.provinzen.map(zug).join(""), class:"nb-p"}, nb);
-      el("path", {d:j.linien.map(zug).join(""), class:"nb-l"}, nb);
-      j.namen.forEach(([n, lo, la, art])=>{ const q = P([lo, la]); el("text", {x:q[0].toFixed(1), y:q[1].toFixed(1), class:"nb-n" + (art === 1 ? " gross" : art === 2 ? " meer" : "")}, nb).textContent = n.toUpperCase(); });
+      if(j.provinzen) el("path", {d:j.provinzen.map(zug).join(""), class:"nb-p"}, nbG);
+      el("path", {d:j.linien.map(zug).join(""), class:"nb-l"}, nbG);
+      j.namen.forEach(([n, lo, la, art])=>{ const q = P([lo, la]); el("text", {x:q[0].toFixed(1), y:q[1].toFixed(1), class:"nb-n" + (art === 1 ? " gross" : art === 2 ? " meer" : "")}, nbG).textContent = n.toUpperCase(); });
       requestAnimationFrame(()=>requestAnimationFrame(()=>nb.classList.add("an")));
     }).catch(()=>{});
   }
@@ -779,39 +780,33 @@ function drawViz(imp, recent){
         : k === "ua" ? '<svg width="30" height="21" viewBox="-1.5 -1.5 33 23"><rect x="0" y="0" width="30" height="20" fill="#80e0ff" stroke="#000" stroke-width="2"/><path d="M0 0L30 20M30 0L0 20" stroke="#000" stroke-width="1.8"/></svg>'
         : '<svg width="22" height="22" viewBox="-2 -2 26 26"><rect width="22" height="22" fill="#ffff80" stroke="#000" stroke-width="2"/></svg>';
       $("koepfe").appendChild(n); setTimeout(()=>{ n.classList.add("an"); if(window.kopfStart) kopfStart(); }, ab*1000); }
-    /* Kamera: Die Drehung um die Front läuft vom ersten Bild an gleichmässig. Kippen und Heranfahren kommen weich dazu,
-       danach senkt und hebt sich die Kamera langsam. So gibt es zwischen Anflug und Kreisen keinen Ruck. */
-    if(!matchMedia("(prefers-reduced-motion: reduce)").matches && "animate" in Element.prototype){
-      const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5, A = [], TH = -15, AN = 4000, AUS = 26000, WINKEL = 110;
-      const k = (rx, sc, rz = 0)=>({transform:`rotateX(${rx}deg) scale(${sc}) rotateZ(${rz}deg)`});
-      /* Anflug: aus großer Höhe senkrecht von oben, mit einer halben Drehung im Sturzflug tief über die Front, dann fängt sich die Kamera */
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5, TH = -15, AN = 4000, AUS = 26000, WINKEL = 110, ENDE = AN + AUS;
+      const orbit = $("orbit"), dreh = $("dreh"), masten = [...ov.querySelectorAll(".mast")];
       /* Sturzflug wie im Gewinn-Video: aus großer Höhe senkrecht von oben, die Höhe nimmt gleichmäßig (logarithmisch) ab,
-         dabei eine ruhige Drehung; erst im letzten Drittel kippt die Kamera weich nach vorn. Eine einzige glatte Kurve
-         (40 Stützpunkte, dazwischen linear), ohne Überschwingen und ohne Halt. */
-      const glatt = x=>x*x*(3 - 2*x), sturz = x=>1 - Math.pow(1 - x, 2.4);
-      const z0 = Math.log(S*0.3), z1 = Math.log(S), bahn = [];
-      for(let i = 0; i <= 40; i++){ const x = i/40, h = glatt(sturz(x)), kipp = glatt(Math.min(1, Math.max(0, (x - 0.38)/0.62)));
-        bahn.push({...k(54*kipp, Math.exp(z0 + (z1 - z0)*h), -150*(1 - glatt(x))), offset:x}); }
-      A.push($("orbit").animate(bahn, {duration:AN, fill:"both"}));
-      /* Nach dem Sturzflug dreht die Bühne nach rechts weiter und läuft sanft aus; danach steht alles still. */
-      const ENDE = AN + AUS;
-      A.push($("dreh").animate([{transform:`rotateZ(${TH}deg)`}, {transform:`rotateZ(${TH + WINKEL}deg)`}], {duration:ENDE, fill:"forwards", easing:"cubic-bezier(.3,.55,.35,1)"}));
-      ov.querySelectorAll(".mast").forEach(n=>A.push(n.animate([{transform:`rotateZ(${-TH}deg)`}, {transform:`rotateZ(${-TH - WINKEL}deg)`}], A[1].effect.getTiming())));
-      /* Sparsame Uhr: Die Animationen stehen, die Uhr stellt sie. Solange es schnell geht (Sturzflug, Stäbe wachsen), in jedem Bild.
-         Danach nur noch, wenn sich die Bühne am Bildrand um gut einen Bildpunkt weitergedreht hat, höchstens 30-mal pro Sekunde;
-         dazwischen schläft die Seite ganz. Weil die Drehung ausläuft, werden die Schritte immer seltener. Köpfe der Stäbe und Bühne
-         werden im selben Schritt gesetzt, so muss der Browser pro Schritt nur ein Bild zeichnen. */
-      const VOLL = Math.max(AN, 5100), R = Math.hypot(innerWidth, innerHeight)*0.5*S/1.5;
+         dabei eine halbe Drehung; erst im letzten Drittel kippt die Kamera weich nach vorn, ohne Überschwingen und ohne Halt. */
+      const glatt = x=>x*x*(3 - 2*x), sturz = x=>1 - Math.pow(1 - x, 2.4), z0 = Math.log(S*0.3), z1 = Math.log(S);
+      const flug = x=>`rotateX(${(54*glatt(Math.min(1, Math.max(0, (x - 0.38)/0.62)))).toFixed(3)}deg) scale(${Math.exp(z0 + (z1 - z0)*glatt(sturz(x))).toFixed(4)}) rotateZ(${(-150*(1 - glatt(x))).toFixed(3)}deg)`;
+      /* danach dreht die Bühne nach rechts weiter und läuft sanft aus (dieselbe Kurve wie cubic-bezier(.3,.55,.35,1)); dann steht alles still */
       const kurve = (x1, y1, x2, y2)=>p=>{ let lo = 0, hi = 1, u = p; for(let n = 0; n < 22; n++){ u = (lo + hi)/2; const x = 3*(1-u)*(1-u)*u*x1 + 3*(1-u)*u*u*x2 + u*u*u; if(x < p) lo = u; else hi = u; } return 3*(1-u)*(1-u)*u*y1 + 3*(1-u)*u*u*y2 + u*u*u; };
-      const winkel = kurve(.3, .55, .35, 1), stufen = [];
+      const winkel = kurve(.3, .55, .35, 1);
+      /* Sparsame Uhr, ohne Animations-Maschinerie des Browsers: Sie setzt die Lage der Bühne selbst. Solange es schnell geht
+         (Sturzflug, Stäbe wachsen), höchstens 60-mal pro Sekunde (auch auf 120-Hz-Bildschirmen). Danach nur noch, wenn sich die
+         Bühne am Bildrand um gut einen Bildpunkt weitergedreht hat, höchstens 30-mal pro Sekunde; dazwischen schläft die Seite
+         ganz. Weil die Drehung ausläuft, werden die Schritte immer seltener. Bühne und Köpfe der Stäbe kommen im selben Schritt,
+         so zeichnet der Browser pro Schritt genau ein Bild. */
+      const VOLL = Math.max(AN, 5100), R = Math.hypot(innerWidth, innerHeight)*0.5*S/1.5, stufen = [];
       for(let t = VOLL, w0 = -1e9, t0 = -1e9; t < ENDE; t += 5){ const w = WINKEL*winkel(t/ENDE); if(t - t0 >= 33 && Math.abs(w - w0)*Math.PI/180*R >= 1.2){ stufen.push(t); w0 = w; t0 = t; } }
       stufen.push(ENDE);
-      A.forEach(a=>a.pause());
-      let lauf = 0, basis = 0, rf = 0, tm = 0, n = 0, bereit = false, sicht = true;
-      const setzen = (t, sparsam)=>{ A.forEach(a=>{ a.currentTime = t; }); if(window.kopfSetzen) kopfSetzen(sparsam); };
+      const setzen = (t, sparsam)=>{ const w = TH + WINKEL*winkel(Math.min(1, t/ENDE));
+        orbit.style.transform = flug(Math.min(1, t/AN)); dreh.style.transform = `rotateZ(${w.toFixed(3)}deg)`;
+        const g = `rotateZ(${(-w).toFixed(3)}deg)`; masten.forEach(m=>{ m.style.transform = g; });
+        if(window.kopfSetzen) kopfSetzen(sparsam); };
+      setzen(0, true);                                                                    // erstes Bild: senkrecht von oben
+      let lauf = 0, basis = 0, zuletzt = -1e9, rf = 0, tm = 0, n = 0, bereit = false, sicht = true;
       function takt(now){
         rf = 0; lauf = now - basis;
-        if(lauf < VOLL){ setzen(lauf, true); rf = requestAnimationFrame(takt); return; }
+        if(lauf < VOLL){ rf = requestAnimationFrame(takt); if(now - zuletzt >= 12){ zuletzt = now; setzen(lauf, true); } return; }
         if(lauf < stufen[n] - 17){ rf = requestAnimationFrame(takt); return; }            // Wecker kam etwas zu früh: auf das nächste Bild warten
         while(n < stufen.length - 1 && stufen[n + 1] <= lauf) n++;
         setzen(stufen[n++], false);
@@ -836,6 +831,31 @@ function drawViz(imp, recent){
 }
 /* Animationen anhalten, wenn der Kopfbereich nicht sichtbar ist (spart Akku) */
 
+/* ===== Schatten unter dem großen Schriftzug: als Teil der Grafik einmal mitgezeichnet, statt als Filter, der über der
+   bewegten Karte in jedem Bild neu gerechnet würde. Gleiche Werte wie vorher (10 px nach unten, 34 px weich, 90 % schwarz). ===== */
+(function(){ const sz = document.querySelector(".hero .szug"), g = sz && sz.querySelector("g"); if(!g) return; const NS = "http://www.w3.org/2000/svg";
+  const f = document.createElementNS(NS, "filter"); f.id = "szS"; ["x", "-15%", "y", "-60%", "width", "130%", "height", "220%"].forEach((v, i, a)=>{ if(!(i & 1)) f.setAttribute(v, a[i + 1]); });
+  f.innerHTML = '<feGaussianBlur/><feOffset/>'; const [blur, ab] = f.children;
+  const d = document.createElementNS(NS, "defs"); d.appendChild(f);
+  const sch = document.createElementNS(NS, "g"); sch.setAttribute("filter", "url(#szS)"); sch.setAttribute("fill", "#000"); sch.setAttribute("opacity", ".9"); sch.appendChild(g.cloneNode(true));
+  sz.insertBefore(d, g); sz.insertBefore(sch, g);
+  const mass = ()=>{ const k = sz.getBoundingClientRect().width/527.1 || 1; blur.setAttribute("stdDeviation", (17/k).toFixed(2)); ab.setAttribute("dy", (10/k).toFixed(2)); };
+  mass(); addEventListener("resize", mass);
+})();
+/* ===== Gitternetz unter der Karte: einmal gezeichnet, läuft zum Rand hin aus (wie früher die Maske, nur ohne Kosten pro Bild) ===== */
+(function(){ const c = $("gitter"); if(!c) return;
+  let alt = "", url = "";
+  function zeichnen(){ const w = c.clientWidth, h = c.clientHeight; if(!w || !h || alt === w + "x" + h) return; alt = w + "x" + h;
+    const k = Math.min(devicePixelRatio || 1, 2, 4096/Math.max(w, h)), cv = document.createElement("canvas"); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+    const x = cv.getContext("2d"); x.scale(k, k); x.fillStyle = "rgba(255,255,255,.07)";
+    for(let i = 0; i < 25; i++){ x.fillRect(i*w*.04, 0, 1, h); x.fillRect(0, i*h*.04, w, 1); }   // Linien alle 4 %
+    x.setTransform(k*w/2, 0, 0, k*h/2, k*w/2, k*h/2);                                                // Einheitskreis = Ellipse über die ganze Fläche
+    const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(.3, "#000"); g.addColorStop(1, "rgba(0,0,0,0)");
+    x.globalCompositeOperation = "destination-in"; x.fillStyle = g; x.fillRect(-1, -1, 2, 2);
+    cv.toBlob(b=>{ if(!b) return; if(url) URL.revokeObjectURL(url); c.src = url = URL.createObjectURL(b); });   // als fertiges Bild einsetzen: wird einmal entpackt und dann nur noch verschoben
+  }
+  zeichnen(); if("ResizeObserver" in window) new ResizeObserver(zeichnen).observe(c);
+})();
 /* ===== Menü ===== */
 (function(){ const m = $("menu"), b = $("burger");
   const auf = on=>{ m.hidden = !on; b.setAttribute("aria-expanded", on); document.documentElement.style.overflow = on ? "hidden" : ""; };
@@ -1009,11 +1029,13 @@ function drawViz(imp, recent){
     gate.addEventListener("pointerleave", ()=>bs.forEach(b=>{ b.style.removeProperty("--rx"); b.style.removeProperty("--rz"); b.style.removeProperty("--tx"); b.classList.remove("maus"); }));
   });
   if("IntersectionObserver" in window){
-    const io = new IntersectionObserver(es=>es.forEach(e=>{
-      if(e.target.id === "g2" && e.isIntersecting) drohnen();          // Drohnen erst bauen, wenn man hinschaut
+    const bau = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ drohnen(); bau.disconnect(); } }), {rootMargin:"200px 0px"});   // Drohnen kurz vorher bauen
+    bau.observe($("g2"));
+    const io = new IntersectionObserver(es=>es.forEach(e=>{             // bewegen nur, solange wirklich etwas davon zu sehen ist
       e.target.classList.toggle("ruht", !e.isIntersecting); taktSetzen(e.target, e.isIntersecting);
-    }), {rootMargin:"200px 0px"});
-    io.observe($("g1")); io.observe($("g2"));
+    }));
+    ["g1","g2"].forEach(id=>{ const g = $(id);                          // bis sie zu sehen sind, steht alles in ihnen still (auch die SVG-Animationen)
+      g.querySelectorAll("svg.eb").forEach(v=>v.pauseAnimations && v.pauseAnimations()); g.getAnimations({subtree:true}).forEach(a=>a.pause()); io.observe(g); });
   } else { drohnen(); ["g1","g2"].forEach(id=>taktSetzen($(id), true)); }
 })();
 if("IntersectionObserver" in window){
@@ -1053,7 +1075,7 @@ function berg(seiten){
   const lage = (fs, cls, par)=>{ const n = document.createElementNS(NS, "path"); n.setAttribute("d", fs.flatMap(f=>geo.polys(f).map(p=>geo.d(p[0], .12))).join("")); if(cls) n.setAttribute("class", cls); (par || svg).appendChild(n); return n; };
   const cp = svg.appendChild(document.createElementNS(NS, "clipPath")); cp.id = "bergUa"; lage(geo.ua, "", cp);
   lage(geo.ua, "v-ua"); lage(geo.gz, "v-gz"); lage(geo.ru, "v-uafront").setAttribute("clip-path", "url(#bergUa)"); lage(geo.ru, "v-ru"); lage(geo.ru, "v-front");
-  nachbarn().then(()=>{ const nb = $("dreh").querySelector(".nb"); if(!nb) return; const g = document.createElementNS(NS, "g"); [...nb.childNodes].forEach(n=>g.appendChild(n.cloneNode(true))); svg.insertBefore(g, svg.firstChild); }).catch(()=>{});
+  nachbarn().then(()=>{ const nb = $("dreh").querySelector(".nb"); if(!nb) return; const g = document.createElementNS(NS, "g"); [...nb.querySelector("g[mask]").childNodes].forEach(n=>g.appendChild(n.cloneNode(true))); svg.insertBefore(g, svg.firstChild); }).catch(()=>{});
   const ziel = (x, i)=>{ const ringe = x.g.type==="Polygon" ? [x.g.coordinates] : x.g.coordinates;
     let ax = 1e9, ay = 1e9, bx = -1e9, by = -1e9, dd = "";
     ringe.forEach(p=>{ dd += "M" + p[0].map(q=>{ const [px, py] = P(q); ax = Math.min(ax, px); ay = Math.min(ay, py); bx = Math.max(bx, px); by = Math.max(by, py); return px.toFixed(2) + " " + py.toFixed(2); }).join("L") + "Z"; });
@@ -1213,6 +1235,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612241720" defer></script>
+<script src="zaehler.js?v=202612241748" defer></script>
 </body>
 </html>
