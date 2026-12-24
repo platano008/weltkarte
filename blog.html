@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="bild/plyus-16.png">
 <link rel="icon" type="image/png" sizes="64x64" href="bild/plyus-64.png">
 <link rel="apple-touch-icon" href="bild/plyus-180.png">
-<link rel="stylesheet" href="style.css?v=202612241423">
+<link rel="stylesheet" href="style.css?v=202612241427">
 <style>
 /* Blog in Weiß wie die Berichte auf der Startseite: Farben umgedreht */
 :root{--fg:#0a0a0a;--muted:#6b6b6b;--faint:#9a9a9a;--line:#e6e6e6;--line-2:#d4d4d4;--volt:#0a0a0a;--ink:#fff;color-scheme:light}
@@ -78,8 +78,8 @@ article.b-blatt{position:relative;z-index:1;width:auto;margin:calc(-1 * clamp(12
 .zur:hover{color:var(--fg)}
 @media (max-width:640px){.post{grid-template-columns:1fr}}
 .wellen{position:relative;margin:calc(-1*clamp(40px,8vw,90px) - 64px) calc(50% - 50vw) clamp(60px,8vw,110px);height:clamp(380px,66vh,660px);overflow:hidden;display:grid;place-items:center;-webkit-mask:linear-gradient(transparent,#000 12%,#000 84%,transparent);mask:linear-gradient(transparent,#000 12%,#000 84%,transparent)}   /* Wellen aus Zeichen, laufen oben und unten weich aus */
-.wellen canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.wellen .ttl{position:relative;z-index:2;text-align:center;pointer-events:none;padding:clamp(18px,3vw,34px) clamp(26px,5vw,60px);background:radial-gradient(closest-side,#fff 62%,rgba(255,255,255,0))}
+.wellen canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.wellen .ttl{position:relative;z-index:2;text-align:center;pointer-events:none}
 .wellen .ttl .eyebrow{margin-bottom:6px}
 .wellen .gross{margin:0;font-size:clamp(76px,17vw,220px);line-height:.86}
 .blog-szug{display:block;height:.62em;width:auto;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 24px rgba(255,255,255,.9))}
@@ -135,7 +135,7 @@ article figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corn
 .post p.flimmer{overflow-wrap:normal}
 .flimmer .fz{display:inline-block;text-align:center;overflow:hidden;vertical-align:bottom;white-space:pre}
 </style>
-<script src="lang.js?v=202612241423" defer></script>
+<script src="lang.js?v=202612241427" defer></script>
 </head>
 <body>
 <script>(function(){ try{ const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; if(c <= 4 || m <= 4 || matchMedia("(hover:none),(pointer:coarse)").matches) document.documentElement.classList.add("lite"); }catch(e){} })();</script>
@@ -173,49 +173,73 @@ const hole = async p => { const r = await fetch(p, {cache:"no-cache"}); if(!r.ok
 
 
 /* ASCII-Feld oben in der Blog-Übersicht: fließende Wolke aus Tastaturzeichen, reagiert auf Maus/Finger */
-/* Kopf der Blogseite: Wellen aus Zeichen. Jede Welle ist eine Zeichenreihe, die als Sinus durchs Bild läuft:
-   flach „-“, steigend „/“, fallend „\\“, Kämme „~“, darüber und darunter feine Punkte als Gischt. In der Mitte bleibt Platz für „Blog“.
-   Gezeichnet wird mit höchstens 24 Bildern pro Sekunde und nur, solange der Kopf zu sehen ist. */
+/* Kopf der Blogseite: Zeichenfeld wie im früheren Drohnen-Spiel, aber ohne Drohnen und nur schwarz.
+   Über einem ganz leichten, fließenden Grund gehen immer wieder Druckwellen auf und laufen als Ringe aus Zeichen nach außen;
+   ein Klick oder Tipp löst selbst eine aus. In der Mitte bleibt es hell für „Blog“. Höchstens 30 Bilder pro Sekunde, nur sichtbar. */
 let wellenStop = null;
 function wellenStart(){
   if(wellenStop){ wellenStop(); wellenStop = null; }
   const box = document.getElementById("wellen"); if(!box) return;
   const cv = box.querySelector("canvas"), cx = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W, H, dpr, ch, cw, cols, wellen = [], raf = 0, sicht = true, letzt = 0;
+  const RAMPE = " .·:-~+=*x%#&@";
+  let W, H, dpr, cw, ch, cols, rows, atlas, aw, ah, raf = 0, sicht = true, letzt = 0, start = performance.now();
   function groesse(){
     dpr = Math.min(devicePixelRatio || 1, 2); W = box.clientWidth; H = box.clientHeight;
-    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ch = W < 640 ? 12 : 16; cw = ch*0.62; cols = Math.ceil(W/cw) + 1;
-    cx.font = `600 ${Math.round(ch*0.9)}px "Plyus Sans", ui-monospace, Menlo, monospace`; cx.textAlign = "center"; cx.textBaseline = "middle";
-    /* gleiche Wellen wie im ersten Entwurf (13 Linien, oben und unten, in der Mitte Platz), nur aus Zeichen */
-    const n = 13, P = Math.max(W, 1200), sy = H/600;
-    wellen = Array.from({length:n}, (_, k)=>{ const f = k/(n - 1), oben = f < .5, g = oben ? f*2 : (f - .5)*2;
-      const y0 = (oben ? 40 + g*(300 - 92 - 40) : 300 + 92 + (1 - g)*(600 - 40 - 300 - 92))*sy;
-      return {y0, a:(14 + 26*Math.sin(f*Math.PI))*sy, l:P/(1 + (k % 3)), ph:k*.9, v:(k % 2 ? -1 : 1)*(2*Math.PI*P/(1 + (k % 3)))/((38 + (k*7) % 26)*P/(1 + (k % 3))),
-        hell:.35 + .65*Math.sin(f*Math.PI), gr:ch*(.75 + .35*Math.sin(f*Math.PI))}; });
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    ch = W < 640 ? 11 : 15; cw = ch*0.72; cols = Math.ceil(W/cw); rows = Math.ceil(H/ch);
+    aw = Math.ceil(cw*dpr); ah = Math.ceil(ch*dpr);                                   // alle Zeichen einmal vorzeichnen, dann nur noch kopieren
+    atlas = document.createElement("canvas"); atlas.width = aw*RAMPE.length; atlas.height = ah;
+    const a = atlas.getContext("2d"); a.textAlign = "center"; a.textBaseline = "middle"; a.fillStyle = "#141414";
+    a.font = `${Math.round(ch*0.78*dpr)}px "Plyus Sans", Arial, sans-serif`;
+    for(let k = 0; k < RAMPE.length; k++) a.fillText(RAMPE[k], aw*k + aw/2, ah/2);
   }
-  /* Zeichen laufen in gleichen Abständen an der Kurve entlang und drehen sich mit ihr; jede Stelle behält ihr Zeichen (kein Flimmern) */
-  const ZS = "~-=+*:/#%@&x";
-  function bild(t){
-    cx.clearRect(0, 0, W, H); cx.fillStyle = "#111";
-    for(const [k, w] of wellen.entries()){
-      const y = x=>w.y0 + Math.sin(x/w.l*Math.PI*2 + t*w.v + w.ph)*w.a + Math.sin(x/w.l*Math.PI*4 + w.ph*1.7 + t*w.v*2)*w.a*.22;
-      cx.globalAlpha = w.hell; cx.font = `600 ${Math.round(w.gr)}px "Plyus Sans", ui-monospace, Menlo, monospace`;
-      const schritt = w.gr*.78; let x = -schritt, i = 0;
-      while(x < W + schritt){
-        const yy = y(x), s = (y(x + 1) - y(x - 1))/2;
-        cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.translate(x, yy); cx.rotate(Math.atan(s));
-        cx.fillText(ZS[(i*7 + k*3) % ZS.length], 0, 0);
-        x += schritt/Math.sqrt(1 + s*s); i++;
+  /* leichter Grund: sanft fließendes Muster, nur angedeutet */
+  function feld(x, y, t){
+    const u = x*0.055, v = y*0.09;
+    const f = Math.sin(u + Math.sin(v*0.9 + t*0.8)*2.2 + t*0.6) + Math.sin(v*1.3 - t*0.7 + Math.sin(u*0.7 - t*0.5)*2.0) + 0.6*Math.sin((u + v)*0.8 + t*0.45 + Math.sin(u*0.35 + t*0.3)*2.6);
+    return f/2.6*0.5 + 0.5;
+  }
+  /* Druckwellen: ein heller Ring mit nachlaufenden kleinen Wellen, der sich ausbreitet und verblasst */
+  const ringe = []; let naechster = 0.3;
+  function ringeBewegen(t){
+    if(t > naechster){ ringe.push({x: W*(.08 + Math.random()*.84), y: H*(.12 + Math.random()*.76), t0: t, st: .75 + Math.random()*.45}); naechster = t + 1.1 + Math.random()*1.5; }
+    while(ringe.length && t - ringe[0].t0 > 4.5) ringe.shift();
+  }
+  function ringWert(px, py, t){
+    let w = 0;
+    for(const r of ringe){
+      const a = t - r.t0, rad = a*Math.max(W, 600)*0.16, d = Math.hypot(px - r.x, py - r.y), x = (d - rad)/44, aus = Math.max(0, 1 - a/4.5);
+      if(x > -4 && x < 3) w += Math.exp(-x*x)*r.st*aus + (x < 0 ? Math.exp(-x*x*0.3)*0.16*aus*Math.sin(d*0.09 - a*9) : 0);
+    }
+    return w;
+  }
+  const hash = (i, j)=>{ let h = (i*374761393 + j*668265263) | 0; h = (h ^ (h >>> 13))*1274126177; return ((h ^ (h >>> 16)) >>> 0)/4294967296; };
+  function bild(now){
+    const t = (now - start)/1000, ein = Math.min(1, t/1.4);
+    cx.clearRect(0, 0, cv.width, cv.height); ringeBewegen(t);
+    for(let j = 0; j < rows; j++){
+      const ny = (j + .5)/rows;
+      for(let i = 0; i < cols; i++){
+        const nx = (i + .5)/cols;
+        if(hash(i, j) > ein) continue;                                                   // beim Laden tauchen die Zeichen nach und nach auf
+        let b = Math.pow(feld(i*cw/10.8, j*ch/9.4, t), 2.4)*0.42 + ringWert(i*cw, j*ch, t);
+        b *= Math.min(1, nx*7, (1 - nx)*7);                                              // weich zu den Seiten
+        b *= 1 - 0.88*Math.exp(-Math.pow((nx - .5)/.2, 2) - Math.pow((ny - .54)/.17, 2));  // Platz für „Blog“
+        const k = Math.min(RAMPE.length - 1, Math.floor(b*RAMPE.length)); if(k <= 0) continue;
+        cx.globalAlpha = 0.22 + Math.min(1, b)*0.78;
+        cx.drawImage(atlas, k*aw, 0, aw, ah, Math.round(i*cw*dpr), Math.round(j*ch*dpr), aw, ah);
       }
     }
-    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.globalAlpha = 1;
+    cx.globalAlpha = 1;
   }
-  function lauf(now){ raf = 0; if(!sicht) return; raf = requestAnimationFrame(lauf); if(now - letzt < 42) return; letzt = now; bild(now/1000); }
-  groesse(); bild(0);
-  const rs = ()=>{ groesse(); bild(performance.now()/1000); }; addEventListener("resize", rs);
-  const io = new IntersectionObserver(es=>{ sicht = es[0].isIntersecting; if(sicht && !still && !raf) raf = requestAnimationFrame(lauf); }); io.observe(box);
-  wellenStop = ()=>{ cancelAnimationFrame(raf); io.disconnect(); removeEventListener("resize", rs); };
+  function lauf(now){ raf = 0; if(!sicht || document.hidden) return; raf = requestAnimationFrame(lauf); if(now - letzt < 33) return; letzt = now; bild(now); }
+  groesse(); bild(start + (still ? 2600 : 0));
+  const rs = ()=>{ groesse(); bild(performance.now()); }; addEventListener("resize", rs);
+  const tipp = e=>{ const r = box.getBoundingClientRect(); ringe.push({x: e.clientX - r.left, y: e.clientY - r.top, t0: (performance.now() - start)/1000, st: 1.1}); };
+  box.addEventListener("pointerdown", tipp);
+  const weiter = ()=>{ if(!document.hidden && sicht && !raf && !still) raf = requestAnimationFrame(lauf); }; document.addEventListener("visibilitychange", weiter);
+  const io = new IntersectionObserver(es=>{ sicht = es[0].isIntersecting; weiter(); }); io.observe(box);
+  wellenStop = ()=>{ cancelAnimationFrame(raf); io.disconnect(); removeEventListener("resize", rs); document.removeEventListener("visibilitychange", weiter); box.removeEventListener("pointerdown", tipp); };
 }
 
 
@@ -301,6 +325,6 @@ addEventListener("hashchange", route); route();
 })();
 
 </script>
-<script src="zaehler.js?v=202612241423" defer></script>
+<script src="zaehler.js?v=202612241427" defer></script>
 </body>
 </html>
