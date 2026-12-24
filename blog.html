@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="bild/plyus-16.png">
 <link rel="icon" type="image/png" sizes="64x64" href="bild/plyus-64.png">
 <link rel="apple-touch-icon" href="bild/plyus-180.png">
-<link rel="stylesheet" href="style.css?v=202612221208">
+<link rel="stylesheet" href="style.css?v=202612241415">
 <style>
 /* Blog in Weiß wie die Berichte auf der Startseite: Farben umgedreht */
 :root{--fg:#0a0a0a;--muted:#6b6b6b;--faint:#9a9a9a;--line:#e6e6e6;--line-2:#d4d4d4;--volt:#0a0a0a;--ink:#fff;color-scheme:light}
@@ -77,14 +77,17 @@ article.b-blatt{position:relative;z-index:1;width:auto;margin:calc(-1 * clamp(12
 .zur{display:inline-block;margin-bottom:34px;color:var(--muted);text-decoration:none;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
 .zur:hover{color:var(--fg)}
 @media (max-width:640px){.post{grid-template-columns:1fr}}
-.ascii{position:relative;margin:calc(-1*clamp(40px,8vw,90px) - 64px) calc(50% - 50vw) clamp(60px,8vw,110px);height:clamp(400px,72vh,720px)}
-.ascii .cv{position:absolute;inset:0;overflow:hidden}
+.wellen{position:relative;margin:calc(-1*clamp(40px,8vw,90px) - 64px) calc(50% - 50vw) clamp(60px,8vw,110px);height:clamp(380px,66vh,660px);overflow:hidden;display:grid;place-items:center;-webkit-mask:linear-gradient(transparent,#000 14%,#000 82%,transparent);mask:linear-gradient(transparent,#000 14%,#000 82%,transparent)}   /* Wellen laufen oben und unten weich aus; eine Wellenlänge ist nie schmaler als 1200 px */
+.wellen .w{position:absolute;left:0;top:0;width:max(200%,2400px);height:100%;animation:welle var(--d) linear infinite;animation-direction:var(--r,normal);will-change:transform}
+.wellen .w svg{width:100%;height:100%;display:block;overflow:visible}
+.wellen .w path{fill:none;stroke:var(--c,#111);stroke-width:var(--s,1.4);vector-effect:non-scaling-stroke;stroke-linecap:round}
+.wellen.ruht .w{animation-play-state:paused}
+@keyframes welle{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.wellen .w{animation:none}}
+.wellen .ttl{position:relative;z-index:2;text-align:center;pointer-events:none;padding:clamp(18px,3vw,34px) clamp(26px,5vw,60px);background:radial-gradient(closest-side,#fff 62%,rgba(255,255,255,0))}
+.wellen .ttl .eyebrow{margin-bottom:6px}
+.wellen .gross{margin:0;font-size:clamp(76px,17vw,220px);line-height:.86}
 .blog-szug{display:block;height:.62em;width:auto;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 24px rgba(255,255,255,.9))}
-.ascii canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ascii .ttl{position:absolute;left:0;right:0;bottom:0;transform:translateY(16%);z-index:2;pointer-events:none;text-align:center}
-.ascii .ttl .eyebrow{margin-bottom:6px}
-.ascii .gross{margin:0;font-size:clamp(76px,17vw,220px);line-height:.86;text-shadow:0 0 40px rgba(255,255,255,.9)}
-.ascii .cv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#fff 0,transparent 18%,transparent 62%,#fff 100%);pointer-events:none}
 .kopf{position:relative;z-index:5}
 .kopf .logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--fg)}
 .kopf .logo img{height:30px}
@@ -137,7 +140,7 @@ article figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corn
 .post p.flimmer{overflow-wrap:normal}
 .flimmer .fz{display:inline-block;text-align:center;overflow:hidden;vertical-align:bottom;white-space:pre}
 </style>
-<script src="lang.js?v=202612221208" defer></script>
+<script src="lang.js?v=202612241415" defer></script>
 </head>
 <body>
 <script>(function(){ try{ const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; if(c <= 4 || m <= 4 || matchMedia("(hover:none),(pointer:coarse)").matches) document.documentElement.classList.add("lite"); }catch(e){} })();</script>
@@ -175,269 +178,27 @@ const hole = async p => { const r = await fetch(p, {cache:"no-cache"}); if(!r.ok
 
 
 /* ASCII-Feld oben in der Blog-Übersicht: fließende Wolke aus Tastaturzeichen, reagiert auf Maus/Finger */
-let asciiStop = null;
-function asciiStart(){
-  if(asciiStop){ asciiStop(); asciiStop = null; }
-  const box = document.getElementById("ascii"); if(!box) return;
-  const cv = box.querySelector("canvas"), cx = cv.getContext("2d");
-  const RAMPE = " .·:-~+=*x%#&@", ROT = "+";
-  const ZUF = "!?/\\|<>[]{}()$&%#@*+=-_:;.,'~^0123456789", KANTE = "-|/\\";
-  let W, H, dpr, cw, ch, cols, rows, atlas, aw, start = performance.now(), raf = 0, sicht = true, letzt = 0;
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function atlasBauen(){
-    const z = RAMPE + ZUF + KANTE; aw = Math.ceil(cw*dpr);
-    atlas = document.createElement("canvas"); atlas.width = aw*z.length; atlas.height = Math.ceil(ch*dpr)*3;
-    const a = atlas.getContext("2d"); a.textAlign = "center"; a.textBaseline = "middle";
-    a.font = `${Math.round(ch*0.78*dpr)}px "Plyus Sans", Arial, sans-serif`;
-    for(let i = 0; i < z.length; i++){
-      a.fillStyle = "#141414"; a.fillText(z[i], aw*i + aw/2, ch*dpr/2);
-      a.fillStyle = "#e01e3c"; a.fillText(z[i], aw*i + aw/2, ch*dpr*1.5);
-      a.fillStyle = "#1f6fd6"; a.fillText(z[i], aw*i + aw/2, ch*dpr*2.5);
-    }
-    atlas.map = z;
+/* Kopf der Blogseite: ruhige, saubere Wellenlinien. Jede Linie ist ein eigenes SVG doppelter Breite, das nur seitlich gleitet
+   (läuft auf der Grafikkarte, kein Neuzeichnen); die Form wiederholt sich genau nach einer Breite, dadurch gibt es keinen Sprung. */
+function wellenHtml(){
+  const P = 1200, H = 600, n = 13, mitte = H/2, luft = 92;         // in der Mitte bleibt Platz für „Blog“
+  let html = "";
+  for(let k = 0; k < n; k++){
+    const f = k/(n - 1), oben = f < .5, g = oben ? f*2 : (f - .5)*2;   // 0 = Rand, 1 = an der Mitte
+    const y0 = oben ? 40 + g*(mitte - luft - 40) : mitte + luft + (1 - g)*(H - 40 - mitte - luft);
+    const a = 14 + 26*Math.sin(f*Math.PI), w = 1 + (k % 3), ph = k*0.9;
+    let d = "";
+    for(let x = 0; x <= 2*P; x += 20){ const t = x/P*Math.PI*2*w; d += (x ? "L" : "M") + x + " " + (y0 + Math.sin(t + ph)*a + Math.sin(t*2 + ph*1.7)*a*.22).toFixed(1); }
+    const farbe = k === 4 ? "#e01e3c" : k === 8 ? "#1f6fd6" : "#111", dicke = farbe === "#111" ? (1 + .9*Math.sin(f*Math.PI)).toFixed(2) : 2;
+    html += `<div class="w" style="--d:${(38 + (k*7) % 26)}s;${k % 2 ? "--r:reverse;" : ""}--c:${farbe};--s:${dicke};opacity:${(.35 + .65*Math.sin(f*Math.PI)).toFixed(2)}"><svg viewBox="0 0 ${2*P} ${H}" preserveAspectRatio="none"><path d="${d}"/></svg></div>`;
   }
-  function groesse(){
-    dpr = Math.min(window.devicePixelRatio || 1, matchMedia("(pointer:coarse)").matches ? 1.5 : 2); W = box.clientWidth; H = box.clientHeight;
-    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
-    ch = W < 640 ? 10 : 15; cw = ch*0.72; cols = Math.ceil(W/cw); rows = Math.ceil(H/ch); atlasBauen();
-    mk.width = cols; mk.height = rows;
-    if(!drohnen.length) drohnenStart();
-  }
-  /* ---------- Drohnen: werden in eine kleine Maske gezeichnet (1 Pixel = 1 Zeichen) ----------
-     Rot-Kanal = Rumpf (helle Zeichen), Grün = rote Akzente, Blau = Schatten am Boden */
-  const mk = document.createElement("canvas"), mx2 = mk.getContext("2d", {willReadFrequently: true});
-  const drohnen = []; window.__drohnen = drohnen;
-  const zufall = (a, b)=>a + Math.random()*(b - a);
-  function neu(d, erst){
-    const gr = Math.min(W, H*1.15)*0.8;
-    const groesse = {quad: 0.26, shahed: 0.24, aufkl: 0.34, lancet: 0.2, jet: 0.3}[d.typ]*gr*(W < 640 ? 1.25 : 1);
-    const seite = Math.random() < 0.5 ? -1 : 1;
-    d.s = groesse*zufall(0.85, 1.1);
-    d.x = seite < 0 ? -d.s : W + d.s; d.y = zufall(H*0.18, H*0.7);
-    if(erst){ d.x = zufall(W*0.15, W*0.85); }
-    d.kurs = seite < 0 ? zufall(-0.25, 0.25) : Math.PI + zufall(-0.25, 0.25);
-    d.v = {quad: 38, shahed: 120, aufkl: 70, lancet: 95, jet: 165}[d.typ]*zufall(0.85, 1.15)*(W < 640 ? 0.7 : 1);
-    d.ph = Math.random()*10; d.spur = []; d.weg = 0;
-    if(!erst){                                                                 // neue Drohne: freie Höhe suchen, abwechselnd rot/blau
-      d.team = d.team === "ru" ? "ua" : "ru";
-      let best = d.y, bAb = -1;
-      for(let k = 0; k < 8; k++){ const y = zufall(H*0.15, H*0.75); const ab = Math.min(...drohnen.filter(e=>e !== d && !e.weg).map(e=>Math.abs(e.y - y)), 1e9); if(ab > bAb){ bAb = ab; best = y; } }
-      d.y = best;
-    }
-  }
-  function drohnenStart(){
-    ["shahed", "aufkl", "lancet", "jet"].forEach((typ, k)=>{ const d = {typ, team: k % 2 ? "ua" : "ru"}; neu(d, true); if(k === 0){ d.y = H*0.62; } if(k === 1){ d.x = -d.s*2; d.kurs = 0.12; } if(k === 2){ d.x = W + d.s*3; d.kurs = Math.PI - 0.1; } if(k === 3){ d.x = -d.s*6; d.y = H*0.3; d.kurs = 0.05; } drohnen.push(d); });
-  }
-  function bewegen(dt, t){
-    for(const d of drohnen){
-      let dreh = Math.sin(t*0.35 + d.ph)*0.18;                                   // sanfte Kurven
-      if(d.weg){ if(t > d.weg){ neu(d, false); } continue; }                          // abgeschossen: kommt später neu
-      if(d.typ === "lancet") dreh += Math.sin(t*1.3 + d.ph)*0.25;                     // Lancet schlängelt etwas mehr
-      const zy = H*0.45 - d.y; dreh += Math.sign(Math.cos(d.kurs))*zy/H*0.35;          // bleibt grob in der Mitte
-      for(const e of drohnen){                                                    // Abstand halten: nie überlappen
-        if(e === d || e.weg) continue; const dx = d.x - e.x, dy = d.y - e.y, ab = Math.hypot(dx, dy), min = (d.s + e.s)*0.75;
-        if(ab < min*1.6 && ab > 0.01){ const st = (1 - ab/(min*1.6)); d.y += dy/ab*st*90*dt; d.x += dx/ab*st*40*dt; const w = Math.atan2(dy, dx) - d.kurs; dreh += Math.sin(w)*st*1.8; }
-      }
-      d.kurs += dreh*dt;
-      d.x += Math.cos(d.kurs)*d.v*dt; d.y += Math.sin(d.kurs)*d.v*dt;
-      d.spur.unshift([d.x, d.y]); if(d.spur.length > (d.typ === "shahed" || d.typ === "jet" ? 70 : 40)) d.spur.pop();
-      if(d.x < -d.s*3 || d.x > W + d.s*3 || d.y < -d.s*2 || d.y > H + d.s*2) neu(d, false);
-    }
-  }
-  function form(c, d, t, schatten){
-    const s = d.s, K = (r, g, b, a)=>`rgba(${r},${g},${b},${a})`;
-    const F = schatten ? (a)=>K(0,0,255,a*0.8) : (a)=>K(255,0,0,a), R = schatten ? null : (a)=>K(0,255,0,a);
-    c.save(); c.translate(d.x, d.y); c.rotate(d.kurs);
-    if(d.typ === "quad"){
-      const kipp = Math.sin(t*1.7 + d.ph)*0.06; c.scale(1 + kipp, 1 - kipp);
-      c.strokeStyle = F(0.95); c.lineWidth = s*0.075; c.lineCap = "round";
-      for(const [x, y] of [[1,1],[1,-1],[-1,1],[-1,-1]]){ c.beginPath(); c.moveTo(0, 0); c.lineTo(x*s*0.36, y*s*0.36); c.stroke(); }
-      c.fillStyle = F(1); c.beginPath(); c.roundRect(-s*0.2, -s*0.13, s*0.4, s*0.26, s*0.06); c.fill();
-      for(const [x, y] of [[1,1],[1,-1],[-1,1],[-1,-1]]){
-        const px = x*s*0.36, py = y*s*0.36, r = s*0.2;
-        if(schatten){ c.fillStyle = F(0.35); c.beginPath(); c.arc(px, py, r, 0, 7); c.fill(); }
-        if(!schatten){
-          c.strokeStyle = F(0.7); c.lineWidth = Math.max(s*0.03, cw*0.9); c.beginPath(); c.arc(px, py, r, 0, 7); c.stroke();
-          const w = t*(x*y > 0 ? 19 : -19) + x; c.strokeStyle = F(1); c.lineWidth = s*0.05;
-          c.beginPath(); c.moveTo(px + Math.cos(w)*r, py + Math.sin(w)*r); c.lineTo(px - Math.cos(w)*r, py - Math.sin(w)*r); c.stroke();
-          if(x < 0 && Math.sin(t*6 + d.ph) > 0.4){ c.fillStyle = R(1); c.beginPath(); c.arc(px, py, s*0.07, 0, 7); c.fill(); }
-        }
-      }
-      if(!schatten){ c.fillStyle = R(1); c.beginPath(); c.arc(s*0.21, 0, s*0.06, 0, 7); c.fill(); }
-    } else if(d.typ === "shahed"){
-      c.fillStyle = F(1); c.beginPath();
-      c.moveTo(s*0.55, 0); c.lineTo(-s*0.3, s*0.52); c.lineTo(-s*0.36, s*0.48); c.lineTo(-s*0.2, 0); c.lineTo(-s*0.36, -s*0.48); c.lineTo(-s*0.3, -s*0.52); c.closePath(); c.fill();
-      c.fillRect(-s*0.42, -s*0.05, s*0.9, s*0.1);
-      c.fillRect(-s*0.36, s*0.44, s*0.14, s*0.07); c.fillRect(-s*0.36, -s*0.51, s*0.14, s*0.07);
-      if(!schatten){ const g = 0.6 + 0.4*Math.sin(t*30); c.fillStyle = R(g); c.beginPath(); c.arc(-s*0.47, 0, s*0.09, 0, 7); c.fill(); }
-    } else if(d.typ === "jet"){                                                      // Kampfjet von oben: spitze Nase, gepfeilte Flügel, Leitwerk, zwei Triebwerke
-      c.fillStyle = F(1); c.beginPath();
-      c.moveTo(s*0.6, 0); c.lineTo(s*0.3, -s*0.06); c.lineTo(s*0.05, -s*0.08); c.lineTo(-s*0.18, -s*0.48); c.lineTo(-s*0.28, -s*0.48); c.lineTo(-s*0.2, -s*0.1);
-      c.lineTo(-s*0.36, -s*0.1); c.lineTo(-s*0.46, -s*0.26); c.lineTo(-s*0.52, -s*0.26); c.lineTo(-s*0.48, -s*0.07);
-      c.lineTo(-s*0.48, s*0.07); c.lineTo(-s*0.52, s*0.26); c.lineTo(-s*0.46, s*0.26); c.lineTo(-s*0.36, s*0.1);
-      c.lineTo(-s*0.2, s*0.1); c.lineTo(-s*0.28, s*0.48); c.lineTo(-s*0.18, s*0.48); c.lineTo(s*0.05, s*0.08); c.lineTo(s*0.3, s*0.06); c.closePath(); c.fill();
-      if(!schatten){ const g = 0.7 + 0.3*Math.sin(t*40); c.fillStyle = R(g); c.beginPath(); c.arc(-s*0.54, -s*0.035, s*0.05, 0, 7); c.arc(-s*0.54, s*0.035, s*0.05, 0, 7); c.fill(); }
-    } else if(d.typ === "lancet"){                                                   // Lancet-artig: schlanker Rumpf, zwei X-Flügelpaare
-      c.fillStyle = F(1);
-      c.beginPath(); c.roundRect(-s*0.55, -s*0.05, s*1.1, s*0.1, s*0.05); c.fill();
-      for(const [xm, sp] of [[s*0.22, s*0.42], [-s*0.36, s*0.46]]){
-        for(const y of [1, -1]){ c.beginPath(); c.moveTo(xm + s*0.08, 0); c.lineTo(xm - s*0.1, y*sp); c.lineTo(xm - s*0.18, y*sp); c.lineTo(xm - s*0.08, 0); c.closePath(); c.fill(); }
-      }
-      if(!schatten){ c.fillStyle = R(1); c.beginPath(); c.arc(s*0.55, 0, s*0.05, 0, 7); c.fill(); const w = t*26; c.strokeStyle = F(0.9); c.lineWidth = s*0.04; c.beginPath(); c.moveTo(-s*0.57, Math.sin(w)*s*0.12); c.lineTo(-s*0.57, -Math.sin(w)*s*0.12); c.stroke(); }
-    } else {
-      c.fillStyle = F(1);
-      c.beginPath(); c.roundRect(-s*0.48, -s*0.045, s*0.92, s*0.09, s*0.045); c.fill();
-      c.beginPath(); c.moveTo(s*0.12, -s*0.7); c.lineTo(s*0.2, -s*0.7); c.lineTo(s*0.2, s*0.7); c.lineTo(s*0.12, s*0.7); c.closePath(); c.fill();
-      c.beginPath(); c.moveTo(-s*0.36, 0); c.lineTo(-s*0.5, -s*0.2); c.lineTo(-s*0.45, -s*0.2); c.lineTo(-s*0.3, 0); c.lineTo(-s*0.45, s*0.2); c.lineTo(-s*0.5, s*0.2); c.closePath(); c.fill();
-      if(!schatten){ const w = t*24; c.strokeStyle = F(0.9); c.lineWidth = s*0.035; c.beginPath(); c.moveTo(-s*0.5, Math.sin(w)*s*0.12); c.lineTo(-s*0.5, -Math.sin(w)*s*0.12); c.stroke(); }
-    }
-    c.restore();
-  }
-  function maske(t){
-    const c = mx2; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, cols, rows);
-    c.setTransform(1/cw, 0, 0, 1/ch, 0, 0); c.globalCompositeOperation = "lighter";
-    for(const d of drohnen){                                                         // Schatten zuerst, versetzt nach unten rechts
-      if(d.weg) continue;
-      const hoch = d.typ === "quad" ? 0.42 : 0.6;
-      c.save(); c.translate(d.s*hoch*0.6, d.s*hoch); c.filter = "blur(" + (d.s*0.05).toFixed(1) + "px)"; form(c, d, t, true); c.restore();
-    }
-    c.filter = "none";
-    for(const d of drohnen){                                                         // Spuren
-      if(d.weg || d.spur.length < 3 || d.typ === "quad") continue;
-      const rot = d.typ === "shahed" || d.typ === "jet";
-      for(let k = 2; k < d.spur.length; k += 1){
-        const a = (1 - k/d.spur.length);
-        const off = rot ? -d.s*0.47 : -d.s*0.5, p = d.spur[k];
-        c.fillStyle = rot ? `rgba(${Math.round(120*a)},${Math.round(255*a*a)},0,1)` : `rgba(${Math.round(150*a)},0,0,1)`;
-        const wk = d.kurs; c.beginPath(); c.arc(p[0] + Math.cos(wk)*off, p[1] + Math.sin(wk)*off, (rot ? d.s*0.06 : d.s*0.025)*(0.6 + a), 0, 7); c.fill();
-      }
-    }
-    for(const d of drohnen) if(!d.weg) form(c, d, t, false);
-    explosionen(c, t);
-    return c.getImageData(0, 0, cols, rows).data;
-  }
-  /* Explosionen: Blitz, Feuerring, Rauch, Splitter */
-  const booms = [];
-  function explosionen(c, t){
-    for(let k = booms.length - 1; k >= 0; k--){
-      const e = booms[k], a = t - e.t0, s = e.s;
-      if(a > 2.6){ booms.splice(k, 1); continue; }
-      if(a < 0.45){ c.fillStyle = `rgba(255,0,0,${(1 - a/0.45).toFixed(3)})`; c.beginPath(); c.arc(e.x, e.y, s*(0.25 + a*1.5), 0, 7); c.fill(); }
-      if(a < 1.3){ c.strokeStyle = `rgba(0,255,0,${(1 - a/1.3).toFixed(3)})`; c.lineWidth = Math.max(cw, s*0.22*(1 - a/1.3)); c.beginPath(); c.arc(e.x, e.y, s*(0.3 + a*1.5), 0, 7); c.stroke(); }
-      if(a > 0.15){ const r = s*(0.4 + (a - 0.15)*0.7); c.fillStyle = `rgba(0,0,255,${(0.75*Math.max(0, 1 - (a - 0.15)/2.4)).toFixed(3)})`;
-        for(const [ox, oy] of e.rauch){ c.beginPath(); c.arc(e.x + ox*r*0.6, e.y + oy*r*0.6 - a*s*0.15, r*0.55, 0, 7); c.fill(); } }
-      for(const p of e.teile){
-        const f = a*(1 - a*0.22), x = e.x + p.vx*f, y = e.y + p.vy*f + a*a*s*0.25, al = Math.max(0, 1 - a/p.l); if(al <= 0) continue;
-        c.fillStyle = p.rot ? `rgba(0,255,0,${al.toFixed(3)})` : `rgba(255,0,0,${al.toFixed(3)})`; c.beginPath(); c.arc(x, y, Math.max(cw*0.6, s*0.04), 0, 7); c.fill();
-      }
-    }
-  }
-  function abschuss(d, t){
-    const teile = [];
-    for(let k = 0; k < 26; k++){ const w = Math.random()*Math.PI*2, v = d.s*(0.8 + Math.random()*2.2); teile.push({vx: Math.cos(w)*v, vy: Math.sin(w)*v, l: 0.7 + Math.random()*1.2, rot: Math.random() < 0.55}); }
-    const rauch = []; for(let k = 0; k < 5; k++) rauch.push([Math.random()*2 - 1, Math.random()*2 - 1]);
-    booms.push({x: d.x, y: d.y, s: d.s, t0: t, teile, rauch});
-    ringe.push({x: d.x, y: d.y, t0: t, st: 1.7});
-    blitz = t;
-    d.weg = t + 2.2 + Math.random()*2;
-  }
-  let blitz = -9;
-  function getroffen(px, py){
-    let best = null, bd = 1e9;
-    for(const d of drohnen){ if(d.weg) continue; const ab = Math.hypot(px - d.x, py - d.y); if(ab < d.s*0.62 && ab < bd){ best = d; bd = ab; } }
-    return best;
-  }
-  function feld(x, y, t){
-    const u = x*0.055, v = y*0.09;
-    let f = Math.sin(u + Math.sin(v*0.9 + t*0.8)*2.2 + t*0.6)
-          + Math.sin(v*1.3 - t*0.7 + Math.sin(u*0.7 - t*0.5)*2.0)
-          + 0.6*Math.sin((u + v)*0.8 + t*0.45 + Math.sin(u*0.35 + t*0.3)*2.6)
-          + 0.45*Math.sin(u*2.1 - v*1.4 + t*1.9 + Math.sin(v*0.5 + t)*1.5);           // feinere, schnellere Wellen
-    return f/3.0*0.5 + 0.5;
-  }
-  /* Druckwellen: Ringe, die immer wieder irgendwo aufgehen und sich ausbreiten */
-  const ringe = [];
-  let naechsterRing = 0.4;
-  function ringeBewegen(t){
-    if(t > naechsterRing){ ringe.push({x: Math.random()*W, y: H*(0.15 + Math.random()*0.6), t0: t, st: 0.7 + Math.random()*0.5}); naechsterRing = t + 0.9 + Math.random()*1.4; }
-    while(ringe.length && t - ringe[0].t0 > 4.5) ringe.shift();
-  }
-  function ringWert(px, py, t){
-    let w = 0;
-    for(const r of ringe){
-      const a = t - r.t0, rad = a*Math.max(W, 600)*0.16, d = Math.hypot(px - r.x, py - r.y), x = (d - rad)/48;
-      if(x > -3 && x < 3) w += Math.exp(-x*x)*r.st*Math.max(0, 1 - a/4.5) + (x < 0 ? Math.exp(-x*x*0.3)*0.12*Math.max(0, 1 - a/4.5)*Math.sin(d*0.09 - a*9) : 0);
-    }
-    return w;
-  }
-  function hash(i, j, k){ let h = (i*374761393 + j*668265263 + k*2147483647) | 0; h = (h ^ (h >>> 13))*1274126177; return ((h ^ (h >>> 16)) >>> 0)/4294967296; }
-  function bild(now){
-    const t = (now - start)/1000, ein = Math.min(1, t/1.6), bw = Math.ceil(ch*dpr), sw = cw*dpr, sh = ch*dpr;
-    cx.clearRect(0, 0, cv.width, cv.height);
-    const dt = letzt ? Math.min(0.05, (now - letzt)/1000) : 0.016; letzt = now; bewegen(dt, t);
-    const M = maske(t); ringeBewegen(t);
-    const tick = Math.floor(t*12), bl = Math.max(0, 1 - (t - blitz)/0.35)*0.35;
-    for(let j = 0; j < rows; j++){
-      const ny = j/rows;
-      for(let i = 0; i < cols; i++){
-        const nx = i/cols;
-        let b = feld(i*cw/10.8, j*ch/9.4, t);
-        b = Math.pow(b, 1.55);
-        const scan = Math.exp(-Math.pow((nx - ((t*0.11) % 1.4 - 0.2))*14, 2))*0.35;           // Abtaststreifen läuft quer durch
-        b += ringWert(i*cw, j*ch, t)*0.9 + scan*(0.4 + b);
-        const rand = Math.min(1, nx*6, (1 - nx)*6);               // weich zum Rand
-        b *= 0.35 + 0.65*rand;
-        const welle = 0; b += bl;
-        const o = (j*cols + i)*4, dv = M[o]/255, dr = M[o+1]/255, ds = M[o+2]/255;
-        b *= (1 - 0.7*ds)*(1 - 0.75*Math.min(1, dv*1.5));                           // Schatten und Platz für die Drohne
-        let drot = false;
-        let kante = -1;
-        if(dv > 0.06){
-          const gx = (i + 1 < cols ? M[o+4] : 0) - (i > 0 ? M[o-4] : 0), gy = (j + 1 < rows ? M[o+cols*4] : 0) - (j > 0 ? M[o-cols*4] : 0);
-          const gl = Math.hypot(gx/cw, gy/ch)*ch;
-          if(gl > 150 && dv < 0.97 || gl > 230){                                    // Rand der Drohne: Strichzeichen in Richtung der Kante
-            let w = Math.atan2(gy/ch, gx/cw)*180/Math.PI + 90; w = ((w % 180) + 180) % 180;
-            kante = w < 22.5 || w >= 157.5 ? 0 : w < 67.5 ? 3 : w < 112.5 ? 1 : 2;
-            b = 1;
-          } else b = Math.max(b, 0.42 + dv*0.3);
-        }
-        if(dr > 0.18){ b = Math.max(b, 0.35 + dr*0.65); drot = true; }
-        const r = hash(i, j, 0);
-        if(r > ein*1.02 && dv < 0.06 && !drot) continue;                                  // Einblenden: Zeichen tauchen nach und nach auf
-        let idx, rot = false, a, reihe = 0;
-        const flack = dv < 0.06 && !drot && hash(i, j, tick) < 0.006 + welle*0.05 + scan*0.06;         // vereinzelt Glitch-Zeichen
-        if(kante >= 0){ idx = RAMPE.length + ZUF.length + kante; a = 1; rot = drot; }
-        else if(flack && b > 0.12){ idx = RAMPE.length + Math.floor(hash(j, i, tick)*ZUF.length); a = 0.9; rot = hash(i, j, tick + 7) < 0.25; }
-        else {
-          const k = Math.min(RAMPE.length - 1, Math.floor(b*RAMPE.length)); if(k <= 0) continue;
-          idx = k; a = 0.25 + Math.min(1, b)*0.75;
-          if((b > 0.86 && r < 0.035 && dv < 0.06) || drot) rot = true;
-          if(drot || dv > 0.06) a = Math.max(a, 0.85);
-        }
-        cx.globalAlpha = a;
-        if(dv > 0.06 || drot){                                                       // Drohne: ganze Form in Teamfarbe
-          let nd = null, nb = 1e9; const px = i*cw, py = j*ch;
-          for(const e of drohnen){ if(e.weg) continue; const q = Math.hypot(px - e.x, py - e.y); if(q < nb){ nb = q; nd = e; } }
-          if(nd && (nb < nd.s*1.1 || (drot && nb < nd.s*6))) reihe = nd.team === "ua" ? 2 : 1;
-          else if(rot) reihe = 1;
-        } else if(rot) reihe = 1;
-        cx.drawImage(atlas, idx*aw, reihe*bw, aw, bw, i*sw, j*sh, sw, sh);
-      }
-    }
-    cx.globalAlpha = 1;
-  }
-  const TOUCH = matchMedia("(hover:none),(pointer:coarse)").matches; let zuletztB = 0;
-  function lauf(now){ const schritt = document.documentElement.classList.contains("lite") ? 48 : TOUCH ? 31 : 0; if(now - zuletztB > schritt){ zuletztB = now; bild(now); } raf = (sicht && !still && !document.hidden) ? requestAnimationFrame(lauf) : 0; }
-  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && sicht && !raf && !still) raf = requestAnimationFrame(lauf); });
-  const zeig = new IntersectionObserver(es=>{ sicht = es[0].isIntersecting; if(sicht && !raf && !still) raf = requestAnimationFrame(lauf); });
-  zeig.observe(box);
-  const lage = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  box.addEventListener("pointerdown", e=>{ const [x, y] = lage(e), d = getroffen(x, y); if(d) abschuss(d, (performance.now() - start)/1000); });
-  box.addEventListener("pointermove", e=>{ if(e.pointerType !== "mouse") return; const [x, y] = lage(e); box.style.cursor = getroffen(x, y) ? "pointer" : ""; });
-  const rs = ()=>{ groesse(); if(still) bild(start + 4000); };
-  window.addEventListener("resize", rs);
-  (document.fonts ? document.fonts.load('15px "Plyus Sans"') : Promise.resolve()).then(()=>{ groesse(); if(still) bild(start + 4000); else raf = requestAnimationFrame(lauf); });
-  asciiStop = ()=>{ cancelAnimationFrame(raf); zeig.disconnect(); window.removeEventListener("resize", rs); };
+  return html;
+}
+let wellenIO = null;
+function wellenStart(){
+  if(wellenIO){ wellenIO.disconnect(); wellenIO = null; }
+  const box = document.getElementById("wellen"); if(!box || !("IntersectionObserver" in window)) return;
+  wellenIO = new IntersectionObserver(es=>box.classList.toggle("ruht", !es[0].isIntersecting)); wellenIO.observe(box);   // außer Sicht ruhen
 }
 
 
@@ -476,10 +237,10 @@ async function liste(){
   document.title = "Blog · Plyus";
   try{
     const d = await hole("blog/index.json"), L = d.beitraege || [];
-    main.innerHTML = '<div class="ascii" id="ascii"><div class="cv"><canvas></canvas></div><div class="ttl"><span class="eyebrow">Berichte</span>' + BLOG_SZUG + '</div></div>' + (L.length ? '<div class="posts">' + L.map(b=>{ const bild = sicher(b.cover || b.bild);
+    main.innerHTML = '<div class="wellen" id="wellen">' + wellenHtml() + '<div class="ttl"><span class="eyebrow">Berichte</span>' + BLOG_SZUG + '</div></div>' + (L.length ? '<div class="posts">' + L.map(b=>{ const bild = sicher(b.cover || b.bild);
       return '<a class="post' + (bild ? "" : " ohne") + '" href="#' + encodeURIComponent(b.id) + '">' + (bild ? '<div class="b" style="background-image:url(&quot;' + esc(bild) + '&quot;)"></div>' : "") + '<div><span class="eyebrow">' + esc(datum(b.datum)) + '</span><h2>' + esc(b.titel) + '</h2><p class="flimmer" data-t="' + esc(ohneMarkup(b.kurz || "")) + '"></p></div></a>'; }).join("") + '</div>' : '<p class="leer">Noch keine Beiträge.</p>');
-  }catch(e){ main.innerHTML = '<div class="ascii" id="ascii"><div class="cv"><canvas></canvas></div><div class="ttl">' + BLOG_SZUG + '</div></div><p class="leer">Die Beiträge konnten nicht geladen werden.</p>'; }
-  asciiStart(); flimmern();
+  }catch(e){ main.innerHTML = '<div class="wellen" id="wellen">' + wellenHtml() + '<div class="ttl">' + BLOG_SZUG + '</div></div><p class="leer">Die Beiträge konnten nicht geladen werden.</p>'; }
+  wellenStart(); flimmern();
 }
 async function beitrag(id){
   if(!/^[\w-]+$/.test(id)) return liste();
@@ -511,7 +272,7 @@ function farbenAusBild(im){
     s.style.setProperty("--c1", mittel(0, 8, 6, 16)); s.style.setProperty("--c3", mittel(8, 16, 4, 16)); s.style.setProperty("--c2", mittel(16, 24, 6, 16));
   }catch(e){}
 }
-function route(){ document.body.classList.remove("artikel"); clearInterval(flimmerIv); if(asciiStop){ asciiStop(); asciiStop = null; } const id = decodeURIComponent(location.hash.slice(1)); id ? beitrag(id) : liste(); }
+function route(){ document.body.classList.remove("artikel"); clearInterval(flimmerIv); if(wellenIO){ wellenIO.disconnect(); wellenIO = null; } const id = decodeURIComponent(location.hash.slice(1)); id ? beitrag(id) : liste(); }
 addEventListener("hashchange", route); route();
 /* Menü */
 (function(){ const m = document.getElementById("menu"), bt = document.getElementById("burger");
@@ -523,6 +284,6 @@ addEventListener("hashchange", route); route();
 })();
 
 </script>
-<script src="zaehler.js?v=202612221208" defer></script>
+<script src="zaehler.js?v=202612241415" defer></script>
 </body>
 </html>
