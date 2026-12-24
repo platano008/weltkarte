@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="bild/plyus-16.png">
 <link rel="icon" type="image/png" sizes="64x64" href="bild/plyus-64.png">
 <link rel="apple-touch-icon" href="bild/plyus-180.png">
-<link rel="stylesheet" href="style.css?v=202612241420">
+<link rel="stylesheet" href="style.css?v=202612241423">
 <style>
 /* Blog in Weiß wie die Berichte auf der Startseite: Farben umgedreht */
 :root{--fg:#0a0a0a;--muted:#6b6b6b;--faint:#9a9a9a;--line:#e6e6e6;--line-2:#d4d4d4;--volt:#0a0a0a;--ink:#fff;color-scheme:light}
@@ -135,7 +135,7 @@ article figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corn
 .post p.flimmer{overflow-wrap:normal}
 .flimmer .fz{display:inline-block;text-align:center;overflow:hidden;vertical-align:bottom;white-space:pre}
 </style>
-<script src="lang.js?v=202612241420" defer></script>
+<script src="lang.js?v=202612241423" defer></script>
 </head>
 <body>
 <script>(function(){ try{ const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; if(c <= 4 || m <= 4 || matchMedia("(hover:none),(pointer:coarse)").matches) document.documentElement.classList.add("lite"); }catch(e){} })();</script>
@@ -187,27 +187,29 @@ function wellenStart(){
     cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ch = W < 640 ? 12 : 16; cw = ch*0.62; cols = Math.ceil(W/cw) + 1;
     cx.font = `600 ${Math.round(ch*0.9)}px "Plyus Sans", ui-monospace, Menlo, monospace`; cx.textAlign = "center"; cx.textBaseline = "middle";
-    const n = W < 640 ? 6 : 8, mitte = H/2, luft = Math.min(H*.2, 140), sp = (mitte - luft - H*.1)/(n/2 - 1);   // Abstand zweier Wellen
-    wellen = Array.from({length:n}, (_, k)=>{ const oben = k < n/2, g = oben ? k/(n/2 - 1) : (k - n/2)/(n/2 - 1), f = oben ? g*.5 : 1 - g*.5;   // g: 0 = Rand … 1 = an der Mitte; sin(f·π) ist an der Mitte 1
-      return {y0: oben ? H*.1 + g*(mitte - luft - H*.1) : mitte + luft + (1 - g)*(H*.9 - mitte - luft),
-        a: sp*(.26 + .14*Math.sin(f*Math.PI)), l: (W < 640 ? 460 : 820)*(1 + (k % 3)*.22), v: (k % 2 ? -1 : 1)*(.5 + (k % 3)*.16), ph: k*1.7,
-        d: 1 + .6*Math.sin(f*Math.PI),                                      // Dicke in Zeilen
-        farbe: k === 1 ? "#e01e3c" : k === n - 2 ? "#1f6fd6" : "#141414"}; });
+    /* gleiche Wellen wie im ersten Entwurf (13 Linien, oben und unten, in der Mitte Platz), nur aus Zeichen */
+    const n = 13, P = Math.max(W, 1200), sy = H/600;
+    wellen = Array.from({length:n}, (_, k)=>{ const f = k/(n - 1), oben = f < .5, g = oben ? f*2 : (f - .5)*2;
+      const y0 = (oben ? 40 + g*(300 - 92 - 40) : 300 + 92 + (1 - g)*(600 - 40 - 300 - 92))*sy;
+      return {y0, a:(14 + 26*Math.sin(f*Math.PI))*sy, l:P/(1 + (k % 3)), ph:k*.9, v:(k % 2 ? -1 : 1)*(2*Math.PI*P/(1 + (k % 3)))/((38 + (k*7) % 26)*P/(1 + (k % 3))),
+        hell:.35 + .65*Math.sin(f*Math.PI), gr:ch*(.75 + .35*Math.sin(f*Math.PI))}; });
   }
-  /* jede Welle ist ein weicher Streifen aus Zeichen: auf der Linie dicht (@ # %), zum Rand hin locker (+ - : .) */
-  const RAMPE = " .:-=+*#%@";
+  /* Zeichen laufen in gleichen Abständen an der Kurve entlang und drehen sich mit ihr; jede Stelle behält ihr Zeichen (kein Flimmern) */
+  const ZS = "~-=+*:/#%@&x";
   function bild(t){
-    cx.clearRect(0, 0, W, H);
-    for(const w of wellen){
-      cx.fillStyle = w.farbe;
-      for(let c = 0; c < cols; c++){
-        const x = c*cw, yy = w.y0 + Math.sin(x/w.l*Math.PI*2 + t*w.v + w.ph)*w.a;
-        for(let r = Math.floor((yy - w.d*ch)/ch); r <= Math.ceil((yy + w.d*ch)/ch); r++){
-          const v = 1 - Math.abs(r*ch - yy)/(w.d*ch); if(v <= .08) continue;
-          cx.fillText(RAMPE[Math.min(RAMPE.length - 1, Math.ceil(v*(RAMPE.length - 1)))], x, r*ch);
-        }
+    cx.clearRect(0, 0, W, H); cx.fillStyle = "#111";
+    for(const [k, w] of wellen.entries()){
+      const y = x=>w.y0 + Math.sin(x/w.l*Math.PI*2 + t*w.v + w.ph)*w.a + Math.sin(x/w.l*Math.PI*4 + w.ph*1.7 + t*w.v*2)*w.a*.22;
+      cx.globalAlpha = w.hell; cx.font = `600 ${Math.round(w.gr)}px "Plyus Sans", ui-monospace, Menlo, monospace`;
+      const schritt = w.gr*.78; let x = -schritt, i = 0;
+      while(x < W + schritt){
+        const yy = y(x), s = (y(x + 1) - y(x - 1))/2;
+        cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.translate(x, yy); cx.rotate(Math.atan(s));
+        cx.fillText(ZS[(i*7 + k*3) % ZS.length], 0, 0);
+        x += schritt/Math.sqrt(1 + s*s); i++;
       }
     }
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.globalAlpha = 1;
   }
   function lauf(now){ raf = 0; if(!sicht) return; raf = requestAnimationFrame(lauf); if(now - letzt < 42) return; letzt = now; bild(now/1000); }
   groesse(); bild(0);
@@ -299,6 +301,6 @@ addEventListener("hashchange", route); route();
 })();
 
 </script>
-<script src="zaehler.js?v=202612241420" defer></script>
+<script src="zaehler.js?v=202612241423" defer></script>
 </body>
 </html>
