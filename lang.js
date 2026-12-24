@@ -14,7 +14,7 @@
     "Nach unten":"Scroll down", "Sprache":"Language", "Zur Startseite":"Back to home", "Schließen":"Close",
     // Startseite
     "Sektor":"Sector", "Russo-Ukrainian War":"Russo-Ukrainian War", "Lagedaten":"Map data", "Veränderungen":"Changes", "Lagekarte Ukraine":"Ukraine situation map",
-    "Zur Lagekarte":"Open the map", "03 · Berichte":"03 · Reports", "Berichte":"Reports",
+    "Zur Lagekarte":"Open the map", "03 · Berichte":"03 · Reports",
     "Einordnung":"Context", "statt Eilmeldung.":"not breaking news.",
     "Hintergründe zu den wichtigsten Veränderungen: was passiert ist, warum es zählt und was als Nächstes kommen kann.":"Background on the most important changes: what happened, why it matters and what could come next.",
     "Alle Berichte":"All reports", "Akte in Vorbereitung":"File in preparation", "In Vorbereitung":"In preparation",
