@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="bild/plyus-16.png">
 <link rel="icon" type="image/png" sizes="64x64" href="bild/plyus-64.png">
 <link rel="apple-touch-icon" href="bild/plyus-180.png">
-<link rel="stylesheet" href="style.css?v=202612241415">
+<link rel="stylesheet" href="style.css?v=202612241420">
 <style>
 /* Blog in Weiß wie die Berichte auf der Startseite: Farben umgedreht */
 :root{--fg:#0a0a0a;--muted:#6b6b6b;--faint:#9a9a9a;--line:#e6e6e6;--line-2:#d4d4d4;--volt:#0a0a0a;--ink:#fff;color-scheme:light}
@@ -77,13 +77,8 @@ article.b-blatt{position:relative;z-index:1;width:auto;margin:calc(-1 * clamp(12
 .zur{display:inline-block;margin-bottom:34px;color:var(--muted);text-decoration:none;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
 .zur:hover{color:var(--fg)}
 @media (max-width:640px){.post{grid-template-columns:1fr}}
-.wellen{position:relative;margin:calc(-1*clamp(40px,8vw,90px) - 64px) calc(50% - 50vw) clamp(60px,8vw,110px);height:clamp(380px,66vh,660px);overflow:hidden;display:grid;place-items:center;-webkit-mask:linear-gradient(transparent,#000 14%,#000 82%,transparent);mask:linear-gradient(transparent,#000 14%,#000 82%,transparent)}   /* Wellen laufen oben und unten weich aus; eine Wellenlänge ist nie schmaler als 1200 px */
-.wellen .w{position:absolute;left:0;top:0;width:max(200%,2400px);height:100%;animation:welle var(--d) linear infinite;animation-direction:var(--r,normal);will-change:transform}
-.wellen .w svg{width:100%;height:100%;display:block;overflow:visible}
-.wellen .w path{fill:none;stroke:var(--c,#111);stroke-width:var(--s,1.4);vector-effect:non-scaling-stroke;stroke-linecap:round}
-.wellen.ruht .w{animation-play-state:paused}
-@keyframes welle{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.wellen .w{animation:none}}
+.wellen{position:relative;margin:calc(-1*clamp(40px,8vw,90px) - 64px) calc(50% - 50vw) clamp(60px,8vw,110px);height:clamp(380px,66vh,660px);overflow:hidden;display:grid;place-items:center;-webkit-mask:linear-gradient(transparent,#000 12%,#000 84%,transparent);mask:linear-gradient(transparent,#000 12%,#000 84%,transparent)}   /* Wellen aus Zeichen, laufen oben und unten weich aus */
+.wellen canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wellen .ttl{position:relative;z-index:2;text-align:center;pointer-events:none;padding:clamp(18px,3vw,34px) clamp(26px,5vw,60px);background:radial-gradient(closest-side,#fff 62%,rgba(255,255,255,0))}
 .wellen .ttl .eyebrow{margin-bottom:6px}
 .wellen .gross{margin:0;font-size:clamp(76px,17vw,220px);line-height:.86}
@@ -140,7 +135,7 @@ article figure.cover img{border-radius:calc(18px * var(--ecke,1))!important;corn
 .post p.flimmer{overflow-wrap:normal}
 .flimmer .fz{display:inline-block;text-align:center;overflow:hidden;vertical-align:bottom;white-space:pre}
 </style>
-<script src="lang.js?v=202612241415" defer></script>
+<script src="lang.js?v=202612241420" defer></script>
 </head>
 <body>
 <script>(function(){ try{ const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; if(c <= 4 || m <= 4 || matchMedia("(hover:none),(pointer:coarse)").matches) document.documentElement.classList.add("lite"); }catch(e){} })();</script>
@@ -178,27 +173,47 @@ const hole = async p => { const r = await fetch(p, {cache:"no-cache"}); if(!r.ok
 
 
 /* ASCII-Feld oben in der Blog-Übersicht: fließende Wolke aus Tastaturzeichen, reagiert auf Maus/Finger */
-/* Kopf der Blogseite: ruhige, saubere Wellenlinien. Jede Linie ist ein eigenes SVG doppelter Breite, das nur seitlich gleitet
-   (läuft auf der Grafikkarte, kein Neuzeichnen); die Form wiederholt sich genau nach einer Breite, dadurch gibt es keinen Sprung. */
-function wellenHtml(){
-  const P = 1200, H = 600, n = 13, mitte = H/2, luft = 92;         // in der Mitte bleibt Platz für „Blog“
-  let html = "";
-  for(let k = 0; k < n; k++){
-    const f = k/(n - 1), oben = f < .5, g = oben ? f*2 : (f - .5)*2;   // 0 = Rand, 1 = an der Mitte
-    const y0 = oben ? 40 + g*(mitte - luft - 40) : mitte + luft + (1 - g)*(H - 40 - mitte - luft);
-    const a = 14 + 26*Math.sin(f*Math.PI), w = 1 + (k % 3), ph = k*0.9;
-    let d = "";
-    for(let x = 0; x <= 2*P; x += 20){ const t = x/P*Math.PI*2*w; d += (x ? "L" : "M") + x + " " + (y0 + Math.sin(t + ph)*a + Math.sin(t*2 + ph*1.7)*a*.22).toFixed(1); }
-    const farbe = k === 4 ? "#e01e3c" : k === 8 ? "#1f6fd6" : "#111", dicke = farbe === "#111" ? (1 + .9*Math.sin(f*Math.PI)).toFixed(2) : 2;
-    html += `<div class="w" style="--d:${(38 + (k*7) % 26)}s;${k % 2 ? "--r:reverse;" : ""}--c:${farbe};--s:${dicke};opacity:${(.35 + .65*Math.sin(f*Math.PI)).toFixed(2)}"><svg viewBox="0 0 ${2*P} ${H}" preserveAspectRatio="none"><path d="${d}"/></svg></div>`;
-  }
-  return html;
-}
-let wellenIO = null;
+/* Kopf der Blogseite: Wellen aus Zeichen. Jede Welle ist eine Zeichenreihe, die als Sinus durchs Bild läuft:
+   flach „-“, steigend „/“, fallend „\\“, Kämme „~“, darüber und darunter feine Punkte als Gischt. In der Mitte bleibt Platz für „Blog“.
+   Gezeichnet wird mit höchstens 24 Bildern pro Sekunde und nur, solange der Kopf zu sehen ist. */
+let wellenStop = null;
 function wellenStart(){
-  if(wellenIO){ wellenIO.disconnect(); wellenIO = null; }
-  const box = document.getElementById("wellen"); if(!box || !("IntersectionObserver" in window)) return;
-  wellenIO = new IntersectionObserver(es=>box.classList.toggle("ruht", !es[0].isIntersecting)); wellenIO.observe(box);   // außer Sicht ruhen
+  if(wellenStop){ wellenStop(); wellenStop = null; }
+  const box = document.getElementById("wellen"); if(!box) return;
+  const cv = box.querySelector("canvas"), cx = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, dpr, ch, cw, cols, wellen = [], raf = 0, sicht = true, letzt = 0;
+  function groesse(){
+    dpr = Math.min(devicePixelRatio || 1, 2); W = box.clientWidth; H = box.clientHeight;
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ch = W < 640 ? 12 : 16; cw = ch*0.62; cols = Math.ceil(W/cw) + 1;
+    cx.font = `600 ${Math.round(ch*0.9)}px "Plyus Sans", ui-monospace, Menlo, monospace`; cx.textAlign = "center"; cx.textBaseline = "middle";
+    const n = W < 640 ? 6 : 8, mitte = H/2, luft = Math.min(H*.2, 140), sp = (mitte - luft - H*.1)/(n/2 - 1);   // Abstand zweier Wellen
+    wellen = Array.from({length:n}, (_, k)=>{ const oben = k < n/2, g = oben ? k/(n/2 - 1) : (k - n/2)/(n/2 - 1), f = oben ? g*.5 : 1 - g*.5;   // g: 0 = Rand … 1 = an der Mitte; sin(f·π) ist an der Mitte 1
+      return {y0: oben ? H*.1 + g*(mitte - luft - H*.1) : mitte + luft + (1 - g)*(H*.9 - mitte - luft),
+        a: sp*(.26 + .14*Math.sin(f*Math.PI)), l: (W < 640 ? 460 : 820)*(1 + (k % 3)*.22), v: (k % 2 ? -1 : 1)*(.5 + (k % 3)*.16), ph: k*1.7,
+        d: 1 + .6*Math.sin(f*Math.PI),                                      // Dicke in Zeilen
+        farbe: k === 1 ? "#e01e3c" : k === n - 2 ? "#1f6fd6" : "#141414"}; });
+  }
+  /* jede Welle ist ein weicher Streifen aus Zeichen: auf der Linie dicht (@ # %), zum Rand hin locker (+ - : .) */
+  const RAMPE = " .:-=+*#%@";
+  function bild(t){
+    cx.clearRect(0, 0, W, H);
+    for(const w of wellen){
+      cx.fillStyle = w.farbe;
+      for(let c = 0; c < cols; c++){
+        const x = c*cw, yy = w.y0 + Math.sin(x/w.l*Math.PI*2 + t*w.v + w.ph)*w.a;
+        for(let r = Math.floor((yy - w.d*ch)/ch); r <= Math.ceil((yy + w.d*ch)/ch); r++){
+          const v = 1 - Math.abs(r*ch - yy)/(w.d*ch); if(v <= .08) continue;
+          cx.fillText(RAMPE[Math.min(RAMPE.length - 1, Math.ceil(v*(RAMPE.length - 1)))], x, r*ch);
+        }
+      }
+    }
+  }
+  function lauf(now){ raf = 0; if(!sicht) return; raf = requestAnimationFrame(lauf); if(now - letzt < 42) return; letzt = now; bild(now/1000); }
+  groesse(); bild(0);
+  const rs = ()=>{ groesse(); bild(performance.now()/1000); }; addEventListener("resize", rs);
+  const io = new IntersectionObserver(es=>{ sicht = es[0].isIntersecting; if(sicht && !still && !raf) raf = requestAnimationFrame(lauf); }); io.observe(box);
+  wellenStop = ()=>{ cancelAnimationFrame(raf); io.disconnect(); removeEventListener("resize", rs); };
 }
 
 
@@ -237,9 +252,9 @@ async function liste(){
   document.title = "Blog · Plyus";
   try{
     const d = await hole("blog/index.json"), L = d.beitraege || [];
-    main.innerHTML = '<div class="wellen" id="wellen">' + wellenHtml() + '<div class="ttl"><span class="eyebrow">Berichte</span>' + BLOG_SZUG + '</div></div>' + (L.length ? '<div class="posts">' + L.map(b=>{ const bild = sicher(b.cover || b.bild);
+    main.innerHTML = '<div class="wellen" id="wellen"><canvas></canvas><div class="ttl"><span class="eyebrow">Berichte</span>' + BLOG_SZUG + '</div></div>' + (L.length ? '<div class="posts">' + L.map(b=>{ const bild = sicher(b.cover || b.bild);
       return '<a class="post' + (bild ? "" : " ohne") + '" href="#' + encodeURIComponent(b.id) + '">' + (bild ? '<div class="b" style="background-image:url(&quot;' + esc(bild) + '&quot;)"></div>' : "") + '<div><span class="eyebrow">' + esc(datum(b.datum)) + '</span><h2>' + esc(b.titel) + '</h2><p class="flimmer" data-t="' + esc(ohneMarkup(b.kurz || "")) + '"></p></div></a>'; }).join("") + '</div>' : '<p class="leer">Noch keine Beiträge.</p>');
-  }catch(e){ main.innerHTML = '<div class="wellen" id="wellen">' + wellenHtml() + '<div class="ttl">' + BLOG_SZUG + '</div></div><p class="leer">Die Beiträge konnten nicht geladen werden.</p>'; }
+  }catch(e){ main.innerHTML = '<div class="wellen" id="wellen"><canvas></canvas><div class="ttl">' + BLOG_SZUG + '</div></div><p class="leer">Die Beiträge konnten nicht geladen werden.</p>'; }
   wellenStart(); flimmern();
 }
 async function beitrag(id){
@@ -272,7 +287,7 @@ function farbenAusBild(im){
     s.style.setProperty("--c1", mittel(0, 8, 6, 16)); s.style.setProperty("--c3", mittel(8, 16, 4, 16)); s.style.setProperty("--c2", mittel(16, 24, 6, 16));
   }catch(e){}
 }
-function route(){ document.body.classList.remove("artikel"); clearInterval(flimmerIv); if(wellenIO){ wellenIO.disconnect(); wellenIO = null; } const id = decodeURIComponent(location.hash.slice(1)); id ? beitrag(id) : liste(); }
+function route(){ document.body.classList.remove("artikel"); clearInterval(flimmerIv); if(wellenStop){ wellenStop(); wellenStop = null; } const id = decodeURIComponent(location.hash.slice(1)); id ? beitrag(id) : liste(); }
 addEventListener("hashchange", route); route();
 /* Menü */
 (function(){ const m = document.getElementById("menu"), bt = document.getElementById("burger");
@@ -284,6 +299,6 @@ addEventListener("hashchange", route); route();
 })();
 
 </script>
-<script src="zaehler.js?v=202612241415" defer></script>
+<script src="zaehler.js?v=202612241420" defer></script>
 </body>
 </html>
