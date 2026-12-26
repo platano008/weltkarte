@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612261701">
+<link rel="stylesheet" href="style.css?v=202612261708">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -319,8 +319,7 @@ a.akte:hover{border-color:#fff;transform:translateX(6px)}
 @media (max-width:640px){.akte{padding:18px 16px 20px}
 .stempel{right:14px;font-size:10px}}
 /* ===== Titelbild: Nachbarländer und scharfe Zeichen ===== */
-.nb{position:absolute;left:-60%;top:-60%;width:220%;height:220%;overflow:visible;pointer-events:none;opacity:0;transition:opacity 2.4s ease .2s}
-.nb.an{opacity:1}
+.nb{position:absolute;left:-60%;top:-60%;width:220%;height:220%;overflow:visible;pointer-events:none}
 .nb-l{fill:none;stroke:rgba(255,255,255,.34);stroke-width:1.4;stroke-linejoin:round}
 .nb-p{fill:none;stroke:#4a4a4a;stroke-width:1;stroke-linejoin:round}
 .nb-n{fill:rgba(255,255,255,.42);font:600 15px "IBM Plex Mono",monospace;letter-spacing:.42em;text-anchor:middle}
@@ -329,8 +328,9 @@ a.akte:hover{border-color:#fff;transform:translateX(6px)}
 /* Anfang flüssig: in der großen Kartengrafik läuft nichts mehr einzeln, sie wird als Ganzes eingeblendet */
 #viz *{animation:none!important}
 .v-ua,.v-front,.v-uafront{stroke-dasharray:none!important}
-#viz{opacity:0;transition:opacity 1.6s ease .5s}
-#viz.an{opacity:1}
+/* die flache Karte blendet als Ganzes ein (die Ebene wird nur heller, nichts muss neu gezeichnet werden) */
+#dreh{opacity:0;transition:opacity 1.6s ease .3s}
+#dreh.an{opacity:1}
 .koepfe{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .kopf{position:absolute;left:0;top:0;opacity:0;transition:opacity .5s;will-change:transform}
 .kopf.an{opacity:1}
@@ -580,7 +580,7 @@ html.lite .gx-funken,html.lite .gx-feuer{display:none}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612261701" defer></script>
+<script src="lang.js?v=202612261708" defer></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -718,7 +718,6 @@ function drawViz(imp, recent){
       if(j.provinzen) el("path", {d:j.provinzen.map(zug).join(""), class:"nb-p"}, nbG);
       el("path", {d:j.linien.map(zug).join(""), class:"nb-l"}, nbG);
       j.namen.forEach(([n, lo, la, art])=>{ const q = P([lo, la]); el("text", {x:q[0].toFixed(1), y:q[1].toFixed(1), class:"nb-n" + (art === 1 ? " gross" : art === 2 ? " meer" : "")}, nbG).textContent = n.toUpperCase(); });
-      requestAnimationFrame(()=>requestAnimationFrame(()=>nb.classList.add("an")));
     }).catch(()=>{});
   }
   /* Seite nach Füllfarbe aus der Datei: rötlich = russisch, sonst ukrainisch (manche Ebenen sind in der Quelle gemischt) */
@@ -780,6 +779,10 @@ function drawViz(imp, recent){
         : k === "ua" ? '<svg width="30" height="21" viewBox="-1.5 -1.5 33 23"><rect x="0" y="0" width="30" height="20" fill="#80e0ff" stroke="#000" stroke-width="2"/><path d="M0 0L30 20M30 0L0 20" stroke="#000" stroke-width="1.8"/></svg>'
         : '<svg width="22" height="22" viewBox="-2 -2 26 26"><rect width="22" height="22" fill="#ffff80" stroke="#000" stroke-width="2"/></svg>';
       $("koepfe").appendChild(n); setTimeout(()=>{ n.classList.add("an"); if(window.kopfStart) kopfStart(); }, ab*1000); }
+    /* Karte erst einblenden und den Anflug erst starten, wenn alles fertig gezeichnet ist, auch die Nachbarländer (höchstens 1,5 s
+       auf sie warten). Sonst läuft der Anfang ungesehen ab und die Karte springt mitten im Sturzflug herein. */
+    const sichtbar = Promise.race([nachbarn().catch(()=>{}), new Promise(r=>setTimeout(r, 1500))])
+      .then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))).then(()=>{ $("dreh").classList.add("an"); });
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
       const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5, TH = -15, AN = 4000, AUS = 26000, WINKEL = 110, ENDE = AN + AUS;
       const orbit = $("orbit"), drehen = [$("dreh"), $("dreh3")], masten = [...ov.querySelectorAll(".mast")];
@@ -831,12 +834,9 @@ function drawViz(imp, recent){
         an = ()=>{ if(bereit && sicht && !rf && !tm && n < stufen.length){ basis = performance.now() - lauf; rf = requestAnimationFrame(takt); } };
         window.__intro = {sicht(v){ sicht = v; if(v) an(); else { cancelAnimationFrame(rf); clearTimeout(tm); rf = tm = 0; } }};
       }
-      /* erst senkrecht von oben stehen lassen und den Anflug starten, wenn die Seite fertig aufgebaut und gezeichnet ist;
-         sonst läuft der Anfang ungesehen ab, während der Browser noch rechnet */
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{ const los = ()=>{ bereit = true; an(); }; "requestIdleCallback" in window ? requestIdleCallback(los, {timeout:700}) : setTimeout(los, 150); }));
+      sichtbar.then(()=>{ bereit = true; an(); });
     }
   })();
-  requestAnimationFrame(()=>requestAnimationFrame(()=>$("viz").classList.add("an")));
   const tilt = $("tilt");
   requestAnimationFrame(()=>tilt.classList.add("on"));
   setTimeout(()=>{ const h = document.querySelector(".hero h1"); if(h) h.classList.add("done"); }, 2200);
@@ -1252,6 +1252,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612261701" defer></script>
+<script src="zaehler.js?v=202612261708" defer></script>
 </body>
 </html>
