@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612261718">
+<link rel="stylesheet" href="style.css?v=202612261726">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -583,7 +583,7 @@ html.lite .gx-funken,html.lite .gx-feuer{display:none}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612261718" defer></script>
+<script src="lang.js?v=202612261726" defer></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -799,47 +799,32 @@ function drawViz(imp, recent){
       /* danach dreht die Bühne nach rechts weiter und läuft sanft aus (dieselbe Kurve wie cubic-bezier(.3,.55,.35,1)); dann steht alles still */
       const kurve = (x1, y1, x2, y2)=>p=>{ let lo = 0, hi = 1, u = p; for(let n = 0; n < 22; n++){ u = (lo + hi)/2; const x = 3*(1-u)*(1-u)*u*x1 + 3*(1-u)*u*u*x2 + u*u*u; if(x < p) lo = u; else hi = u; } return 3*(1-u)*(1-u)*u*y1 + 3*(1-u)*u*u*y2 + u*u*u; };
       const winkel = kurve(.3, .55, .35, 1);
-      const VOLL = Math.max(AN, 5100), APPLE = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\/|Chromium|Edg\/|Android/.test(navigator.userAgent);
+      const VOLL = Math.max(AN, 5100);
       let an = ()=>{}, bereit = false, sicht = true;
-      if(APPLE){
-        /* iPhone, iPad und Safari: Dort bewegt der Grafikteil des Geräts die Bühne selbst und rechnet die Schärfe nur einmal aus.
-           Stellt die Seite die Lage dagegen Bild für Bild selbst ein, zeichnet Safari die riesige Karte bei jedem Schritt neu,
-           und der Anfang ruckelt. Deshalb hier die fertige Bewegung übergeben; nur die Köpfe der Stäbe laufen nach. */
-        const fl = Array.from({length:61}, (_, i)=>({transform:flug(i/60)})), zeit = {duration:ENDE, fill:"both", easing:"cubic-bezier(.3,.55,.35,1)"};
-        const A = [orbit.animate(fl, {duration:AN, fill:"both"}),
-          ...drehen.map(e=>e.animate([{transform:`rotateZ(${TH}deg)`}, {transform:`rotateZ(${TH + WINKEL}deg)`}], zeit)),
-          ...masten.map(m=>m.animate([{transform:`rotateZ(${-TH}deg)`}, {transform:`rotateZ(${-TH - WINKEL}deg)`}], zeit))];
-        A.forEach(a=>a.pause());
-        let rf = 0;
-        const koepfe = ()=>{ rf = 0; if(window.kopfSetzen) kopfSetzen(true); if(A[1].playState === "running") rf = requestAnimationFrame(koepfe); else if(window.kopfStart) kopfStart(); };
-        an = ()=>{ if(bereit && sicht && A[1].playState !== "finished"){ A.forEach(a=>a.play()); if(!rf) rf = requestAnimationFrame(koepfe); } };
-        window.__intro = {sicht(v){ sicht = v; if(v) an(); else { A.forEach(a=>{ if(a.playState === "running") a.pause(); }); cancelAnimationFrame(rf); rf = 0; } }};
-      } else {
-        /* Sparsame Uhr, ohne Animations-Maschinerie des Browsers: Sie setzt die Lage der Bühne selbst. Solange es schnell geht
-           (Sturzflug, Stäbe wachsen), höchstens 60-mal pro Sekunde (auch auf 120-Hz-Bildschirmen). Danach nur noch, wenn sich die
-           Bühne am Bildrand um gut einen Bildpunkt weitergedreht hat, höchstens 30-mal pro Sekunde; dazwischen schläft die Seite
-           ganz. Weil die Drehung ausläuft, werden die Schritte immer seltener. Bühne und Köpfe der Stäbe kommen im selben Schritt,
-           so zeichnet der Browser pro Schritt genau ein Bild. */
-        const R = Math.hypot(innerWidth, innerHeight)*0.5*S/1.5, stufen = [];
-        for(let t = VOLL, w0 = -1e9, t0 = -1e9; t < ENDE; t += 5){ const w = WINKEL*winkel(t/ENDE); if(t - t0 >= 33 && Math.abs(w - w0)*Math.PI/180*R >= 1.2){ stufen.push(t); w0 = w; t0 = t; } }
-        stufen.push(ENDE);
-        const setzen = (t, sparsam)=>{ const w = TH + WINKEL*winkel(Math.min(1, t/ENDE));
-          orbit.style.transform = flug(Math.min(1, t/AN)); const d = `rotateZ(${w.toFixed(3)}deg)`; drehen.forEach(e=>{ e.style.transform = d; });
-          const g = `rotateZ(${(-w).toFixed(3)}deg)`; masten.forEach(m=>{ m.style.transform = g; });
-          if(window.kopfSetzen) kopfSetzen(sparsam); };
-        setzen(0, true);                                                                    // erstes Bild: senkrecht von oben
-        let lauf = 0, basis = 0, zuletzt = -1e9, rf = 0, tm = 0, n = 0;
-        function takt(now){
-          rf = 0; lauf = now - basis;
-          if(lauf < VOLL){ rf = requestAnimationFrame(takt); if(now - zuletzt >= 12){ zuletzt = now; setzen(lauf, true); } return; }
-          if(lauf < stufen[n] - 17){ rf = requestAnimationFrame(takt); return; }            // Wecker kam etwas zu früh: auf das nächste Bild warten
-          while(n < stufen.length - 1 && stufen[n + 1] <= lauf) n++;
-          setzen(stufen[n++], false);
-          if(n < stufen.length && sicht) tm = setTimeout(()=>{ tm = 0; rf = requestAnimationFrame(takt); }, Math.max(0, stufen[n] - lauf - 20));
-        }
-        an = ()=>{ if(bereit && sicht && !rf && !tm && n < stufen.length){ basis = performance.now() - lauf; rf = requestAnimationFrame(takt); } };
-        window.__intro = {sicht(v){ sicht = v; if(v) an(); else { cancelAnimationFrame(rf); clearTimeout(tm); rf = tm = 0; } }};
+      /* Sparsame Uhr, ohne Animations-Maschinerie des Browsers: Sie setzt die Lage der Bühne selbst. Solange es schnell geht
+         (Sturzflug, Stäbe wachsen), höchstens 60-mal pro Sekunde (auch auf 120-Hz-Bildschirmen). Danach nur noch, wenn sich die
+         Bühne am Bildrand um gut einen Bildpunkt weitergedreht hat, höchstens 30-mal pro Sekunde; dazwischen schläft die Seite
+         ganz. Weil die Drehung ausläuft, werden die Schritte immer seltener. Bühne und Köpfe der Stäbe kommen im selben Schritt,
+         so zeichnet der Browser pro Schritt genau ein Bild. */
+      const R = Math.hypot(innerWidth, innerHeight)*0.5*S/1.5, stufen = [];
+      for(let t = VOLL, w0 = -1e9, t0 = -1e9; t < ENDE; t += 5){ const w = WINKEL*winkel(t/ENDE); if(t - t0 >= 33 && Math.abs(w - w0)*Math.PI/180*R >= 1.2){ stufen.push(t); w0 = w; t0 = t; } }
+      stufen.push(ENDE);
+      const setzen = t=>{ const w = TH + WINKEL*winkel(Math.min(1, t/ENDE));
+        orbit.style.transform = flug(Math.min(1, t/AN)); const d = `rotateZ(${w.toFixed(3)}deg)`; drehen.forEach(e=>{ e.style.transform = d; });
+        const g = `rotateZ(${(-w).toFixed(3)}deg)`; masten.forEach(m=>{ m.style.transform = g; });
+        if(window.kopfSetzen) kopfSetzen(); };
+      setzen(0);                                                                          // erstes Bild: senkrecht von oben
+      let lauf = 0, basis = 0, zuletzt = -1e9, rf = 0, tm = 0, n = 0;
+      function takt(now){
+        rf = 0; lauf = now - basis;
+        if(lauf < VOLL){ rf = requestAnimationFrame(takt); if(now - zuletzt >= 12){ zuletzt = now; setzen(lauf); } return; }
+        if(lauf < stufen[n] - 17){ rf = requestAnimationFrame(takt); return; }            // Wecker kam etwas zu früh: auf das nächste Bild warten
+        while(n < stufen.length - 1 && stufen[n + 1] <= lauf) n++;
+        setzen(stufen[n++]);
+        if(n < stufen.length && sicht) tm = setTimeout(()=>{ tm = 0; rf = requestAnimationFrame(takt); }, Math.max(0, stufen[n] - lauf - 20));
       }
+      an = ()=>{ if(bereit && sicht && !rf && !tm && n < stufen.length){ basis = performance.now() - lauf; rf = requestAnimationFrame(takt); } };
+      window.__intro = {sicht(v){ sicht = v; if(v) an(); else { cancelAnimationFrame(rf); clearTimeout(tm); rf = tm = 0; } }};
       los.then(()=>{ bereit = true; an(); });
     }
   })();
@@ -1165,7 +1150,7 @@ function berg(seiten){
 { const $ = id=>document.getElementById(id);
 /* ===== Köpfe der Stäbe: jedes Bild folgt der Spitze seines Stabs ===== */
 (function(){
-  const sec = $("koepfe").parentElement; let k = [], b = [], jeder = 0, rf = 0;
+  const sec = $("koepfe").parentElement; let k = [], b = [], rf = 0;
   function setzen(){
     if(k.length !== b.length || !k.length){ k = [...document.querySelectorAll("#koepfe .kopf")]; b = [...document.querySelectorAll(".mast .st b")]; if(!k.length) return; }
     const h = sec.getBoundingClientRect(), s = Math.max(0.62, Math.min(1.15, $("vizbox").clientWidth/1500));
@@ -1173,8 +1158,8 @@ function berg(seiten){
     for(let i=0;i<k.length;i++){ const r = rs[i]; if(!r) continue; const x = r.left - h.left, y = r.top - h.top + 1;
       k[i].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`; }   // … dann schreiben
   }
-  /* die Uhr des Anflugs ruft das bei jedem Schritt auf; im schnellen Teil reicht jedes zweite Bild */
-  window.kopfSetzen = sparsam=>{ if(sparsam && (jeder++ & 1)) return; setzen(); };
+  /* die Uhr des Anflugs ruft das bei jedem Schritt auf, so sitzen Köpfe und Stäbe immer im selben Bild */
+  window.kopfSetzen = setzen;
   /* sonst (Größe geändert, Kopf eingeblendet, ohne Bewegung) einmal setzen */
   window.kopfStart = ()=>{ if(!rf) rf = requestAnimationFrame(()=>{ rf = 0; setzen(); }); };
   addEventListener("resize", kopfStart);
@@ -1259,6 +1244,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612261718" defer></script>
+<script src="zaehler.js?v=202612261726" defer></script>
 </body>
 </html>
