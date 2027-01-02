@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612261726">
+<link rel="stylesheet" href="style.css?v=202701021516">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -274,8 +274,7 @@ a.gate:hover{border:0}
 .lay .k{fill:none;stroke:#ff5a6e;stroke-width:2.2;stroke-linejoin:round}
 /* Verbände: Stab mit Zeichen, zum Betrachter gedreht */
 .mast{width:0;height:0;transform-style:preserve-3d;transform:rotateZ(15deg)}
-.mast .st{position:absolute;left:-1px;bottom:0;width:2px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(0deg,rgba(255,255,255,.75),rgba(255,255,255,.15));animation:hoch .7s cubic-bezier(.2,1.5,.4,1) both}
-@keyframes hoch{from{transform:rotateX(-90deg) scaleY(0)}}
+.mast .st{position:absolute;left:-1px;bottom:0;width:2px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(0deg,rgba(255,255,255,.75),rgba(255,255,255,.15))}
 .mast .st{transform-style:preserve-3d}
 .mast b{position:absolute;left:50%;bottom:100%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(var(--kipp,48deg))}
 /* schwebendes Schild */
@@ -583,7 +582,7 @@ html.lite .gx-funken,html.lite .gx-feuer{display:none}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202612261726" defer></script>
+<script src="lang.js?v=202701021516" defer></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -694,10 +693,11 @@ function drawViz(imp, recent){
   /* Startzeichen fürs Titelbild: erst wenn alles gezeichnet ist, auch die Nachbarländer (auf die höchstens 1,5 s warten), wird die
      Karte eingeblendet. Einen Moment steht sie still von oben, damit auch ein Handy sie fertig aufbauen kann; dann starten
      Schriftzug, Sturzflug und Stäbe gemeinsam. Sonst liefe der Anfang ungesehen ab und die Karte spränge mittendrin herein. */
+  const vorbereiten = [], starten = [];
   const los = Promise.race([nachbarn().catch(()=>{}), new Promise(r=>setTimeout(r, 1500))])
     .then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
-    .then(()=>{ $("dreh").classList.add("an"); return new Promise(r=>setTimeout(r, 350)); })
-    .then(()=>{ document.querySelector("section.hero").classList.remove("wartet"); });
+    .then(()=>{ $("dreh").classList.add("an"); vorbereiten.forEach(f=>f()); return new Promise(r=>setTimeout(r, 350)); })
+    .then(()=>{ document.querySelector("section.hero").classList.remove("wartet"); starten.forEach(f=>f()); });
   const svg = $("viz"), F = (imp && imp.features) || [];
   const polys = (f)=>!f.geometry ? [] : f.geometry.type==="Polygon" ? [f.geometry.coordinates] : f.geometry.type==="MultiPolygon" ? f.geometry.coordinates : [];
   const area = F.filter(f=>f.properties && f.properties.art==="flaeche");
@@ -779,53 +779,61 @@ function drawViz(imp, recent){
       .filter(u=>u.x > 20 && u.x < W-20 && u.y > 20 && u.y < H-20).sort((a,b)=>a.dd-b.dd);
     const pick = []; for(const u of us){ if(pick.length >= (mob ? 8 : 16)) break; if(pick.every(q=>Math.hypot(q.x-u.x, q.y-u.y) > 26)) pick.push(u); }
     pick.forEach((u,i)=>{ const hgt = 34 + (i*37 % 30), k = u.s === "H" ? "ru" : u.s === "F" ? "ua" : "nn";
-      div("mast " + k, `left:${u.x.toFixed(1)}px;top:${u.y.toFixed(1)}px`).innerHTML = `<div class="st" style="height:${hgt}px;animation-delay:${(3.2 + i*0.07).toFixed(2)}s"><b></b></div>`; kopfDazu(k, 3.2 + i*0.07 + 0.5); });
+      div("mast " + k, `left:${u.x.toFixed(1)}px;top:${u.y.toFixed(1)}px`).innerHTML = `<div class="st" style="height:${hgt}px"><b></b></div>`; kopfDazu(k); });
     /* Die Zeichen selbst sitzen nicht in der 3D-Ebene (dort würden sie unscharf und gestaucht),
-       sondern flach darüber: jedes Bild wird an die Spitze seines Stabs gesetzt. */
-    function kopfDazu(k, ab){
+       sondern flach darüber, immer an der Spitze ihres Stabs. */
+    function kopfDazu(k){
       const n = document.createElement("div"); n.className = "kopf";
       n.innerHTML = k === "ru"
         ? '<svg width="26" height="26" viewBox="-2 -2 32 32"><path d="M14 0L28 14L14 28L0 14Z" fill="#ff8080" stroke="#000" stroke-width="2"/><path d="M7 7L21 21M21 7L7 21" stroke="#000" stroke-width="1.8"/></svg>'
         : k === "ua" ? '<svg width="30" height="21" viewBox="-1.5 -1.5 33 23"><rect x="0" y="0" width="30" height="20" fill="#80e0ff" stroke="#000" stroke-width="2"/><path d="M0 0L30 20M30 0L0 20" stroke="#000" stroke-width="1.8"/></svg>'
         : '<svg width="22" height="22" viewBox="-2 -2 26 26"><rect width="22" height="22" fill="#ffff80" stroke="#000" stroke-width="2"/></svg>';
-      $("koepfe").appendChild(n); los.then(()=>setTimeout(()=>{ n.classList.add("an"); if(window.kopfStart) kopfStart(); }, ab*1000)); }
-    if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
-      const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5, TH = -15, AN = 4000, AUS = 26000, WINKEL = 110, ENDE = AN + AUS;
+      $("koepfe").appendChild(n); }
+    const koepfe = [...$("koepfe").children], spitzen = [...ov.querySelectorAll(".mast .st b")], sec = $("koepfe").parentElement;
+    const kopfGroesse = ()=>Math.max(0.62, Math.min(1.15, $("vizbox").clientWidth/1500));
+    const kopfLage = (i, h, s)=>{ const r = spitzen[i].getBoundingClientRect(); return `translate(${(r.left - h.left).toFixed(1)}px,${(r.top - h.top + 1).toFixed(1)}px) scale(${s.toFixed(3)})`; };
+    /* ohne Bewegung (oder wenn alles steht): Zeichen einmal an ihre Stäbe setzen */
+    const kopfSetzen = ()=>{ const h = sec.getBoundingClientRect(), s = kopfGroesse(), l = koepfe.map((_, i)=>kopfLage(i, h, s)); koepfe.forEach((n, i)=>{ n.style.transform = l[i]; }); };
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches){
+      los.then(()=>{ kopfSetzen(); koepfe.forEach(n=>n.classList.add("an")); }); addEventListener("resize", kopfSetzen);
+    } else {
+      const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5, TH = -15, AN = 4000, AUS = 26000, WINKEL = 110, ENDE = AN + AUS, KOPF = 3700;
       const orbit = $("orbit"), drehen = [$("dreh"), $("dreh3")], masten = [...ov.querySelectorAll(".mast")];
       /* Sturzflug wie im Gewinn-Video: aus großer Höhe senkrecht von oben, die Höhe nimmt gleichmäßig (logarithmisch) ab,
          dabei eine halbe Drehung; erst im letzten Drittel kippt die Kamera weich nach vorn, ohne Überschwingen und ohne Halt. */
       const glatt = x=>x*x*(3 - 2*x), sturz = x=>1 - Math.pow(1 - x, 2.4), z0 = Math.log(S*0.3), z1 = Math.log(S);
       const flug = x=>`rotateX(${(54*glatt(Math.min(1, Math.max(0, (x - 0.38)/0.62)))).toFixed(3)}deg) scale(${Math.exp(z0 + (z1 - z0)*glatt(sturz(x))).toFixed(4)}) rotateZ(${(-150*(1 - glatt(x))).toFixed(3)}deg)`;
-      /* danach dreht die Bühne nach rechts weiter und läuft sanft aus (dieselbe Kurve wie cubic-bezier(.3,.55,.35,1)); dann steht alles still */
-      const kurve = (x1, y1, x2, y2)=>p=>{ let lo = 0, hi = 1, u = p; for(let n = 0; n < 22; n++){ u = (lo + hi)/2; const x = 3*(1-u)*(1-u)*u*x1 + 3*(1-u)*u*u*x2 + u*u*u; if(x < p) lo = u; else hi = u; } return 3*(1-u)*(1-u)*u*y1 + 3*(1-u)*u*u*y2 + u*u*u; };
-      const winkel = kurve(.3, .55, .35, 1);
-      const VOLL = Math.max(AN, 5100);
-      let an = ()=>{}, bereit = false, sicht = true;
-      /* Sparsame Uhr, ohne Animations-Maschinerie des Browsers: Sie setzt die Lage der Bühne selbst. Solange es schnell geht
-         (Sturzflug, Stäbe wachsen), höchstens 60-mal pro Sekunde (auch auf 120-Hz-Bildschirmen). Danach nur noch, wenn sich die
-         Bühne am Bildrand um gut einen Bildpunkt weitergedreht hat, höchstens 30-mal pro Sekunde; dazwischen schläft die Seite
-         ganz. Weil die Drehung ausläuft, werden die Schritte immer seltener. Bühne und Köpfe der Stäbe kommen im selben Schritt,
-         so zeichnet der Browser pro Schritt genau ein Bild. */
-      const R = Math.hypot(innerWidth, innerHeight)*0.5*S/1.5, stufen = [];
-      for(let t = VOLL, w0 = -1e9, t0 = -1e9; t < ENDE; t += 5){ const w = WINKEL*winkel(t/ENDE); if(t - t0 >= 33 && Math.abs(w - w0)*Math.PI/180*R >= 1.2){ stufen.push(t); w0 = w; t0 = t; } }
-      stufen.push(ENDE);
-      const setzen = t=>{ const w = TH + WINKEL*winkel(Math.min(1, t/ENDE));
-        orbit.style.transform = flug(Math.min(1, t/AN)); const d = `rotateZ(${w.toFixed(3)}deg)`; drehen.forEach(e=>{ e.style.transform = d; });
-        const g = `rotateZ(${(-w).toFixed(3)}deg)`; masten.forEach(m=>{ m.style.transform = g; });
-        if(window.kopfSetzen) kopfSetzen(); };
-      setzen(0);                                                                          // erstes Bild: senkrecht von oben
-      let lauf = 0, basis = 0, zuletzt = -1e9, rf = 0, tm = 0, n = 0;
-      function takt(now){
-        rf = 0; lauf = now - basis;
-        if(lauf < VOLL){ rf = requestAnimationFrame(takt); if(now - zuletzt >= 12){ zuletzt = now; setzen(lauf); } return; }
-        if(lauf < stufen[n] - 17){ rf = requestAnimationFrame(takt); return; }            // Wecker kam etwas zu früh: auf das nächste Bild warten
-        while(n < stufen.length - 1 && stufen[n + 1] <= lauf) n++;
-        setzen(stufen[n++]);
-        if(n < stufen.length && sicht) tm = setTimeout(()=>{ tm = 0; rf = requestAnimationFrame(takt); }, Math.max(0, stufen[n] - lauf - 20));
+      /* Alles läuft als fertige Bewegung im Grafikteil des Geräts, auf einer gemeinsamen Zeitleiste: Sturzflug, Weiterdrehen
+         (läuft sanft aus, danach steht alles still), Wachsen der Stäbe, Einblenden der Zeichen. So bleibt es flüssig, auch wenn
+         die Seite nebenbei etwas rechnet, und es läuft kein Skript mehr pro Bild. */
+      const zeit = {duration:ENDE, fill:"both", easing:"cubic-bezier(.3,.55,.35,1)"};
+      const A = [orbit.animate(Array.from({length:121}, (_, i)=>({transform:flug(i/120)})), {duration:AN, fill:"both"}),
+        ...drehen.map(e=>e.animate([{transform:`rotateZ(${TH}deg)`}, {transform:`rotateZ(${TH + WINKEL}deg)`}], zeit)),
+        ...masten.map(m=>m.animate([{transform:`rotateZ(${-TH}deg)`}, {transform:`rotateZ(${-TH - WINKEL}deg)`}], zeit)),
+        ...masten.map((m, i)=>m.firstChild.animate([{transform:"rotateX(-90deg) scaleY(0)"}, {transform:"rotateX(-90deg)"}], {duration:700, delay:3200 + i*70, easing:"cubic-bezier(.2,1.5,.4,1)", fill:"both"})),
+        ...koepfe.map((n, i)=>n.animate([{opacity:0}, {opacity:1}], {duration:500, delay:KOPF + i*70, fill:"both"}))];
+      /* Die flachen Zeichen folgen ihren Stäben auf einer vorab ausgemessenen Bahn (im schnellen Teil alle 33 ms, danach alle
+         200 ms, dazwischen geradlinig), ebenfalls als fertige Bewegung. Ausgemessen wird, während die Karte still von oben steht. */
+      const bahnen = []; A.forEach(a=>a.pause());
+      function vermessen(){
+        const jetzt = A[1].currentTime || 0, h = sec.getBoundingClientRect(), s = kopfGroesse(), zeiten = [0];
+        for(let t = KOPF; t < 5100; t += 33) zeiten.push(t);
+        for(let t = 5100; t < ENDE; t += 200) zeiten.push(t);
+        zeiten.push(ENDE);
+        const lagen = koepfe.map(()=>[]);
+        for(const t of zeiten){ A.forEach(a=>{ a.currentTime = t; }); koepfe.forEach((_, i)=>lagen[i].push({transform:kopfLage(i, h, s), offset:t/ENDE})); }
+        A.forEach(a=>{ a.currentTime = jetzt; });
+        koepfe.forEach((n, i)=>{ if(bahnen[i]) bahnen[i].effect.setKeyframes(lagen[i]); else { bahnen[i] = n.animate(lagen[i], {duration:ENDE, fill:"both"}); bahnen[i].pause(); } bahnen[i].currentTime = jetzt; });
       }
-      an = ()=>{ if(bereit && sicht && !rf && !tm && n < stufen.length){ basis = performance.now() - lauf; rf = requestAnimationFrame(takt); } };
-      window.__intro = {sicht(v){ sicht = v; if(v) an(); else { cancelAnimationFrame(rf); clearTimeout(tm); rf = tm = 0; } }};
-      los.then(()=>{ bereit = true; an(); });
+      const alle = ()=>A.concat(bahnen);
+      let gestartet = false, sicht = true;
+      /* nur Angehaltenes weiterlaufen lassen (ein schon fertiges Stück würde bei play() sonst von vorn beginnen) */
+      const weiter = ()=>{ if(gestartet && sicht) alle().forEach(a=>{ if(a.playState === "paused") a.play(); }); };
+      vorbereiten.push(vermessen);
+      starten.push(()=>{ gestartet = true; weiter(); });
+      window.__intro = {sicht(v){ sicht = v; if(v) weiter(); else alle().forEach(a=>{ if(a.playState === "running") a.pause(); }); }};
+      /* Größe geändert (z. B. Handy gedreht): Bahnen neu ausmessen, ohne die Bewegung zu unterbrechen */
+      let rt = 0; addEventListener("resize", ()=>{ clearTimeout(rt); rt = setTimeout(()=>{ if(!bahnen.length) return; alle().forEach(a=>{ if(a.playState === "running") a.pause(); }); vermessen(); weiter(); }, 150); });
     }
   })();
   const tilt = $("tilt");
@@ -1148,22 +1156,6 @@ function berg(seiten){
 })();
 
 { const $ = id=>document.getElementById(id);
-/* ===== Köpfe der Stäbe: jedes Bild folgt der Spitze seines Stabs ===== */
-(function(){
-  const sec = $("koepfe").parentElement; let k = [], b = [], rf = 0;
-  function setzen(){
-    if(k.length !== b.length || !k.length){ k = [...document.querySelectorAll("#koepfe .kopf")]; b = [...document.querySelectorAll(".mast .st b")]; if(!k.length) return; }
-    const h = sec.getBoundingClientRect(), s = Math.max(0.62, Math.min(1.15, $("vizbox").clientWidth/1500));
-    const rs = k.map((n,i)=>n.classList.contains("an") ? b[i].getBoundingClientRect() : null);            // erst alles messen …
-    for(let i=0;i<k.length;i++){ const r = rs[i]; if(!r) continue; const x = r.left - h.left, y = r.top - h.top + 1;
-      k[i].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`; }   // … dann schreiben
-  }
-  /* die Uhr des Anflugs ruft das bei jedem Schritt auf, so sitzen Köpfe und Stäbe immer im selben Bild */
-  window.kopfSetzen = setzen;
-  /* sonst (Größe geändert, Kopf eingeblendet, ohne Bewegung) einmal setzen */
-  window.kopfStart = ()=>{ if(!rf) rf = requestAnimationFrame(()=>{ rf = 0; setzen(); }); };
-  addEventListener("resize", kopfStart);
-})();
 /* ===== Kanten der weißen Fläche: ruhige Frontlinie, die sich beim Hinscrollen an drei Stellen in weichen Bögen vorschiebt
    (oben nach oben ins Schwarze, unten nach unten) ===== */
 function frontKante(sv, oben, B){
@@ -1244,6 +1236,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202612261726" defer></script>
+<script src="zaehler.js?v=202701021516" defer></script>
 </body>
 </html>
