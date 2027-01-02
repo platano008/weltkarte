@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202701021516">
+<link rel="stylesheet" href="style.css?v=202701021535">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -276,7 +276,7 @@ a.gate:hover{border:0}
 .mast{width:0;height:0;transform-style:preserve-3d;transform:rotateZ(15deg)}
 .mast .st{position:absolute;left:-1px;bottom:0;width:2px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(0deg,rgba(255,255,255,.75),rgba(255,255,255,.15))}
 .mast .st{transform-style:preserve-3d}
-.mast b{position:absolute;left:50%;bottom:100%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(var(--kipp,48deg))}
+.mast b{position:absolute;left:50%;bottom:100%;width:0;height:0;transform-style:preserve-3d}
 /* schwebendes Schild */
 .schild{width:0;height:0;transform:translateZ(205px) rotateZ(5deg) rotateX(-90deg);animation:fadeIn .8s 5.6s both}
 .schild span,.schild small{position:absolute;left:14px;white-space:nowrap;font-family:var(--mono);color:#fff}
@@ -333,11 +333,10 @@ a.akte:hover{border-color:#fff;transform:translateX(6px)}
 /* die flache Karte blendet als Ganzes ein (die Ebene wird nur heller, nichts muss neu gezeichnet werden) */
 #dreh{opacity:0;transition:opacity .5s ease}
 #dreh.an{opacity:1}
-.koepfe{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.kopf{position:absolute;left:0;top:0;opacity:0;transition:opacity .5s;will-change:transform}
-.kopf.an{opacity:1}
-.kopf svg{display:block;position:absolute;left:0;bottom:0;transform:translateX(-50%)}
-.mast b{position:absolute;left:50%;bottom:100%;width:0;height:0}
+/* Zeichen: ein kleines Feld, das mit seiner unteren Mitte auf der Stabspitze sitzt (ein Feld ohne Größe zeichnet der Browser in 3D nicht) */
+.kopf{position:absolute;left:-16px;top:-28px;width:32px;height:28px;transform-origin:16px 28px}
+.kopf > i{position:absolute;inset:0;transform-origin:50% 100%;transform:scale(var(--kg,1))}
+.kopf svg{display:block;position:absolute;left:50%;bottom:-1px;transform:translateX(-50%)}
 /* ===== Menü, Folgen ===== */
 .sozial{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,22px);margin:clamp(10px,2vw,30px) 0 clamp(40px,7vw,90px)}
 @media (max-width:640px){.sozial{grid-template-columns:1fr}}
@@ -582,7 +581,7 @@ html.lite .gx-funken,html.lite .gx-feuer{display:none}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202701021516" defer></script>
+<script src="lang.js?v=202701021535" defer></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -618,7 +617,6 @@ html.lite .gx-funken,html.lite .gx-feuer{display:none}
   <div class="hero-mid">
     <h1 aria-label="Plyus"><svg class="szug" viewBox="0 0 527.1 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g transform="matrix(1.22 0 -0.244 1 24.4 0)"><path d="M0.0 2.2Q0.0 0.0 2.2 0.0L81.8 0.0Q86.0 0.0 86.0 4.2L86.0 60.7Q86.0 64.3 82.4 64.3L35.4 64.3Q35.0 64.3 35.0 64.8L35.0 100.0L0.0 100.0ZM55.5 18.2L62.5 18.2L62.5 28.7L73.0 28.7L73.0 35.7L62.5 35.7L62.5 46.2L55.5 46.2L55.5 35.7L45.0 35.7L45.0 28.7L55.5 28.7Z" style="--i:0"/><path d="M93.0 0.0L121.0 0.0L121.0 70.9Q121.0 71.3 121.4 71.3L177.2 71.3Q179.0 71.3 179.0 73.2L179.0 100.0L97.2 100.0Q93.0 100.0 93.0 95.8Z" style="--i:1"/><path d="M128.0 0.0L156.0 0.0L156.0 35.3Q156.0 36.0 156.7 36.0L185.3 36.0Q186.0 36.0 186.0 35.3L186.0 0.0L214.0 0.0L214.0 100.0L186.0 100.0L186.0 64.8Q186.0 64.3 185.6 64.3L131.9 64.3Q128.0 64.3 128.0 60.4Z" style="--i:2"/><path d="M221.0 0.0L249.0 0.0L249.0 63.5Q249.0 64.3 249.8 64.3L284.2 64.3Q285.0 64.3 285.0 63.5L285.0 0.0L313.0 0.0L313.0 95.8Q313.0 100.0 308.8 100.0L225.2 100.0Q221.0 100.0 221.0 95.8Z" style="--i:3"/><path d="M320.0 3.4Q320.0 0.0 323.4 0.0L410.0 0.0Q412.0 0.0 412.0 2.0L412.0 26.7Q412.0 28.7 410.0 28.7L352.5 28.7Q352.0 28.7 352.0 29.2L352.0 35.2Q352.0 35.7 352.5 35.7L408.9 35.7Q412.0 35.7 412.0 38.7L412.0 96.1Q412.0 100.0 408.1 100.0L322.0 100.0Q320.0 100.0 320.0 98.0L320.0 73.3Q320.0 71.3 322.0 71.3L379.5 71.3Q380.0 71.3 380.0 70.8L380.0 64.8Q380.0 64.3 379.5 64.3L323.1 64.3Q320.0 64.3 320.0 61.3Z" style="--i:4"/></g></svg></h1>
   </div>
-  <div class="koepfe" id="koepfe" aria-hidden="true"></div>
   <a class="runter" href="#g1" aria-label="Nach unten"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></a>
 </section>
 <div class="wrap">
@@ -693,10 +691,10 @@ function drawViz(imp, recent){
   /* Startzeichen fürs Titelbild: erst wenn alles gezeichnet ist, auch die Nachbarländer (auf die höchstens 1,5 s warten), wird die
      Karte eingeblendet. Einen Moment steht sie still von oben, damit auch ein Handy sie fertig aufbauen kann; dann starten
      Schriftzug, Sturzflug und Stäbe gemeinsam. Sonst liefe der Anfang ungesehen ab und die Karte spränge mittendrin herein. */
-  const vorbereiten = [], starten = [];
+  const starten = [];
   const los = Promise.race([nachbarn().catch(()=>{}), new Promise(r=>setTimeout(r, 1500))])
     .then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
-    .then(()=>{ $("dreh").classList.add("an"); vorbereiten.forEach(f=>f()); return new Promise(r=>setTimeout(r, 350)); })
+    .then(()=>{ $("dreh").classList.add("an"); return new Promise(r=>setTimeout(r, 350)); })
     .then(()=>{ document.querySelector("section.hero").classList.remove("wartet"); starten.forEach(f=>f()); });
   const svg = $("viz"), F = (imp && imp.features) || [];
   const polys = (f)=>!f.geometry ? [] : f.geometry.type==="Polygon" ? [f.geometry.coordinates] : f.geometry.type==="MultiPolygon" ? f.geometry.coordinates : [];
@@ -747,7 +745,8 @@ function drawViz(imp, recent){
   ru.forEach(f=>polys(f).forEach(p=>{ const dd = d(p[0],0.6); el("path",{d:dd,class:"v-glow"},g); el("path",{d:dd,class:"v-front",pathLength:1},g); if(!big || p[0].length > big.n) big = {n:p[0].length, d:dd, ring:p[0]}; }));
   /* Überlagerung in Zeichen-Koordinaten, wird mit der Grafik mitskaliert */
   const ov = $("ov"); ov.innerHTML = ""; ov.style.width = W.toFixed(0) + "px"; ov.style.height = H.toFixed(0) + "px";
-  const fit = ()=>{ ov.style.transform = "scale(" + ($("vizbox").clientWidth / W).toFixed(4) + ")"; };
+  const fit = ()=>{ const v = $("vizbox").clientWidth, f = v/W; ov.style.transform = "scale(" + f.toFixed(4) + ")";
+    ov.style.setProperty("--kg", (Math.max(0.62, Math.min(1.15, v/1500))/f).toFixed(4)); };   // Zeichen auf den Stäben: immer gleich groß auf dem Schirm
   fit(); if("ResizeObserver" in window) new ResizeObserver(fit).observe($("vizbox")); else addEventListener("resize", fit); 
   /* Großverbände als Punkte */
   F.filter(f=>f.properties && f.properties.art==="symbol" && f.properties.ebene==="units" && f.geometry && f.geometry.type==="Point").forEach((f,k)=>{
@@ -779,61 +778,45 @@ function drawViz(imp, recent){
       .filter(u=>u.x > 20 && u.x < W-20 && u.y > 20 && u.y < H-20).sort((a,b)=>a.dd-b.dd);
     const pick = []; for(const u of us){ if(pick.length >= (mob ? 8 : 16)) break; if(pick.every(q=>Math.hypot(q.x-u.x, q.y-u.y) > 26)) pick.push(u); }
     pick.forEach((u,i)=>{ const hgt = 34 + (i*37 % 30), k = u.s === "H" ? "ru" : u.s === "F" ? "ua" : "nn";
-      div("mast " + k, `left:${u.x.toFixed(1)}px;top:${u.y.toFixed(1)}px`).innerHTML = `<div class="st" style="height:${hgt}px"><b></b></div>`; kopfDazu(k); });
-    /* Die Zeichen selbst sitzen nicht in der 3D-Ebene (dort würden sie unscharf und gestaucht),
-       sondern flach darüber, immer an der Spitze ihres Stabs. */
-    function kopfDazu(k){
-      const n = document.createElement("div"); n.className = "kopf";
-      n.innerHTML = k === "ru"
+      div("mast " + k, `left:${u.x.toFixed(1)}px;top:${u.y.toFixed(1)}px`).innerHTML = `<div class="st" style="height:${hgt}px"><b>${kopf(k)}</b></div>`; });
+    /* Zeichen oben auf den Stäben: sitzen an der Spitze und drehen sich immer zur Kamera. So bewegen sie sich von selbst
+       mit, ohne Skript und ohne Nachmessen, auf jedem Gerät. */
+    function kopf(k){
+      return '<i class="kopf"><i>' + (k === "ru"
         ? '<svg width="26" height="26" viewBox="-2 -2 32 32"><path d="M14 0L28 14L14 28L0 14Z" fill="#ff8080" stroke="#000" stroke-width="2"/><path d="M7 7L21 21M21 7L7 21" stroke="#000" stroke-width="1.8"/></svg>'
         : k === "ua" ? '<svg width="30" height="21" viewBox="-1.5 -1.5 33 23"><rect x="0" y="0" width="30" height="20" fill="#80e0ff" stroke="#000" stroke-width="2"/><path d="M0 0L30 20M30 0L0 20" stroke="#000" stroke-width="1.8"/></svg>'
-        : '<svg width="22" height="22" viewBox="-2 -2 26 26"><rect width="22" height="22" fill="#ffff80" stroke="#000" stroke-width="2"/></svg>';
-      $("koepfe").appendChild(n); }
-    const koepfe = [...$("koepfe").children], spitzen = [...ov.querySelectorAll(".mast .st b")], sec = $("koepfe").parentElement;
-    const kopfGroesse = ()=>Math.max(0.62, Math.min(1.15, $("vizbox").clientWidth/1500));
-    const kopfLage = (i, h, s)=>{ const r = spitzen[i].getBoundingClientRect(); return `translate(${(r.left - h.left).toFixed(1)}px,${(r.top - h.top + 1).toFixed(1)}px) scale(${s.toFixed(3)})`; };
-    /* ohne Bewegung (oder wenn alles steht): Zeichen einmal an ihre Stäbe setzen */
-    const kopfSetzen = ()=>{ const h = sec.getBoundingClientRect(), s = kopfGroesse(), l = koepfe.map((_, i)=>kopfLage(i, h, s)); koepfe.forEach((n, i)=>{ n.style.transform = l[i]; }); };
+        : '<svg width="22" height="22" viewBox="-2 -2 26 26"><rect width="22" height="22" fill="#ffff80" stroke="#000" stroke-width="2"/></svg>') + '</i></i>';
+    }
+    const koepfe = [...ov.querySelectorAll(".kopf")];
+    /* zur Kamera drehen: hebt Kippen (a), Drehen im Sturzflug (r) und Aufstellen des Stabs auf, die Größe der Bühne (s) ebenso */
+    const zurKamera = (a, r, sk)=>`rotateX(90deg) rotateZ(${(-r).toFixed(3)}deg) rotateX(${(-a).toFixed(3)}deg) scale(${(1/sk).toFixed(4)})`;
+    const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5;
     if(matchMedia("(prefers-reduced-motion: reduce)").matches){
-      los.then(()=>{ kopfSetzen(); koepfe.forEach(n=>n.classList.add("an")); }); addEventListener("resize", kopfSetzen);
+      koepfe.forEach(n=>{ n.style.transform = zurKamera(56, 0, S); });                    // Bühne steht wie im Stil festgelegt
     } else {
-      const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5, TH = -15, AN = 4000, AUS = 26000, WINKEL = 110, ENDE = AN + AUS, KOPF = 3700;
+      const TH = -15, AN = 4000, AUS = 26000, WINKEL = 110, ENDE = AN + AUS, KOPF = 3700;
       const orbit = $("orbit"), drehen = [$("dreh"), $("dreh3")], masten = [...ov.querySelectorAll(".mast")];
       /* Sturzflug wie im Gewinn-Video: aus großer Höhe senkrecht von oben, die Höhe nimmt gleichmäßig (logarithmisch) ab,
          dabei eine halbe Drehung; erst im letzten Drittel kippt die Kamera weich nach vorn, ohne Überschwingen und ohne Halt. */
       const glatt = x=>x*x*(3 - 2*x), sturz = x=>1 - Math.pow(1 - x, 2.4), z0 = Math.log(S*0.3), z1 = Math.log(S);
-      const flug = x=>`rotateX(${(54*glatt(Math.min(1, Math.max(0, (x - 0.38)/0.62)))).toFixed(3)}deg) scale(${Math.exp(z0 + (z1 - z0)*glatt(sturz(x))).toFixed(4)}) rotateZ(${(-150*(1 - glatt(x))).toFixed(3)}deg)`;
+      const lage = x=>[54*glatt(Math.min(1, Math.max(0, (x - 0.38)/0.62))), -150*(1 - glatt(x)), Math.exp(z0 + (z1 - z0)*glatt(sturz(x)))];
+      const flug = x=>{ const [a, r, sk] = lage(x); return `rotateX(${a.toFixed(3)}deg) scale(${sk.toFixed(4)}) rotateZ(${r.toFixed(3)}deg)`; };
       /* Alles läuft als fertige Bewegung im Grafikteil des Geräts, auf einer gemeinsamen Zeitleiste: Sturzflug, Weiterdrehen
-         (läuft sanft aus, danach steht alles still), Wachsen der Stäbe, Einblenden der Zeichen. So bleibt es flüssig, auch wenn
-         die Seite nebenbei etwas rechnet, und es läuft kein Skript mehr pro Bild. */
+         (läuft sanft aus, danach steht alles still), Wachsen der Stäbe, Einblenden und Mitdrehen der Zeichen. So bleibt es
+         flüssig, auch wenn die Seite nebenbei etwas rechnet, und es läuft kein Skript pro Bild. */
       const zeit = {duration:ENDE, fill:"both", easing:"cubic-bezier(.3,.55,.35,1)"};
       const A = [orbit.animate(Array.from({length:121}, (_, i)=>({transform:flug(i/120)})), {duration:AN, fill:"both"}),
         ...drehen.map(e=>e.animate([{transform:`rotateZ(${TH}deg)`}, {transform:`rotateZ(${TH + WINKEL}deg)`}], zeit)),
         ...masten.map(m=>m.animate([{transform:`rotateZ(${-TH}deg)`}, {transform:`rotateZ(${-TH - WINKEL}deg)`}], zeit)),
         ...masten.map((m, i)=>m.firstChild.animate([{transform:"rotateX(-90deg) scaleY(0)"}, {transform:"rotateX(-90deg)"}], {duration:700, delay:3200 + i*70, easing:"cubic-bezier(.2,1.5,.4,1)", fill:"both"})),
-        ...koepfe.map((n, i)=>n.animate([{opacity:0}, {opacity:1}], {duration:500, delay:KOPF + i*70, fill:"both"}))];
-      /* Die flachen Zeichen folgen ihren Stäben auf einer vorab ausgemessenen Bahn (im schnellen Teil alle 33 ms, danach alle
-         200 ms, dazwischen geradlinig), ebenfalls als fertige Bewegung. Ausgemessen wird, während die Karte still von oben steht. */
-      const bahnen = []; A.forEach(a=>a.pause());
-      function vermessen(){
-        const jetzt = A[1].currentTime || 0, h = sec.getBoundingClientRect(), s = kopfGroesse(), zeiten = [0];
-        for(let t = KOPF; t < 5100; t += 33) zeiten.push(t);
-        for(let t = 5100; t < ENDE; t += 200) zeiten.push(t);
-        zeiten.push(ENDE);
-        const lagen = koepfe.map(()=>[]);
-        for(const t of zeiten){ A.forEach(a=>{ a.currentTime = t; }); koepfe.forEach((_, i)=>lagen[i].push({transform:kopfLage(i, h, s), offset:t/ENDE})); }
-        A.forEach(a=>{ a.currentTime = jetzt; });
-        koepfe.forEach((n, i)=>{ if(bahnen[i]) bahnen[i].effect.setKeyframes(lagen[i]); else { bahnen[i] = n.animate(lagen[i], {duration:ENDE, fill:"both"}); bahnen[i].pause(); } bahnen[i].currentTime = jetzt; });
-      }
-      const alle = ()=>A.concat(bahnen);
+        ...koepfe.map((n, i)=>n.animate([{opacity:0}, {opacity:1}], {duration:500, delay:KOPF + i*70, fill:"both"})),
+        ...koepfe.map(n=>n.animate(Array.from({length:121}, (_, i)=>({transform:zurKamera(...lage(i/120))})), {duration:AN, fill:"both"}))];
+      A.forEach(a=>a.pause());
       let gestartet = false, sicht = true;
       /* nur Angehaltenes weiterlaufen lassen (ein schon fertiges Stück würde bei play() sonst von vorn beginnen) */
-      const weiter = ()=>{ if(gestartet && sicht) alle().forEach(a=>{ if(a.playState === "paused") a.play(); }); };
-      vorbereiten.push(vermessen);
+      const weiter = ()=>{ if(gestartet && sicht) A.forEach(a=>{ if(a.playState === "paused") a.play(); }); };
       starten.push(()=>{ gestartet = true; weiter(); });
-      window.__intro = {sicht(v){ sicht = v; if(v) weiter(); else alle().forEach(a=>{ if(a.playState === "running") a.pause(); }); }};
-      /* Größe geändert (z. B. Handy gedreht): Bahnen neu ausmessen, ohne die Bewegung zu unterbrechen */
-      let rt = 0; addEventListener("resize", ()=>{ clearTimeout(rt); rt = setTimeout(()=>{ if(!bahnen.length) return; alle().forEach(a=>{ if(a.playState === "running") a.pause(); }); vermessen(); weiter(); }, 150); });
+      window.__intro = {sicht(v){ sicht = v; if(v) weiter(); else A.forEach(a=>{ if(a.playState === "running") a.pause(); }); }};
     }
   })();
   const tilt = $("tilt");
@@ -1236,6 +1219,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202701021516" defer></script>
+<script src="zaehler.js?v=202701021535" defer></script>
 </body>
 </html>
