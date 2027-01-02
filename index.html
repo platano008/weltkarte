@@ -22,7 +22,7 @@
 <script>/* alte geteilte Links (index.html#…) führen weiter zur Karte */
 if(location.hash.length > 1 && !/^#(lage|zeigt|mehr)$/.test(location.hash)) location.replace("karte.html" + location.hash);</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="style.css?v=202701021535">
+<link rel="stylesheet" href="style.css?v=202701021538">
 <style>
 html,body{height:auto;overflow:visible}
 html,body{overflow-x:hidden}
@@ -581,7 +581,7 @@ html.lite .gx-funken,html.lite .gx-feuer{display:none}
 .w-sozial .wb[data-sozial="tiktok"]{box-shadow:-5px -5px 16px -4px rgba(37,244,238,.85),5px 5px 16px -4px rgba(254,44,85,.85)}
 .w-sozial .wb[data-sozial="instagram"]{box-shadow:-6px 5px 16px -4px rgba(253,200,80,.9),0 0 14px -3px rgba(253,89,73,.85),6px -5px 16px -4px rgba(150,60,235,.9)}
 </style>
-<script src="lang.js?v=202701021535" defer></script>
+<script src="lang.js?v=202701021538" defer></script>
 </head>
 <body>
 <script>/* schwache Geräte früh erkennen: wenige Kerne oder wenig Speicher → sparsamer Modus */
@@ -793,30 +793,33 @@ function drawViz(imp, recent){
     const S = mob ? 1.95 : innerWidth < 1100 ? 1.75 : 1.5;
     if(matchMedia("(prefers-reduced-motion: reduce)").matches){
       koepfe.forEach(n=>{ n.style.transform = zurKamera(56, 0, S); });                    // Bühne steht wie im Stil festgelegt
-    } else {
-      const TH = -15, AN = 4000, AUS = 26000, WINKEL = 110, ENDE = AN + AUS, KOPF = 3700;
-      const orbit = $("orbit"), drehen = [$("dreh"), $("dreh3")], masten = [...ov.querySelectorAll(".mast")];
-      /* Sturzflug wie im Gewinn-Video: aus großer Höhe senkrecht von oben, die Höhe nimmt gleichmäßig (logarithmisch) ab,
-         dabei eine halbe Drehung; erst im letzten Drittel kippt die Kamera weich nach vorn, ohne Überschwingen und ohne Halt. */
-      const glatt = x=>x*x*(3 - 2*x), sturz = x=>1 - Math.pow(1 - x, 2.4), z0 = Math.log(S*0.3), z1 = Math.log(S);
-      const lage = x=>[54*glatt(Math.min(1, Math.max(0, (x - 0.38)/0.62))), -150*(1 - glatt(x)), Math.exp(z0 + (z1 - z0)*glatt(sturz(x)))];
-      const flug = x=>{ const [a, r, sk] = lage(x); return `rotateX(${a.toFixed(3)}deg) scale(${sk.toFixed(4)}) rotateZ(${r.toFixed(3)}deg)`; };
-      /* Alles läuft als fertige Bewegung im Grafikteil des Geräts, auf einer gemeinsamen Zeitleiste: Sturzflug, Weiterdrehen
-         (läuft sanft aus, danach steht alles still), Wachsen der Stäbe, Einblenden und Mitdrehen der Zeichen. So bleibt es
-         flüssig, auch wenn die Seite nebenbei etwas rechnet, und es läuft kein Skript pro Bild. */
-      const zeit = {duration:ENDE, fill:"both", easing:"cubic-bezier(.3,.55,.35,1)"};
-      const A = [orbit.animate(Array.from({length:121}, (_, i)=>({transform:flug(i/120)})), {duration:AN, fill:"both"}),
-        ...drehen.map(e=>e.animate([{transform:`rotateZ(${TH}deg)`}, {transform:`rotateZ(${TH + WINKEL}deg)`}], zeit)),
-        ...masten.map(m=>m.animate([{transform:`rotateZ(${-TH}deg)`}, {transform:`rotateZ(${-TH - WINKEL}deg)`}], zeit)),
-        ...masten.map((m, i)=>m.firstChild.animate([{transform:"rotateX(-90deg) scaleY(0)"}, {transform:"rotateX(-90deg)"}], {duration:700, delay:3200 + i*70, easing:"cubic-bezier(.2,1.5,.4,1)", fill:"both"})),
-        ...koepfe.map((n, i)=>n.animate([{opacity:0}, {opacity:1}], {duration:500, delay:KOPF + i*70, fill:"both"})),
-        ...koepfe.map(n=>n.animate(Array.from({length:121}, (_, i)=>({transform:zurKamera(...lage(i/120))})), {duration:AN, fill:"both"}))];
-      A.forEach(a=>a.pause());
-      let gestartet = false, sicht = true;
-      /* nur Angehaltenes weiterlaufen lassen (ein schon fertiges Stück würde bei play() sonst von vorn beginnen) */
-      const weiter = ()=>{ if(gestartet && sicht) A.forEach(a=>{ if(a.playState === "paused") a.play(); }); };
-      starten.push(()=>{ gestartet = true; weiter(); });
-      window.__intro = {sicht(v){ sicht = v; if(v) weiter(); else A.forEach(a=>{ if(a.playState === "running") a.pause(); }); }};
+    } else try {
+        const TH = -15, AN = 4000, AUS = 26000, WINKEL = 110, ENDE = AN + AUS, KOPF = 3700;
+        const orbit = $("orbit"), drehen = [$("dreh"), $("dreh3")], masten = [...ov.querySelectorAll(".mast")];
+        /* Sturzflug wie im Gewinn-Video: aus großer Höhe senkrecht von oben, die Höhe nimmt gleichmäßig (logarithmisch) ab,
+           dabei eine halbe Drehung; erst im letzten Drittel kippt die Kamera weich nach vorn, ohne Überschwingen und ohne Halt. */
+        const glatt = x=>x*x*(3 - 2*x), sturz = x=>1 - Math.pow(1 - x, 2.4), z0 = Math.log(S*0.3), z1 = Math.log(S);
+        const lage = x=>[54*glatt(Math.min(1, Math.max(0, (x - 0.38)/0.62))), -150*(1 - glatt(x)), Math.exp(z0 + (z1 - z0)*glatt(sturz(x)))];
+        const flug = x=>{ const [a, r, sk] = lage(x); return `rotateX(${a.toFixed(3)}deg) scale(${sk.toFixed(4)}) rotateZ(${r.toFixed(3)}deg)`; };
+        /* Alles läuft als fertige Bewegung im Grafikteil des Geräts, auf einer gemeinsamen Zeitleiste: Sturzflug, Weiterdrehen
+           (läuft sanft aus, danach steht alles still), Wachsen der Stäbe, Einblenden und Mitdrehen der Zeichen. So bleibt es
+           flüssig, auch wenn die Seite nebenbei etwas rechnet, und es läuft kein Skript pro Bild. */
+        const zeit = {duration:ENDE, fill:"both", easing:"cubic-bezier(.3,.55,.35,1)"};
+        const A = [orbit.animate(Array.from({length:121}, (_, i)=>({transform:flug(i/120)})), {duration:AN, fill:"both"}),
+          ...drehen.map(e=>e.animate([{transform:`rotateZ(${TH}deg)`}, {transform:`rotateZ(${TH + WINKEL}deg)`}], zeit)),
+          ...masten.map(m=>m.animate([{transform:`rotateZ(${-TH}deg)`}, {transform:`rotateZ(${-TH - WINKEL}deg)`}], zeit)),
+          ...masten.map((m, i)=>m.firstChild.animate([{transform:"rotateX(-90deg) scaleY(0)"}, {transform:"rotateX(-90deg)"}], {duration:700, delay:3200 + i*70, easing:"cubic-bezier(.2,1.5,.4,1)", fill:"both"})),
+          ...koepfe.map((n, i)=>n.animate([{opacity:0}, {opacity:1}], {duration:500, delay:KOPF + i*70, fill:"both"})),
+          ...koepfe.map(n=>n.animate(Array.from({length:121}, (_, i)=>({transform:zurKamera(...lage(i/120))})), {duration:AN, fill:"both"}))];
+        A.forEach(a=>a.pause());
+        let gestartet = false, sicht = true;
+        /* nur Angehaltenes weiterlaufen lassen (ein schon fertiges Stück würde bei play() sonst von vorn beginnen) */
+        const weiter = ()=>{ if(gestartet && sicht) A.forEach(a=>{ if(a.playState === "paused") a.play(); }); };
+        starten.push(()=>{ gestartet = true; weiter(); });
+        window.__intro = {sicht(v){ sicht = v; if(v) weiter(); else A.forEach(a=>{ if(a.playState === "running") a.pause(); }); }};
+    } catch(_){                                                                           // falls ein Browser etwas davon nicht kann: fertiges Bild zeigen
+      document.querySelectorAll("#hero *").forEach(n=>n.getAnimations && n.getAnimations().forEach(a=>a.cancel()));
+      koepfe.forEach(n=>{ n.style.transform = zurKamera(56, 0, S); });
     }
   })();
   const tilt = $("tilt");
@@ -1219,6 +1222,6 @@ frontKante($("wUnten"), false, [{x:230, d:34, b:150}, {x:780, d:46, b:190}, {x:1
   document.querySelectorAll("[data-sozial]").forEach(a=>{ const u = SOZIAL[a.dataset.sozial];
     if(u){ a.href = u; } else { a.removeAttribute("href"); a.classList.add("bald"); } }); }
 </script>
-<script src="zaehler.js?v=202701021535" defer></script>
+<script src="zaehler.js?v=202701021538" defer></script>
 </body>
 </html>
